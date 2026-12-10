@@ -1,5 +1,7 @@
 ---
 import BankShell from '../../components/BankShell.astro';
+import PhoneShell from '../../components/PhoneShell.astro';
+import ScamCheckPractice from '../../components/ScamCheckPractice.astro';
 import IbanTransferPractice from '../../components/IbanTransferPractice.astro';
 import RfPaymentPractice from '../../components/RfPaymentPractice.astro';
 import { adultLessons, SIM_EXERCISES } from '../../lib/content';
@@ -20,8 +22,9 @@ export async function getStaticPaths() {
 const { lesson, exercise, downloads } = Astro.props;
 const lessonHref = url(`/${lesson}/`);
 const pdf = downloads.find((path) => path.endsWith('.pdf'));
-if (!pdf) throw new Error(`Missing practice PDF for ${lesson}`);
-const pdfHref = url(pdf);
+// Bank exercises work from a PDF; the phone exercise does not need one.
+if (!pdf && exercise !== 'scam-check') throw new Error(`Missing practice PDF for ${lesson}`);
+const pdfHref = pdf ? url(pdf) : '';
 const accounts = [
   { name: 'Τρεχούμενος', ending: '4821' },
   { name: 'Ταμιευτηρίου', ending: '7036' },
@@ -43,4 +46,10 @@ const accounts = [
       { name: 'Ταμιευτηρίου', ending: '7036', balanceCents: 124000 },
     ]} />
   </BankShell>
+)}
+{exercise === 'scam-check' && (
+  <PhoneShell title="Αληθινό ή απάτη; · Εκπαιδευτικό κινητό" description="Εκπαιδευτική προσομοίωση: χώρισε τα μηνύματα του κινητού σε ασφαλή και απάτες."
+    heading="Αληθινό ή απάτη;" intro="Άνοιξε κάθε μήνυμα και διάλεξε αν είναι ασφαλές ή απάτη." lessonHref={lessonHref}>
+    <ScamCheckPractice />
+  </PhoneShell>
 )}

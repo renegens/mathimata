@@ -1,0 +1,395 @@
+---
+import { SIGNS } from '../lib/scam-messages';
+---
+
+<section id="scam-check" class="scam" aria-label="Εισερχόμενα κινητού">
+  <p id="scam-unavailable" class="scam-unavailable">
+    Η άσκηση χρειάζεται ενεργή JavaScript στο πρόγραμμα περιήγησης.
+  </p>
+
+  <div id="scam-app" hidden>
+    <div id="scam-inbox-view">
+      <div class="scam-bar">
+        <h2 id="scam-inbox-title" tabindex="-1">Εισερχόμενα</h2>
+        <p id="scam-progress" class="scam-progress">0 από 10</p>
+      </div>
+      <p class="scam-hint">Πάτησε ένα μήνυμα για να το ανοίξεις.</p>
+      <ul id="scam-list" class="scam-list" role="list"></ul>
+      <div id="scam-inbox-done" class="scam-actions" hidden>
+        <button id="scam-show-summary" class="scam-button" type="button">Δες το αποτέλεσμα</button>
+      </div>
+    </div>
+
+    <div id="scam-message-view" hidden>
+      <div class="scam-bar">
+        <button id="scam-back" class="scam-link-button" type="button"><span aria-hidden="true">←</span> Εισερχόμενα</button>
+        <p id="scam-message-progress" class="scam-progress"></p>
+      </div>
+
+      <article class="scam-message" aria-labelledby="scam-message-title">
+        <h2 id="scam-message-title" class="scam-sender" tabindex="-1"></h2>
+        <p class="scam-meta"><span id="scam-channel" class="scam-badge"></span> <span id="scam-from"></span> · <span id="scam-time"></span></p>
+        <p id="scam-subject" class="scam-subject" hidden></p>
+        <div id="scam-body" class="scam-body"></div>
+        <div id="scam-links" class="scam-links"></div>
+        <p id="scam-link-notice" class="scam-link-notice" role="status" aria-live="polite"></p>
+      </article>
+
+      <div id="scam-question" class="scam-question">
+        <h3>Τι είναι αυτό το μήνυμα;</h3>
+        <div class="scam-verdicts">
+          <button id="scam-safe" class="scam-button" type="button">Ασφαλές</button>
+          <button id="scam-scam" class="scam-button scam-danger" type="button" aria-expanded="false" aria-controls="scam-signs">Απάτη</button>
+        </div>
+        <fieldset id="scam-signs" class="scam-signs" hidden>
+          <legend>Ποια σημάδια είδες; (όσα ισχύουν)</legend>
+          {SIGNS.map(({ id, label }) => (
+            <label class="scam-sign">
+              <input type="checkbox" name="scam-sign" value={id} />
+              <span>{label}</span>
+            </label>
+          ))}
+          <div class="scam-actions">
+            <button id="scam-check-answer" class="scam-button" type="button">Έλεγχος απάντησης</button>
+          </div>
+        </fieldset>
+      </div>
+
+      <div id="scam-feedback" class="scam-feedback" role="status" aria-live="polite" tabindex="-1"></div>
+    </div>
+
+    <div id="scam-summary-view" hidden>
+      <div class="scam-bar">
+        <h2 id="scam-summary-title" tabindex="-1">Αποτέλεσμα</h2>
+      </div>
+      <p id="scam-score" class="scam-score"></p>
+      <p id="scam-score-text"></p>
+      <div id="scam-wrong" hidden>
+        <h3>Για να ξαναδοκιμάσεις</h3>
+        <ul id="scam-wrong-list" class="scam-list" role="list"></ul>
+      </div>
+      <div class="scam-actions">
+        <button id="scam-restart" class="scam-button" type="button">Νέα προσπάθεια</button>
+        <button id="scam-summary-inbox" class="scam-button secondary" type="button">Πίσω στα εισερχόμενα</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { MESSAGES, SIGNS, CHANNEL_LABELS } from '../lib/scam-messages';
+  import type { ScamMessage, SignId } from '../lib/scam-messages';
+  import { evaluateAnswer, linkNotice, nextUnanswered, progressLabel, scoreAnswers } from '../lib/scam-check';
+  import type { Answer, SignState } from '../lib/scam-check';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const app = $('scam-app');
+  const inboxView = $('scam-inbox-view');
+  const messageView = $('scam-message-view');
+  const summaryView = $('scam-summary-view');
+  const list = $('scam-list');
+  const feedback = $('scam-feedback');
+  const signsBox = $<HTMLFieldSetElement>('scam-signs');
+  const scamButton = $<HTMLButtonElement>('scam-scam');
+  const safeButton = $<HTMLButtonElement>('scam-safe');
+  const checkButton = $<HTMLButtonElement>('scam-check-answer');
+  const question = $('scam-question');
+  const signInputs = [...signsBox.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+  const ids = MESSAGES.map((m) => m.id);
+
+  const answers: Record<string, Answer | undefined> = {};
+  let current = 0;
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function show(view: HTMLElement, focusId: string) {
+    for (const v of [inboxView, messageView, summaryView]) v.hidden = v !== view;
+    window.scrollTo(0, 0);
+    $(focusId).focus({ preventScroll: true });
+  }
+
+  function renderProgress() {
+    const score = scoreAnswers(MESSAGES, answers);
+    const label = progressLabel(score.answered, score.total);
+    $('scam-progress').textContent = label;
+    $('scam-message-progress').textContent = label;
+    $('scam-inbox-done').hidden = !score.done;
+  }
+
+  function renderList() {
+    list.replaceChildren();
+    MESSAGES.forEach((m, index) => {
+      const answer = answers[m.id];
+      const button = el('button', 'scam-row');
+      button.type = 'button';
+      const top = el('span', 'scam-row-top');
+      top.append(el('strong', 'scam-row-sender', m.sender), el('span', 'scam-row-time', m.time));
+      const middle = el('span', 'scam-row-middle');
+      middle.append(el('span', 'scam-badge', CHANNEL_LABELS[m.channel]));
+      middle.append(el('span', 'scam-row-subject', m.subject ?? ''));
+      const preview = el('span', 'scam-row-preview', m.preview);
+      const status = el('span', 'scam-row-status');
+      if (!answer) {
+        status.textContent = 'Δεν έχει απαντηθεί';
+      } else if (evaluateAnswer(m, answer).correct) {
+        status.textContent = '✓ Σωστά';
+        status.classList.add('ok');
+      } else {
+        status.textContent = '✗ Λάθος';
+        status.classList.add('bad');
+      }
+      button.append(top, middle, preview, status);
+      button.addEventListener('click', () => openMessage(index));
+      const item = el('li');
+      item.append(button);
+      list.append(item);
+    });
+  }
+
+  function resetQuestion() {
+    signInputs.forEach((i) => { i.checked = false; i.disabled = false; });
+    signsBox.hidden = true;
+    scamButton.setAttribute('aria-expanded', 'false');
+    scamButton.disabled = false;
+    safeButton.disabled = false;
+    checkButton.disabled = false;
+    question.hidden = false;
+    feedback.replaceChildren();
+    feedback.hidden = true;
+    $('scam-link-notice').replaceChildren();
+  }
+
+  function openMessage(index: number) {
+    current = index;
+    const m = MESSAGES[index];
+    resetQuestion();
+    $('scam-message-title').textContent = m.sender;
+    $('scam-channel').textContent = CHANNEL_LABELS[m.channel];
+    $('scam-from').textContent = m.from;
+    $('scam-time').textContent = m.time;
+    const subject = $('scam-subject');
+    subject.hidden = !m.subject;
+    subject.textContent = m.subject ? `Θέμα: ${m.subject}` : '';
+    $('scam-body').replaceChildren(...m.body.map((p) => el('p', undefined, p)));
+    const links = $('scam-links');
+    links.replaceChildren(...m.links.map((link) => {
+      const b = el('button', 'scam-fake-link', link.label);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        const notice = linkNotice(link.domain);
+        const domain = el('span', 'scam-domain', link.domain);
+        $('scam-link-notice').replaceChildren(document.createTextNode(notice.slice(0, notice.length - link.domain.length)), domain);
+      });
+      return b;
+    }));
+    renderProgress();
+    const answer = answers[m.id];
+    if (answer) showFeedback(m, answer, false);
+    show(messageView, 'scam-message-title');
+  }
+
+  function signLabel(id: SignId) {
+    return SIGNS.find((s) => s.id === id)!.label;
+  }
+
+  const stateText: Record<SignState, string> = {
+    found: 'Το βρήκες',
+    missed: 'Το έχασες',
+    extra: 'Δεν ισχύει εδώ, αλλά το διάλεξες',
+    none: 'Δεν ισχύει εδώ',
+  };
+
+  function showFeedback(m: ScamMessage, answer: Answer, moveFocus: boolean) {
+    const result = evaluateAnswer(m, answer);
+    question.hidden = true;
+    feedback.hidden = false;
+    feedback.className = `scam-feedback ${result.correct ? 'ok' : 'bad'}`;
+    const kind = m.scam ? 'απάτη' : 'ασφαλές μήνυμα';
+    const head = el('p', 'scam-verdict', result.correct ? `✓ Σωστά! Είναι ${kind}.` : `✗ Όχι ακριβώς. Είναι ${kind}.`);
+    const explain = el('p', undefined, m.explain);
+    const parts: HTMLElement[] = [head, explain];
+    if (m.scam) {
+      const signList = el('ul', 'scam-sign-results');
+      signList.setAttribute('role', 'list');
+      for (const { id, state } of result.signStates) {
+        const li = el('li', `scam-sign-result ${state}`);
+        li.append(el('span', undefined, signLabel(id)), el('strong', undefined, ` — ${stateText[state]}`));
+        signList.append(li);
+      }
+      parts.push(el('h3', undefined, 'Τα σημάδια'), signList);
+    }
+    const instead = el('p', 'scam-instead');
+    instead.append(el('strong', undefined, 'Τι κάνεις αντί γι’ αυτό: '), document.createTextNode(m.instead));
+    parts.push(instead);
+
+    const actions = el('div', 'scam-actions');
+    const next = nextUnanswered(ids, answers, current);
+    const nextButton = el('button', 'scam-button', next === -1 ? 'Δες το αποτέλεσμα' : 'Επόμενο μήνυμα');
+    nextButton.type = 'button';
+    nextButton.addEventListener('click', () => (next === -1 ? openSummary() : openMessage(next)));
+    actions.append(nextButton);
+    parts.push(actions);
+    feedback.replaceChildren(...parts);
+    if (moveFocus) feedback.focus();
+  }
+
+  function submit(verdict: Answer['verdict']) {
+    const m = MESSAGES[current];
+    const signs = verdict === 'scam' ? signInputs.filter((i) => i.checked).map((i) => i.value as SignId) : [];
+    const answer: Answer = { verdict, signs };
+    answers[m.id] = answer;
+    renderProgress();
+    renderList();
+    showFeedback(m, answer, true);
+  }
+
+  safeButton.addEventListener('click', () => submit('safe'));
+  scamButton.addEventListener('click', () => {
+    const open = signsBox.hidden;
+    signsBox.hidden = !open;
+    scamButton.setAttribute('aria-expanded', String(open));
+    if (open) signInputs[0].focus();
+  });
+  checkButton.addEventListener('click', () => submit('scam'));
+
+  function openSummary() {
+    const score = scoreAnswers(MESSAGES, answers);
+    $('scam-score').textContent = `${score.correct} σωστά από ${score.total}`;
+    $('scam-score-text').textContent =
+      score.wrongIds.length === 0
+        ? 'Τα βρήκες όλα. Στην πραγματικότητα, ελέγχεις πάντα πριν πατήσεις.'
+        : score.correct >= score.total * 0.7
+          ? 'Πολύ καλά. Δες τα μηνύματα που έγιναν λάθος.'
+          : 'Δεν πειράζει. Δες τα μηνύματα που έγιναν λάθος και ξαναδοκίμασε.';
+    const wrong = $('scam-wrong');
+    wrong.hidden = score.wrongIds.length === 0;
+    const wrongList = $('scam-wrong-list');
+    wrongList.replaceChildren(...score.wrongIds.map((id) => {
+      const index = ids.indexOf(id);
+      const m = MESSAGES[index];
+      const li = el('li');
+      const button = el('button', 'scam-row');
+      button.type = 'button';
+      const top = el('span', 'scam-row-top');
+      top.append(el('strong', 'scam-row-sender', m.sender), el('span', 'scam-row-time', m.time));
+      button.append(top, el('span', 'scam-row-preview', m.preview), el('span', 'scam-row-status bad', 'Δοκίμασε ξανά'));
+      button.addEventListener('click', () => {
+        answers[id] = undefined;
+        renderList();
+        openMessage(index);
+      });
+      li.append(button);
+      return li;
+    }));
+    show(summaryView, 'scam-summary-title');
+  }
+
+  function goInbox() {
+    renderList();
+    renderProgress();
+    show(inboxView, 'scam-inbox-title');
+  }
+
+  $('scam-back').addEventListener('click', goInbox);
+  $('scam-summary-inbox').addEventListener('click', goInbox);
+  $('scam-show-summary').addEventListener('click', openSummary);
+  $('scam-restart').addEventListener('click', () => {
+    for (const id of ids) answers[id] = undefined;
+    goInbox();
+  });
+
+  renderList();
+  renderProgress();
+  app.hidden = false;
+  $('scam-unavailable').hidden = true;
+</script>
+
+<style is:global>
+  .scam { color: var(--phone-text); }
+  .scam [hidden] { display: none !important; }
+  .scam-unavailable { margin: 0; padding: 1rem; }
+  .scam-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1rem; border-bottom: 1px solid var(--phone-border); background: var(--phone-subtle); }
+  .scam-bar h2 { margin: 0; font-size: 1.3rem; font-weight: 740; letter-spacing: 0; }
+  .scam-progress { margin: 0; font-size: .9rem; font-weight: 700; color: var(--phone-muted); white-space: nowrap; }
+  .scam-hint { margin: 0; padding: .7rem 1rem 0; color: var(--phone-muted); font-size: .95rem; }
+  .scam-list { list-style: none; margin: 0; padding: 0; }
+  .scam-list li { border-bottom: 1px solid var(--phone-border); }
+  .scam-row {
+    display: grid; gap: .15rem; width: 100%; padding: .8rem 1rem; text-align: left;
+    background: transparent; color: inherit; border: 0; border-radius: 0; font: inherit; cursor: pointer; min-height: 44px;
+  }
+  .scam-row:hover { background: var(--phone-accent-soft); }
+  .scam-row-top { display: flex; justify-content: space-between; gap: .5rem; }
+  .scam-row-sender { overflow-wrap: anywhere; }
+  .scam-row-time { color: var(--phone-muted); font-size: .85rem; white-space: nowrap; }
+  .scam-row-middle { display: flex; gap: .5rem; align-items: center; }
+  .scam-row-preview { color: var(--phone-muted); font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .scam-row-status { font-size: .85rem; font-weight: 700; color: var(--phone-muted); }
+  .scam-row-status.ok { color: var(--phone-success); }
+  .scam-row-status.bad { color: var(--phone-danger); }
+  .scam-badge { display: inline-block; padding: 0 .5rem; border: 1px solid var(--phone-border); border-radius: 999px; font-size: .75rem; font-weight: 700; color: var(--phone-muted); }
+  .scam-message { padding: 1rem; }
+  .scam-sender { margin: 0; font-size: 1.3rem; font-weight: 740; letter-spacing: 0; overflow-wrap: anywhere; }
+  .scam-meta { margin: .2rem 0 .7rem; color: var(--phone-muted); font-size: .9rem; overflow-wrap: anywhere; }
+  .scam-subject { margin: 0 0 .6rem; font-weight: 700; }
+  .scam-body { padding: .8rem .9rem; border-radius: 14px; background: var(--phone-subtle); border: 1px solid var(--phone-border); }
+  .scam-body p { margin: 0 0 .6rem; }
+  .scam-body p:last-child { margin: 0; }
+  .scam-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+  .scam-fake-link {
+    padding: .5rem .8rem; min-height: 44px; border: 0; background: none; color: var(--phone-accent);
+    font: inherit; text-decoration: underline; cursor: pointer; text-align: left; border-radius: 8px;
+  }
+  .scam-link-notice { margin: .5rem 0 0; padding: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .scam-link-notice:empty { display: none; }
+  .scam-link-notice { padding: .55rem .75rem; border-left: 4px solid var(--phone-accent); background: var(--phone-accent-soft); }
+  .scam-domain { white-space: nowrap; }
+  .scam-question { padding: 0 1rem 1rem; }
+  .scam-question h3, .scam-feedback h3 { margin: .2rem 0 .5rem; font-size: 1.05rem; font-weight: 720; letter-spacing: 0; }
+  .scam-verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .scam-button {
+    min-height: 48px; padding: .6rem 1rem; border: 2px solid var(--phone-accent); border-radius: 12px;
+    background: var(--phone-accent); color: var(--phone-on-accent); font: inherit; font-weight: 720; cursor: pointer;
+  }
+  .scam-button.scam-danger, .scam-button.secondary { background: transparent; color: var(--phone-accent); }
+  .scam-button.scam-danger { border-color: var(--phone-danger); color: var(--phone-danger); }
+  .scam-button:disabled { opacity: .6; cursor: default; }
+  .scam-link-button { min-height: 44px; padding: .3rem .5rem; border: 0; background: none; color: var(--phone-accent); font: inherit; font-weight: 700; cursor: pointer; border-radius: 8px; }
+  .scam-signs { margin: .8rem 0 0; padding: .7rem .8rem; border: 1px solid var(--phone-border); border-radius: 12px; }
+  .scam-signs legend { padding-inline: .3rem; font-weight: 700; }
+  .scam-sign { display: flex; gap: .6rem; align-items: flex-start; padding: .45rem 0; cursor: pointer; }
+  .scam-sign input { width: 1.4rem; height: 1.4rem; flex: none; margin-top: .15rem; accent-color: var(--phone-accent); }
+  .scam-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+  .scam-feedback { margin: 0 1rem 1rem; padding: .9rem 1rem; border: 2px solid var(--phone-border); border-radius: 14px; }
+  .scam-feedback.ok { border-color: var(--phone-success); background: var(--phone-success-soft); }
+  .scam-feedback.bad { border-color: var(--phone-danger); background: var(--phone-danger-soft); }
+  .scam-feedback p { margin: 0 0 .6rem; }
+  .scam-verdict { font-size: 1.15rem; font-weight: 760; }
+  .scam-feedback.ok .scam-verdict { color: var(--phone-success); }
+  .scam-feedback.bad .scam-verdict { color: var(--phone-danger); }
+  .scam-sign-results { list-style: none; margin: 0 0 .7rem; padding: 0; }
+  .scam-sign-result { padding: .4rem .6rem; margin-bottom: .3rem; border-left: 5px solid var(--phone-border); border-radius: 6px; background: var(--phone-surface); font-size: .95rem; }
+  .scam-sign-result.found { border-left-color: var(--phone-success); }
+  .scam-sign-result.missed { border-left-color: var(--phone-danger); }
+  .scam-sign-result.extra { border-left-style: dashed; border-left-color: var(--phone-danger); }
+  .scam-sign-result.none { color: var(--phone-muted); }
+  .scam-score { margin: 1rem 1rem .3rem; font-size: 1.6rem; font-weight: 760; }
+  #scam-score-text { margin: 0 1rem 1rem; }
+  #scam-summary-view .scam-actions, #scam-inbox-done { padding: 0 1rem 1rem; }
+  #scam-wrong h3 { margin: 0; padding: .6rem 1rem; font-size: 1.05rem; background: var(--phone-subtle); border-block: 1px solid var(--phone-border); }
+  .scam :focus-visible, .scam h2:focus, .scam-feedback:focus {
+    outline: 3px solid var(--phone-focus); outline-offset: 2px;
+  }
+  .scam h2:focus:not(:focus-visible), .scam-feedback:focus:not(:focus-visible) { outline: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scam-row, .scam-button { transition: background-color .15s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scam * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>

@@ -1,0 +1,143 @@
+---
+import '@fontsource-variable/noto-sans/wght.css';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+  lessonHref: string;
+}
+const { title, description, heading, intro, lessonHref } = Astro.props;
+---
+<Base title={title} description={description} theme="adults" bodyClass="phone-page" footer={false} siteBar={false}>
+  <div class="phone-app">
+    <header class="phone-top">
+      <div class="phone-width top-row">
+        <a href={lessonHref}><span aria-hidden="true">←</span> Επιστροφή στο μάθημα</a>
+        <p class="simulation">Προσομοίωση</p>
+      </div>
+    </header>
+
+    <main id="main" class="phone-width workspace">
+      <header class="page-heading">
+        <h1>{heading}</h1>
+        <p>{intro}</p>
+      </header>
+
+      <div class="phone-frame">
+        <div class="phone-status" aria-hidden="true">
+          <span>Εκπαιδευτικό κινητό</span>
+          <span class="speaker"></span>
+        </div>
+        <div class="phone-screen">
+          <slot />
+        </div>
+      </div>
+
+      <p class="phone-note">Εκπαιδευτική προσομοίωση. Τα ονόματα, οι αριθμοί και οι διευθύνσεις είναι φανταστικά και κανένας σύνδεσμος δεν ανοίγει.</p>
+    </main>
+  </div>
+</Base>
+
+<style>
+  :global(body.phone-page) {
+    --phone-page: #eceff4;
+    --phone-text: #17212b;
+    --phone-muted: #475563;
+    --phone-surface: #fff;
+    --phone-subtle: #eef2f6;
+    --phone-border: #c3cdd8;
+    --phone-bezel: #2a3440;
+    --phone-accent: #1a5ca3;
+    --phone-on-accent: #fff;
+    --phone-accent-soft: #e0edfa;
+    --phone-focus: #a9490b;
+    --phone-danger: #a3281f;
+    --phone-danger-soft: #fbe8e6;
+    --phone-success: #14693f;
+    --phone-success-soft: #e1f4e8;
+    --phone-top: #1d2b38;
+    --phone-top-text: #fff;
+    --accent: var(--phone-accent);
+    --on-accent: var(--phone-on-accent);
+    --focus: var(--phone-focus);
+    background: var(--phone-page);
+    color: var(--phone-text);
+    font: 1.0625rem/1.55 'Noto Sans Variable', system-ui, sans-serif;
+  }
+
+  .phone-width {
+    width: min(34rem, calc(100% - 2 * clamp(.75rem, 4vw, 2rem)));
+    margin-inline: auto;
+  }
+
+  .phone-top { background: var(--phone-top); color: var(--phone-top-text); }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.6rem; }
+  .top-row a { color: var(--phone-top-text); font-size: .95rem; padding-block: .5rem; }
+  .top-row a:focus-visible { outline-color: #ffd29c; }
+  .simulation {
+    margin: 0;
+    padding: .3rem .75rem;
+    border: 1px solid #9fb4c8;
+    border-radius: 999px;
+    color: #d6e6f5;
+    font-size: .8rem;
+    font-weight: 700;
+  }
+
+  .workspace { padding-block: clamp(1.2rem, 4vw, 2.2rem) 2rem; }
+  .page-heading { margin-bottom: 1.2rem; }
+  .page-heading h1 { margin: 0 0 .35rem; font-size: clamp(1.75rem, 6vw, 2.4rem); font-weight: 760; letter-spacing: -.03em; line-height: 1.15; }
+  .page-heading p { margin: 0; color: var(--phone-muted); }
+
+  .phone-frame {
+    border: 8px solid var(--phone-bezel);
+    border-radius: 2rem;
+    background: var(--phone-bezel);
+    overflow: hidden;
+  }
+  .phone-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .35rem 1rem .45rem;
+    color: #d3dde7;
+    font-size: .75rem;
+  }
+  .speaker { width: 3.2rem; height: .32rem; border-radius: 999px; background: #55616e; }
+  .phone-screen {
+    min-height: 34rem;
+    background: var(--phone-surface);
+    border-radius: 1.2rem;
+    overflow: hidden;
+  }
+  .phone-note { margin: 1.1rem 0 0; color: var(--phone-muted); font-size: .875rem; }
+
+  @media (max-width: 480px) {
+    .phone-frame { border-width: 4px; border-radius: 1.5rem; }
+    .phone-screen { border-radius: .9rem; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(body.phone-page) {
+      --phone-page: #10161d;
+      --phone-text: #e9eef3;
+      --phone-muted: #b9c5d1;
+      --phone-surface: #1a232d;
+      --phone-subtle: #243140;
+      --phone-border: #4a5b6c;
+      --phone-bezel: #05080b;
+      --phone-accent: #93c5f7;
+      --phone-on-accent: #0d2238;
+      --phone-accent-soft: #223a55;
+      --phone-focus: #ffc07b;
+      --phone-danger: #ffb4ac;
+      --phone-danger-soft: #4a2523;
+      --phone-success: #92e2b3;
+      --phone-success-soft: #1c3b2b;
+      --phone-top: #0a1016;
+    }
+  }
+</style>
