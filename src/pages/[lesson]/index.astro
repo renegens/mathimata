@@ -28,7 +28,7 @@ const lessonUrl = (s: string) => url(`/${s}/`);
     <p class="goal">Στόχος: {d.goal}</p>
     <div class="head-actions">
       <button class="btn secondary screen" type="button" data-print>Εκτύπωση</button>
-      <p id="progress" class="status" role="status" aria-live="polite"></p>
+      {d.exercise !== 'rf-payment' && <p id="progress" class="status" role="status" aria-live="polite"></p>}
     </div>
     <p class="muted" style="margin:0">{d.intro}</p>
   </header>

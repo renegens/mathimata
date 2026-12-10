@@ -10,8 +10,9 @@ interface Props {
   bodyClass?: string;
   scripts?: string[];
   footer?: boolean;
+  siteBar?: boolean;
 }
-const { title, description, theme, bodyClass = '', scripts = [], footer = true } = Astro.props;
+const { title, description, theme, bodyClass = '', scripts = [], footer = true, siteBar = true } = Astro.props;
 const icon =
   "data:image/svg+xml," +
   encodeURIComponent(
@@ -33,7 +34,7 @@ const icon =
   </head>
   <body class={`theme-${theme} ${bodyClass}`.trim()} data-theme={theme}>
     <a class="skip" href="#main">Μετάβαση στο περιεχόμενο</a>
-    <SiteBar theme={theme} />
+    {siteBar && <SiteBar theme={theme} />}
     <slot />
     {footer && <footer class="site">Εκπαιδευτικό υλικό για εκπαιδευτές και μαθητές. Λειτουργεί και χωρίς σύνδεση στο διαδίκτυο.</footer>}
     {scripts.map((s) => <script is:inline defer src={url(s)}></script>)}

@@ -1,0 +1,575 @@
+---
+interface Props {
+  accounts: { name: string; ending: string }[];
+}
+const { accounts } = Astro.props;
+---
+
+<section id="rf-payment-practice" class="practice no-print" aria-label="Συναλλαγή RF">
+  <ol class="payment-steps" role="list" aria-label="Βήματα πληρωμής">
+    <li data-stage="rf-practice-form" aria-current="step"><span class="step-number">1</span>Στοιχεία</li>
+    <li data-stage="rf-practice-review"><span class="step-number">2</span>Έλεγχος</li>
+    <li data-stage="rf-practice-success"><span class="step-number">3</span>Ολοκλήρωση</li>
+  </ol>
+
+  <div class="practice-body">
+    <p id="rf-practice-unavailable" class="unavailable">
+      Η άσκηση χρειάζεται ενεργή JavaScript στο πρόγραμμα περιήγησης.
+    </p>
+
+    <form id="rf-practice-form" autocomplete="off" novalidate>
+      <h2 id="rf-entry-title" tabindex="-1">Στοιχεία πληρωμής</h2>
+
+      <fieldset id="rf-practice-fields" disabled>
+        <div class="payment-fields">
+          <fieldset id="rf-accounts" class="account-field" aria-describedby="rf-account-error">
+            <legend>Επίλεξε λογαριασμό χρέωσης</legend>
+            <div class="account-options">
+              {accounts.map(({ name, ending }) => (
+                <label class="account-option">
+                  <input type="radio" name="rf-practice-account" value={ending} required data-label={`${name} · •••• ${ending}`} />
+                  <span class="account-option-text">
+                    <strong>{name}</strong>
+                    <span class="account-ending">•••• {ending}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p id="rf-account-error" class="field-error" aria-live="polite"></p>
+          </fieldset>
+
+          <div class="field">
+            <label for="rf-code">Κωδικός πληρωμής RF</label>
+            <input id="rf-code" type="text" required autocapitalize="characters" spellcheck="false"
+              aria-describedby="rf-code-error" class="code" />
+            <p id="rf-code-error" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="rf-amount">Ποσό σε ευρώ</label>
+            <div class="amount-input">
+              <input id="rf-amount" type="text" inputmode="decimal" required aria-describedby="rf-amount-error" />
+              <span aria-hidden="true">€</span>
+            </div>
+            <p id="rf-amount-error" class="field-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="practice-actions">
+          <button class="payment-button" type="submit">Έλεγχος στοιχείων</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <div id="rf-practice-review" hidden>
+      <h2 id="rf-review-title" tabindex="-1">Επιβεβαίωση στοιχείων</h2>
+      <dl class="payment-details">
+        <div>
+          <dt>Λογαριασμός χρέωσης</dt>
+          <dd class="review-account-row">
+            <span id="rf-review-account"></span>
+            <button id="rf-change-account" class="change-account" type="button">Αλλαγή λογαριασμού</button>
+          </dd>
+        </div>
+        <div>
+          <dt>Δικαιούχος</dt>
+          <dd>Εργαστήριο Ψηφιακών Δεξιοτήτων</dd>
+        </div>
+        <div>
+          <dt>Κωδικός πληρωμής RF</dt>
+          <dd id="rf-review-code" class="code"></dd>
+        </div>
+        <div class="total">
+          <dt>Ποσό</dt>
+          <dd id="rf-review-amount"></dd>
+        </div>
+      </dl>
+      <div class="practice-actions">
+        <button id="rf-confirm" class="payment-button" type="button">Επιβεβαίωση προσομοίωσης</button>
+        <button id="rf-edit" class="payment-button secondary" type="button">Επεξεργασία στοιχείων</button>
+      </div>
+    </div>
+
+    <div id="rf-practice-success" hidden>
+      <div class="success-result">
+        <span class="success-mark" aria-hidden="true">✓</span>
+        <h2 id="rf-success-title" tabindex="-1">Η προσομοίωση ολοκληρώθηκε</h2>
+      </div>
+      <div class="practice-actions">
+        <button id="rf-reset" class="payment-button secondary" type="button">Νέα προσπάθεια</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#rf-practice-form')!;
+  const fields = document.querySelector<HTMLFieldSetElement>('#rf-practice-fields')!;
+  const accountGroup = document.querySelector<HTMLFieldSetElement>('#rf-accounts')!;
+  const accountChoices = [...accountGroup.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+  const code = document.querySelector<HTMLInputElement>('#rf-code')!;
+  const amount = document.querySelector<HTMLInputElement>('#rf-amount')!;
+  const accountError = document.querySelector<HTMLElement>('#rf-account-error')!;
+  const codeError = document.querySelector<HTMLElement>('#rf-code-error')!;
+  const amountError = document.querySelector<HTMLElement>('#rf-amount-error')!;
+  const review = document.querySelector<HTMLElement>('#rf-practice-review')!;
+  const reviewAccount = document.querySelector<HTMLElement>('#rf-review-account')!;
+  const reviewCode = document.querySelector<HTMLElement>('#rf-review-code')!;
+  const reviewAmount = document.querySelector<HTMLElement>('#rf-review-amount')!;
+  const success = document.querySelector<HTMLElement>('#rf-practice-success')!;
+  const steps = document.querySelectorAll<HTMLElement>('#rf-payment-practice [data-stage]');
+  const currency = new Intl.NumberFormat('el-GR', { style: 'currency', currency: 'EUR' });
+  // RF00 has intentionally invalid check digits, so the sample cannot be paid.
+  const expectedCode = 'RF00000000202600000000001';
+  const expectedCents = 5842;
+
+  function parseCents(value: string) {
+    const withoutCurrency = value.trim().replace(/^€|€$/, '').trim();
+    const parts = /^0*(\d{1,2})[,.](\d{2})$/.exec(withoutCurrency);
+    return parts ? Number(parts[1]) * 100 + Number(parts[2]) : null;
+  }
+
+  function showFieldError(input: HTMLElement, error: HTMLElement, message: string) {
+    error.textContent = message;
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+    } else {
+      input.removeAttribute('aria-invalid');
+    }
+  }
+
+  function showStage(stage: HTMLElement, focusTarget: HTMLElement | null) {
+    form.hidden = stage !== form;
+    review.hidden = stage !== review;
+    success.hidden = stage !== success;
+    for (const step of steps) {
+      if (step.dataset.stage === stage.id) {
+        step.setAttribute('aria-current', 'step');
+      } else {
+        step.removeAttribute('aria-current');
+      }
+    }
+    focusTarget?.focus();
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const enteredCode = code.value.replace(/\s/g, '').toUpperCase();
+    const enteredCents = parseCents(amount.value);
+    const selectedAccount = accountChoices.find((choice) => choice.checked);
+    const validCode = enteredCode === expectedCode;
+    const validAmount = enteredCents === expectedCents;
+    const amountMessage = enteredCents === null
+      ? 'Γράψε το ποσό του PDF με δύο δεκαδικά ψηφία.'
+      : 'Το ποσό διαφέρει από αυτό του PDF. Έλεγξέ το και δοκίμασε ξανά.';
+
+    showFieldError(accountGroup, accountError, selectedAccount ? '' : 'Επίλεξε λογαριασμό χρέωσης.');
+    showFieldError(code, codeError, validCode ? '' : 'Αντίγραψε ολόκληρο τον κωδικό RF από το PDF.');
+    showFieldError(amount, amountError, validAmount ? '' : amountMessage);
+
+    if (!selectedAccount || !validCode || !validAmount) {
+      const firstInvalid = !selectedAccount ? accountChoices[0] : validCode ? amount : code;
+      firstInvalid?.focus();
+      return;
+    }
+
+    reviewAccount.textContent = selectedAccount.dataset.label ?? '';
+    reviewCode.textContent = enteredCode;
+    reviewAmount.textContent = currency.format(enteredCents / 100);
+    showStage(review, document.getElementById('rf-review-title'));
+  });
+
+  accountGroup.addEventListener('change', () => showFieldError(accountGroup, accountError, ''));
+  code.addEventListener('input', () => showFieldError(code, codeError, ''));
+  amount.addEventListener('input', () => showFieldError(amount, amountError, ''));
+
+  document.getElementById('rf-change-account')?.addEventListener('click', () => {
+    showStage(form, accountChoices.find((choice) => choice.checked) ?? accountChoices[0] ?? null);
+  });
+  document.getElementById('rf-edit')?.addEventListener('click', () => showStage(form, document.getElementById('rf-entry-title')));
+  document.getElementById('rf-confirm')?.addEventListener('click', () => showStage(success, document.getElementById('rf-success-title')));
+  document.getElementById('rf-reset')?.addEventListener('click', () => {
+    form.reset();
+    reviewAccount.textContent = '';
+    reviewCode.textContent = '';
+    reviewAmount.textContent = '';
+    showStage(form, document.getElementById('rf-entry-title'));
+  });
+
+  fields.disabled = false;
+  document.getElementById('rf-practice-unavailable')!.hidden = true;
+</script>
+
+<style>
+  .practice {
+    min-width: 0;
+    border: 1px solid var(--bank-border);
+    border-radius: 16px;
+    background: var(--bank-surface);
+    color: var(--bank-text);
+  }
+
+  .practice [hidden] {
+    display: none;
+  }
+
+  .payment-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--bank-border);
+    border-radius: 15px 15px 0 0;
+    background: var(--bank-subtle);
+    list-style: none;
+  }
+
+  .payment-steps li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    margin: 0;
+    padding: .8rem .25rem;
+    border-bottom: 3px solid transparent;
+    color: var(--bank-muted);
+    font-size: .85rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .payment-steps li[aria-current="step"] {
+    border-bottom-color: var(--bank-accent);
+    background: var(--bank-accent-soft);
+    color: var(--bank-text);
+  }
+
+  .payment-steps li:first-child {
+    border-top-left-radius: inherit;
+  }
+
+  .payment-steps li:last-child {
+    border-top-right-radius: inherit;
+  }
+
+  .step-number {
+    display: grid;
+    flex: none;
+    width: 1.55rem;
+    height: 1.55rem;
+    place-items: center;
+    border: 1px solid var(--bank-input-border);
+    border-radius: 50%;
+  }
+
+  [aria-current="step"] .step-number {
+    border-color: var(--bank-accent);
+    background: var(--bank-accent);
+    color: var(--bank-on-accent);
+  }
+
+  .practice-body {
+    padding: clamp(1rem, 3.5vw, 2rem);
+  }
+
+  .practice h2 {
+    margin: 0 0 1.1rem;
+    font-size: clamp(1.15rem, 3.3vw, 1.4rem);
+    line-height: 1.3;
+  }
+
+  .unavailable {
+    padding: .65rem .85rem;
+    border-radius: 8px;
+    background: var(--bank-subtle);
+  }
+
+  .payment-details {
+    margin: 0;
+    border: 1px solid var(--bank-border);
+    border-radius: 10px;
+    background: var(--bank-subtle);
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  fieldset:disabled .payment-button {
+    cursor: default;
+    opacity: .65;
+  }
+
+  .payment-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .account-field {
+    grid-column: 1 / -1;
+  }
+
+  .account-field legend {
+    margin-bottom: .45rem;
+    padding: 0;
+    font-weight: 700;
+  }
+
+  .account-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+  }
+
+  .account-option {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    margin: 0;
+    padding: .7rem .8rem;
+    border: 1px solid var(--bank-input-border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .account-option:hover {
+    background: var(--bank-subtle);
+  }
+
+  .account-option:has(input:checked) {
+    border-color: var(--bank-accent);
+    background: var(--bank-accent-soft);
+  }
+
+  .account-option:has(input:focus-visible) {
+    outline: 2px solid var(--bank-focus);
+    outline-offset: 3px;
+  }
+
+  .account-option input {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--bank-accent);
+  }
+
+  .account-option-text {
+    display: grid;
+    min-width: 0;
+  }
+
+  .account-ending {
+    color: var(--bank-muted);
+    font-size: .85rem;
+    font-weight: 500;
+  }
+
+  label {
+    display: block;
+    margin-bottom: .35rem;
+    font-weight: 650;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    min-height: 2.85rem;
+    box-sizing: border-box;
+    padding: .55rem .7rem;
+    border: 1px solid var(--bank-input-border);
+    border-radius: 8px;
+    background: var(--bank-surface);
+    color: var(--bank-text);
+    font: inherit;
+  }
+
+  .practice :focus-visible,
+  .practice h2:focus {
+    outline: 2px solid var(--bank-focus);
+    outline-offset: 3px;
+  }
+
+  input[aria-invalid="true"], .account-field[aria-invalid="true"] .account-option {
+    border-color: var(--bank-error);
+  }
+
+  .amount-input {
+    position: relative;
+  }
+
+  .amount-input input {
+    padding-inline-end: 2.3rem;
+  }
+
+  .amount-input span {
+    position: absolute;
+    inset-inline-end: .8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--bank-muted);
+    font-weight: 650;
+    pointer-events: none;
+  }
+
+  .field-error {
+    margin: .35rem 0 0;
+    color: var(--bank-error);
+    font-size: .9rem;
+  }
+
+  .field-error:empty {
+    margin: 0;
+  }
+
+  .payment-details > div {
+    padding: .7rem 1rem;
+  }
+
+  .payment-details > div + div {
+    border-top: 1px solid var(--bank-border);
+  }
+
+  dt {
+    color: var(--bank-muted);
+    font-size: .85rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 650;
+  }
+
+  .review-account-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .35rem 1rem;
+  }
+
+  .change-account {
+    padding: .45rem .65rem;
+    border: 1px solid var(--bank-accent);
+    border-radius: 7px;
+    background: var(--bank-surface);
+    color: var(--bank-accent);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .change-account:hover {
+    background: var(--bank-accent-soft);
+  }
+
+  .payment-details .total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .4rem;
+  }
+
+  .total dd {
+    font-size: 1.25rem;
+  }
+
+  .code {
+    font-family: ui-monospace, monospace;
+    overflow-wrap: anywhere;
+  }
+
+  .practice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-top: 1.25rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--bank-border);
+  }
+
+  .payment-button {
+    min-height: 2.85rem;
+    padding: .55rem .9rem;
+    border: 1px solid var(--bank-accent);
+    border-radius: 8px;
+    background: var(--bank-accent);
+    color: var(--bank-on-accent);
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .payment-button.secondary {
+    border-color: var(--bank-input-border);
+    background: var(--bank-surface);
+    color: var(--bank-text);
+  }
+
+  .payment-button:not(:disabled):hover {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  .success-result {
+    padding: 1.5rem .75rem;
+    text-align: center;
+  }
+
+  .success-result h2 {
+    margin: .7rem auto 0;
+  }
+
+  .success-mark {
+    display: inline-grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid var(--bank-success);
+    border-radius: 50%;
+    color: var(--bank-success);
+    font-size: 1.25rem;
+    font-weight: 750;
+  }
+
+  @media (max-width: 600px) {
+    .payment-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 420px) {
+    .account-options {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .account-option-text {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .2rem .65rem;
+      align-items: baseline;
+    }
+
+    .payment-steps li {
+      flex-direction: column;
+    }
+
+    .payment-button {
+      width: 100%;
+    }
+  }
+
+  @media print {
+    .practice {
+      display: none;
+    }
+  }
+</style>
