@@ -7,6 +7,8 @@ import PortalShell from '../../components/PortalShell.astro';
 import DeclarationPractice from '../../components/DeclarationPractice.astro';
 import ShopShell from '../../components/ShopShell.astro';
 import OnlineShopPractice from '../../components/OnlineShopPractice.astro';
+import HealthShell from '../../components/HealthShell.astro';
+import DoctorBookingPractice from '../../components/DoctorBookingPractice.astro';
 import RfPaymentPractice from '../../components/RfPaymentPractice.astro';
 import { adultLessons, SIM_EXERCISES } from '../../lib/content';
 import { url } from '../../lib/url';
@@ -70,4 +72,11 @@ const accounts = [
     lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Λίστα αγοράς">
     <OnlineShopPractice />
   </ShopShell>
+)}
+{exercise === 'doctor-booking' && (
+  <HealthShell title="Ραντεβού Υγείας · Ραντεβού με γιατρό" description="Εκπαιδευτική προσομοίωση κράτησης και αλλαγής ραντεβού με γιατρό σε φανταστική υπηρεσία."
+    heading="Ραντεβού με γιατρό" intro="Ταυτοποιήσου με τα στοιχεία του σημειώματος, κλείσε ραντεβού και μετά άλλαξέ το."
+    lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Σημείωμα ραντεβού">
+    <DoctorBookingPractice />
+  </HealthShell>
 )}

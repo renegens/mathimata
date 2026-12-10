@@ -1,0 +1,205 @@
+---
+import '@fontsource-variable/noto-sans/wght.css';
+import Base from '../layouts/Base.astro';
+
+// Shell of the fictional citizens' health «Ραντεβού Υγείας» (address rantevou.example).
+// It deliberately looks nothing like a real public-service site: own name, own palette.
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+  lessonHref: string;
+  pdfHref?: string;
+  pdfTitle?: string;
+}
+const { title, description, heading, intro, lessonHref, pdfHref, pdfTitle = 'Σημείωμα ραντεβού' } = Astro.props;
+---
+<Base title={title} description={description} theme="adults" bodyClass="health-page" footer={false} siteBar={false}>
+  <div class="health-app">
+    <header class="health-header">
+      <div class="health-width masthead">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Ραντεβού Υγείας</span>
+        </div>
+        <p class="simulation">Προσομοίωση</p>
+      </div>
+      <div class="health-width toolbar">
+        <span class="address">rantevou.example</span>
+        <a href={lessonHref}><span aria-hidden="true">←</span> Επιστροφή στο μάθημα</a>
+      </div>
+    </header>
+
+    <main id="main" class="health-width workspace">
+      <header class="page-heading">
+        <h1>{heading}</h1>
+        <p>{intro}</p>
+      </header>
+
+      <div class={pdfHref ? 'health-grid' : 'health-grid no-card'}>
+        {pdfHref && (
+          <aside class="pdf-card" aria-labelledby="pdf-title">
+            <h2 id="pdf-title">{pdfTitle}</h2>
+            <a class="pdf-open" href={pdfHref} target="_blank" rel="noopener">
+              Άνοιγμα PDF <span aria-hidden="true">↗</span><span class="visually-hidden"> (νέα καρτέλα)</span>
+            </a>
+            <a class="pdf-download" href={pdfHref} download>Λήψη PDF</a>
+          </aside>
+        )}
+
+        <slot />
+      </div>
+
+      <p class="health-note">Εκπαιδευτική προσομοίωση. Δεν είναι πραγματική υπηρεσία και δεν στέλνεται τίποτα.</p>
+    </main>
+  </div>
+</Base>
+
+<style>
+  :global(body.health-page) {
+    --health-page: #eef5f3;
+    --health-text: #14201e;
+    --health-muted: #465a56;
+    --health-surface: #fff;
+    --health-subtle: #f2f8f6;
+    --health-border: #c5d8d3;
+    --health-input-border: #617873;
+    --health-accent: #0b6154;
+    --health-on-accent: #fff;
+    --health-accent-soft: #d6eee8;
+    --health-focus: #a14a00;
+    --health-error: #b02a37;
+    --health-success: #1a6b43;
+    --health-header: #0c3b36;
+    --health-header-text: #fff;
+    --health-gold: #9fe0d1;
+    --accent: var(--health-accent);
+    --on-accent: var(--health-on-accent);
+    --focus: var(--health-focus);
+    background: var(--health-page);
+    color: var(--health-text);
+    font: 1.0625rem/1.55 'Noto Sans Variable', system-ui, sans-serif;
+  }
+
+  .health-width {
+    width: min(1120px, calc(100% - 2 * clamp(1rem, 4vw, 2.75rem)));
+    margin-inline: auto;
+  }
+
+  .health-header {
+    color: var(--health-header-text);
+    background: var(--health-header);
+    border-bottom: 3px solid var(--health-gold);
+  }
+
+  .masthead, .toolbar, .brand { display: flex; align-items: center; }
+  .masthead, .toolbar { justify-content: space-between; gap: .75rem; }
+  .masthead { min-height: 74px; }
+  .brand { gap: .65rem; }
+  .brand-name { font-size: 1.25rem; font-weight: 760; letter-spacing: -.02em; line-height: 1.2; }
+
+  /* Simple plus-in-a-circle emblem made of CSS, nothing official. */
+  .brand-mark {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--health-gold);
+  }
+  .brand-mark::before, .brand-mark::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    background: var(--health-header);
+    transform: translate(-50%, -50%);
+  }
+  .brand-mark::before { width: 16px; height: 4px; }
+  .brand-mark::after { width: 4px; height: 16px; }
+
+  .simulation {
+    margin: 0;
+    padding: .35rem .7rem;
+    border: 1px solid var(--health-gold);
+    border-radius: 999px;
+    color: var(--health-gold);
+    font-size: .79rem;
+    font-weight: 680;
+    white-space: nowrap;
+  }
+
+  .toolbar { min-height: 48px; border-top: 1px solid #3f6c65; }
+  .address { color: #d4ebe6; font-family: ui-monospace, monospace; font-size: .875rem; }
+  .toolbar a { color: #fff; font-size: .875rem; text-decoration: none; }
+  .toolbar a:hover { text-decoration: underline; }
+  .toolbar a:focus-visible { outline-color: var(--health-gold); }
+
+  .workspace { padding-block: clamp(1.4rem, 4vw, 2.9rem) 2rem; }
+  .page-heading { margin-bottom: 1.55rem; }
+  .page-heading h1 { margin: 0 0 .4rem; font-size: clamp(1.75rem, 3.4vw, 2.55rem); font-weight: 760; letter-spacing: -.035em; }
+  .page-heading p { margin: 0; color: var(--health-muted); }
+
+  .health-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 15.75rem) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 1.7rem);
+    align-items: start;
+  }
+  .health-grid.no-card { grid-template-columns: minmax(0, 1fr); }
+
+  .pdf-card {
+    display: grid;
+    justify-items: start;
+    gap: .45rem;
+    border: 1px solid var(--health-border);
+    border-radius: 12px;
+    padding: 1.15rem;
+    background: var(--health-surface);
+  }
+  .pdf-card h2 { margin: 0 0 .15rem; font-size: .86rem; font-weight: 690; letter-spacing: 0; }
+  .pdf-card a { color: var(--health-accent); padding-block: .2rem; }
+  .pdf-open { font-weight: 730; text-underline-offset: .15em; }
+  .pdf-download { font-size: .875rem; text-underline-offset: .15em; }
+  .health-note { margin: 1.2rem 0 0; color: var(--health-muted); font-size: .875rem; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 720px) {
+    .health-grid { grid-template-columns: minmax(0, 1fr); }
+    .pdf-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; padding: .85rem; }
+    .pdf-card h2 { flex-basis: 100%; }
+  }
+
+  @media (max-width: 400px) {
+    .brand-name { font-size: 1.05rem; }
+    .brand-mark { display: none; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(body.health-page) {
+      --health-page: #0e1917;
+      --health-text: #e8f3f0;
+      --health-muted: #b7cbc6;
+      --health-surface: #162624;
+      --health-subtle: #1d302d;
+      --health-border: #3f5a55;
+      --health-input-border: #8fa8a2;
+      --health-accent: #7fe0cc;
+      --health-on-accent: #0a2420;
+      --health-accent-soft: #25443f;
+      --health-focus: #ffc07b;
+      --health-error: #ffb0b8;
+      --health-success: #8fe0b2;
+      --health-header: #0a1513;
+    }
+  }
+
+  @media print {
+    :global(.health-header), :global(.page-heading), :global(.pdf-card), :global(.health-note), :global(.skip) {
+      display: none !important;
+    }
+    :global(body.health-page) { background: #fff; color: #000; }
+    :global(.health-grid) { display: block !important; }
+    :global(.workspace) { width: 100% !important; padding: 0 !important; }
+  }
+</style>

@@ -19,3 +19,7 @@ The lesson 28 card (`karta-exaskisis-dilosis`) is printed the same way. Its user
 The lesson 29 list (`lista-agoras`) is printed the same way. The shop, the people, the practice card
 (`4242 4242 4242 4242`, a well-known test number) and the phone number (`6900000…`) are fictional. The target
 total on it (26,91 €) is computed in `src/lib/shop.ts` (`targetCents()`), so change both together.
+
+The lesson 30 note (`rantevou-giatrou`) is printed the same way. The patient, the practice AMKA (11 digits with a
+deliberately wrong check digit) and the phone number (`6900000…`) are fictional. The correct slots for its two tasks come
+from the slot data in `src/lib/doctor.ts` (`taskOneSlots()`, `firstAfterFive()`), so change the note and the data together.

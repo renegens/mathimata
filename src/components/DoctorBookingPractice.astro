@@ -1,0 +1,1029 @@
+---
+import { AREAS, PRACTICE_MOBILE, PRACTICE_PATIENT, SPECIALTIES } from '../lib/doctor';
+---
+
+<section id="doctor-practice" class="practice" aria-label="Κράτηση ραντεβού με γιατρό">
+  <ol class="steps" role="list" aria-label="Βήματα κράτησης">
+    <li data-stage="dr-login" aria-current="step"><span class="step-number">1</span><span class="step-label">Ταυτοποίηση</span></li>
+    <li data-stage="dr-specialty"><span class="step-number">2</span><span class="step-label">Ειδικότητα</span></li>
+    <li data-stage="dr-calendar"><span class="step-number">3</span><span class="step-label">Ημερομηνία &amp; ώρα</span></li>
+    <li data-stage="dr-confirm"><span class="step-number">4</span><span class="step-label">Επιβεβαίωση</span></li>
+    <li data-stage="dr-mine"><span class="step-number">5</span><span class="step-label">Το ραντεβού μου</span></li>
+  </ol>
+  <p id="dr-step-now" class="step-now" aria-hidden="true">Βήμα 1 από 5 · Ταυτοποίηση</p>
+
+  <div class="practice-body">
+    <p id="dr-unavailable" class="unavailable">
+      Η άσκηση χρειάζεται ενεργή JavaScript στο πρόγραμμα περιήγησης.
+    </p>
+
+    <form id="dr-login" autocomplete="off" novalidate>
+      <h2 id="dr-login-title" tabindex="-1">Ταυτοποίηση</h2>
+      <p class="lead">Γράψε τον ΑΜΚΑ και το επώνυμο από το σημείωμα ραντεβού.</p>
+      <fieldset id="dr-login-fields" disabled>
+        <div class="fields">
+          <div class="field">
+            <label for="dr-amka">ΑΜΚΑ (11 ψηφία)</label>
+            <input id="dr-amka" type="text" inputmode="numeric" autocapitalize="none" spellcheck="false" aria-describedby="dr-amka-error" />
+            <p id="dr-amka-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="dr-surname">Επώνυμο</label>
+            <input id="dr-surname" type="text" autocomplete="off" spellcheck="false" aria-describedby="dr-surname-error" />
+            <p id="dr-surname-error" class="field-error" aria-live="polite"></p>
+          </div>
+        </div>
+        <p id="dr-login-error" class="field-error" aria-live="polite"></p>
+        <div class="actions">
+          <button class="button" type="submit">Συνέχεια</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <form id="dr-specialty" autocomplete="off" novalidate hidden>
+      <h2 id="dr-specialty-title" tabindex="-1">Ειδικότητα και περιοχή</h2>
+      <p class="lead">Διάλεξε τι γιατρό χρειάζεσαι και πού, και δες ποιοι γιατροί έχουν ώρες.</p>
+      <div class="fields">
+        <div class="field">
+          <label for="dr-spec-select">Ειδικότητα</label>
+          <select id="dr-spec-select" aria-describedby="dr-spec-error">
+            <option value="">Διάλεξε…</option>
+            {SPECIALTIES.map((name) => <option value={name}>{name}</option>)}
+          </select>
+          <p id="dr-spec-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="dr-area-select">Περιοχή</label>
+          <select id="dr-area-select" aria-describedby="dr-area-error">
+            <option value="">Διάλεξε…</option>
+            {AREAS.map((name) => <option value={name}>{name}</option>)}
+          </select>
+          <p id="dr-area-error" class="field-error" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="button" type="submit">Βρες γιατρούς</button>
+      </div>
+      <div id="dr-doctors" class="doctors" aria-live="polite"></div>
+    </form>
+
+    <div id="dr-calendar" hidden>
+      <h2 id="dr-calendar-title" tabindex="-1">Ημερομηνία και ώρα</h2>
+      <p id="dr-calendar-doctor" class="lead"></p>
+      <p id="dr-change-banner" class="info" hidden></p>
+      <div class="week-nav">
+        <button id="dr-prev-week" class="button secondary" type="button">← Προηγούμενη εβδομάδα</button>
+        <p id="dr-week-label" class="week-label" tabindex="-1" aria-live="polite"></p>
+        <button id="dr-next-week" class="button secondary" type="button">Επόμενη εβδομάδα →</button>
+      </div>
+      <div id="dr-day-tabs" class="day-tabs" role="group" aria-label="Μέρα της εβδομάδας"></div>
+      <div id="dr-days" class="days"></div>
+      <p id="dr-pick-now" class="pick-now" aria-live="polite">Δεν έχεις διαλέξει ώρα ακόμα.</p>
+      <div class="actions">
+        <button id="dr-calendar-next" class="button" type="button" disabled>Συνέχεια</button>
+        <button id="dr-calendar-back" class="button secondary" type="button">Πίσω στους γιατρούς</button>
+      </div>
+    </div>
+
+    <div id="dr-confirm" hidden>
+      <h2 id="dr-confirm-title" tabindex="-1">Επιβεβαίωση</h2>
+      <p id="dr-confirm-lead" class="lead">Έλεγξε τα στοιχεία του ραντεβού πριν το κλείσεις.</p>
+      <p id="dr-change-arrow" class="info" hidden></p>
+      <dl class="details">
+        <div><dt>Γιατρός</dt><dd id="dr-c-doctor"></dd></div>
+        <div><dt>Διεύθυνση</dt><dd id="dr-c-address"></dd></div>
+        <div><dt>Ημερομηνία</dt><dd id="dr-c-date"></dd></div>
+        <div><dt>Ώρα</dt><dd id="dr-c-time"></dd></div>
+        <div><dt>Ραντεβού για</dt><dd>{PRACTICE_PATIENT}</dd></div>
+        <div><dt>Κινητό (δεν αλλάζει εδώ)</dt><dd id="dr-c-mobile">{PRACTICE_MOBILE}</dd></div>
+      </dl>
+      <p class="hint-text">Θα λάβεις SMS υπενθύμιση στο κινητό σου.</p>
+      <div id="dr-problems" class="problems" aria-live="polite"></div>
+      <form id="dr-confirm-form" novalidate>
+        <div id="dr-ack-field" class="field">
+          <label class="check"><input id="dr-ack" type="checkbox" aria-describedby="dr-ack-error" /> Θα ακυρώσω έγκαιρα αν δεν μπορώ να έρθω</label>
+          <p id="dr-ack-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="actions">
+          <button id="dr-confirm-submit" class="button" type="submit">Κλείσιμο ραντεβού</button>
+          <button id="dr-confirm-edit" class="button secondary" type="button">Αλλαγή ώρας</button>
+        </div>
+      </form>
+      <div id="dr-confirm-only-edit" class="actions" hidden>
+        <button id="dr-confirm-edit2" class="button" type="button">Αλλαγή ώρας</button>
+      </div>
+    </div>
+
+    <div id="dr-mine" hidden>
+      <h2 id="dr-mine-title" tabindex="-1">Το ραντεβού μου</h2>
+      <p id="dr-mine-status" class="success-line" role="status"></p>
+
+      <div id="dr-mine-active">
+        <article id="dr-appointment" class="paper" aria-label="Ραντεβού">
+          <p class="paper-sim">Εκπαιδευτικό δείγμα · δεν είναι πραγματικό ραντεβού</p>
+          <h3>ΡΑΝΤΕΒΟΥ ΥΓΕΙΑΣ</h3>
+          <p class="code-line"><strong>Κωδικός κράτησης:</strong> <span id="dr-code" class="code"></span></p>
+          <dl class="paper-person">
+            <div><dt>Γιατρός</dt><dd id="dr-a-doctor"></dd></div>
+            <div><dt>Ειδικότητα</dt><dd id="dr-a-specialty"></dd></div>
+            <div><dt>Διεύθυνση</dt><dd id="dr-a-address"></dd></div>
+            <div><dt>Ημερομηνία</dt><dd id="dr-a-date"></dd></div>
+            <div><dt>Ώρα</dt><dd id="dr-a-time"></dd></div>
+            <div><dt>Ραντεβού για</dt><dd>{PRACTICE_PATIENT}</dd></div>
+            <div><dt>Κινητό</dt><dd>{PRACTICE_MOBILE}</dd></div>
+          </dl>
+        </article>
+        <div class="actions tools">
+          <button id="dr-ics" class="button secondary" type="button">Προσθήκη στο ημερολόγιο</button>
+          <button id="dr-print" class="button secondary" type="button">Εκτύπωση</button>
+        </div>
+        <p id="dr-ics-status" class="hint-text" role="status"></p>
+        <div id="dr-done-banner" class="done-banner" hidden>
+          <span class="success-mark" aria-hidden="true">✓</span>
+          <p><strong>Ολοκληρώθηκαν και οι δύο εργασίες.</strong> Το ραντεβού άλλαξε στη νέα ώρα.</p>
+        </div>
+        <div id="dr-task2" class="task2">
+          <h3>Τι θέλεις να κάνεις;</h3>
+          <p id="dr-task2-hint" class="hint-text">Αν σου ήρθε εμπόδιο, μπορείς να αλλάξεις ή να ακυρώσεις το ραντεβού. Διάβασε τη δεύτερη εργασία του σημειώματος.</p>
+          <div class="actions">
+            <button id="dr-change" class="button" type="button">Αλλαγή ραντεβού</button>
+            <button id="dr-cancel" class="button secondary" type="button">Ακύρωση</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="dr-mine-cancelled" hidden>
+        <p class="info">Το ραντεβού ακυρώθηκε και η ώρα ελευθερώθηκε για κάποιον άλλον. Αν ακύρωσες κατά λάθος, κλείσε ξανά την ίδια ώρα.</p>
+        <div class="actions">
+          <button id="dr-undo" class="button" type="button">Κλείσε ξανά την ίδια ώρα</button>
+        </div>
+      </div>
+
+      <div id="dr-sms-card" class="phone" hidden>
+        <p class="phone-label">Προσομοίωση SMS στο κινητό σου</p>
+        <div class="sms-bubble">
+          <p class="sms-from"><strong>Ραντεβού Υγείας</strong><span>τώρα</span></p>
+          <p id="dr-sms-text"></p>
+        </div>
+      </div>
+      <p id="dr-sms-status" class="visually-hidden" role="status" aria-live="polite"></p>
+
+      <div class="actions">
+        <button id="dr-reset" class="button secondary" type="button">Νέα προσπάθεια</button>
+      </div>
+    </div>
+
+    <dialog id="dr-cancel-dialog" aria-labelledby="dr-dialog-title" aria-describedby="dr-dialog-text">
+      <h2 id="dr-dialog-title">Να ακυρωθεί το ραντεβού;</h2>
+      <p id="dr-dialog-text">Αν ακυρώσεις, η ώρα ελευθερώνεται και μπορεί να την πάρει κάποιος άλλος. Μπορείς να κλείσεις ξανά, αν είναι ακόμα ελεύθερη.</p>
+      <div class="actions">
+        <button id="dr-dialog-yes" class="button" type="button">Ναι, ακύρωση</button>
+        <button id="dr-dialog-no" class="button secondary" type="button">Όχι, κράτα το ραντεβού</button>
+      </div>
+    </dialog>
+  </div>
+</section>
+
+<script>
+  import {
+    PRACTICE_MOBILE, TARGET_WEEK, WEEK_STARTS, amkaLengthMessage, baseIsFree, baseSlots, bookingCode, buildIcs, checkBooking,
+    checkReschedule, dayName, dayShort, doctorById, doctorsFor, firstFreeSlot, formatDate, formatDayMonth, identityMatches,
+    weekDates, weekLabel,
+  } from '../lib/doctor';
+  import { maskPhone } from '../lib/declaration';
+
+  interface Appointment { code: string; doctorId: string; date: string; time: string }
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const loginForm = $<HTMLFormElement>('dr-login');
+  const loginFields = $<HTMLFieldSetElement>('dr-login-fields');
+  const amkaInput = $<HTMLInputElement>('dr-amka');
+  const surnameInput = $<HTMLInputElement>('dr-surname');
+  const amkaError = $('dr-amka-error');
+  const surnameError = $('dr-surname-error');
+  const loginError = $('dr-login-error');
+  const specForm = $<HTMLFormElement>('dr-specialty');
+  const specSelect = $<HTMLSelectElement>('dr-spec-select');
+  const areaSelect = $<HTMLSelectElement>('dr-area-select');
+  const specError = $('dr-spec-error');
+  const areaError = $('dr-area-error');
+  const doctorsBox = $('dr-doctors');
+  const calendar = $('dr-calendar');
+  const calendarDoctor = $('dr-calendar-doctor');
+  const changeBanner = $('dr-change-banner');
+  const weekText = $('dr-week-label');
+  const prevWeek = $<HTMLButtonElement>('dr-prev-week');
+  const nextWeek = $<HTMLButtonElement>('dr-next-week');
+  const dayTabs = $('dr-day-tabs');
+  const daysBox = $('dr-days');
+  const pickNow = $('dr-pick-now');
+  const calendarNext = $<HTMLButtonElement>('dr-calendar-next');
+  const calendarBack = $<HTMLButtonElement>('dr-calendar-back');
+  const confirm = $('dr-confirm');
+  const confirmLead = $('dr-confirm-lead');
+  const changeArrow = $('dr-change-arrow');
+  const problems = $('dr-problems');
+  const confirmForm = $<HTMLFormElement>('dr-confirm-form');
+  const ackField = $('dr-ack-field');
+  const ack = $<HTMLInputElement>('dr-ack');
+  const ackError = $('dr-ack-error');
+  const confirmSubmit = $<HTMLButtonElement>('dr-confirm-submit');
+  const onlyEdit = $('dr-confirm-only-edit');
+  const mine = $('dr-mine');
+  const mineStatus = $('dr-mine-status');
+  const mineActive = $('dr-mine-active');
+  const mineCancelled = $('dr-mine-cancelled');
+  const doneBanner = $('dr-done-banner');
+  const smsCard = $('dr-sms-card');
+  const smsText = $('dr-sms-text');
+  const smsStatus = $('dr-sms-status');
+  const icsStatus = $('dr-ics-status');
+  const cancelDialog = $<HTMLDialogElement>('dr-cancel-dialog');
+  const stepNow = $('dr-step-now');
+  const steps = [...document.querySelectorAll<HTMLElement>('#doctor-practice [data-stage]')];
+  const panels = [loginForm, specForm, calendar, confirm, mine];
+
+  let specialty = '';
+  let area = '';
+  let doctorId = '';
+  let weekStart = TARGET_WEEK;
+  let dayIndex = 0;
+  let pick: { date: string; time: string } | null = null;
+  let booking: Appointment | null = null;
+  let cancelled: Appointment | null = null;
+  let changing = false;
+  let rescheduled = false;
+  let previous: Appointment | null = null;
+
+  // The learner's own booking is not free for anyone, also not for the learner.
+  const isFree = (doctor: string, date: string, time: string) =>
+    baseIsFree(doctor, date, time) && !(booking && booking.doctorId === doctor && booking.date === date && booking.time === time);
+
+  function showError(input: HTMLElement | null, error: HTMLElement, message: string) {
+    error.textContent = message;
+    if (!input) return;
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  function showStage(stage: HTMLElement, focusTarget: HTMLElement | null) {
+    panels.forEach((panel) => { panel.hidden = panel !== stage; });
+    steps.forEach((step, index) => {
+      if (step.dataset.stage === stage.id) {
+        step.setAttribute('aria-current', 'step');
+        stepNow.textContent = `Βήμα ${index + 1} από ${steps.length} · ${step.querySelector('.step-label')?.textContent ?? ''}`;
+      } else {
+        step.removeAttribute('aria-current');
+      }
+    });
+    focusTarget?.focus();
+  }
+
+  const el = (tag: string, className?: string, text?: string) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const when = (date: string, time: string) => `${formatDate(date)}, ${time}`;
+
+  // 1. Identity
+  amkaInput.addEventListener('input', () => { showError(amkaInput, amkaError, ''); showError(null, loginError, ''); });
+  surnameInput.addEventListener('input', () => { showError(surnameInput, surnameError, ''); showError(null, loginError, ''); });
+  loginForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const lengthMessage = amkaLengthMessage(amkaInput.value);
+    const noSurname = surnameInput.value.trim() === '';
+    showError(amkaInput, amkaError, lengthMessage);
+    showError(surnameInput, surnameError, noSurname ? 'Γράψε το επώνυμο.' : '');
+    showError(null, loginError, '');
+    if (lengthMessage) { amkaInput.focus(); return; }
+    if (noSurname) { surnameInput.focus(); return; }
+    if (!identityMatches(amkaInput.value, surnameInput.value)) {
+      showError(null, loginError, 'Τα στοιχεία δεν ταιριάζουν. Έλεγξε τον ΑΜΚΑ και το επώνυμο στο σημείωμα ραντεβού.');
+      amkaInput.setAttribute('aria-invalid', 'true');
+      surnameInput.setAttribute('aria-invalid', 'true');
+      amkaInput.focus();
+      return;
+    }
+    amkaInput.removeAttribute('aria-invalid');
+    surnameInput.removeAttribute('aria-invalid');
+    showStage(specForm, $('dr-specialty-title'));
+  });
+
+  // 2. Specialty and area
+  specSelect.addEventListener('change', () => showError(specSelect, specError, ''));
+  areaSelect.addEventListener('change', () => showError(areaSelect, areaError, ''));
+  specForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    showError(specSelect, specError, specSelect.value ? '' : 'Διάλεξε ειδικότητα.');
+    showError(areaSelect, areaError, areaSelect.value ? '' : 'Διάλεξε περιοχή.');
+    if (!specSelect.value) { specSelect.focus(); return; }
+    if (!areaSelect.value) { areaSelect.focus(); return; }
+    specialty = specSelect.value;
+    area = areaSelect.value;
+    renderDoctors();
+  });
+
+  function renderDoctors() {
+    const list = doctorsFor(specialty, area);
+    doctorsBox.replaceChildren();
+    if (list.length === 0) {
+      doctorsBox.append(el('p', 'info', `Δεν βρέθηκαν γιατροί: ${specialty}, ${area}. Δοκίμασε άλλον συνδυασμό.`));
+      return;
+    }
+    const heading = el('h3', undefined, list.length === 1 ? 'Βρέθηκε 1 γιατρός' : `Βρέθηκαν ${list.length} γιατροί`);
+    heading.id = 'dr-doctors-title';
+    doctorsBox.append(heading);
+    const ul = el('ul', 'doctor-list');
+    for (const doctor of list) {
+      const first = firstFreeSlot(doctor.id, isFree);
+      const li = el('li', 'doctor-card');
+      const info = el('div', 'doctor-info');
+      info.append(el('p', 'doctor-name', doctor.name), el('p', 'doctor-line', `${doctor.specialty} · ${doctor.address}`));
+      const firstLine = el('p', 'doctor-line');
+      firstLine.append('Πρώτη ελεύθερη ώρα: ', el('strong', undefined, first ? when(first.date, first.time) : 'δεν υπάρχει'));
+      info.append(firstLine);
+      const button = el('button', 'button', 'Δες ώρες') as HTMLButtonElement;
+      button.type = 'button';
+      button.dataset.doctor = doctor.id;
+      button.setAttribute('aria-label', `Δες ώρες: ${doctor.name}`);
+      li.append(info, button);
+      ul.append(li);
+    }
+    doctorsBox.append(ul);
+  }
+
+  doctorsBox.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-doctor]');
+    if (!button) return;
+    doctorId = button.dataset.doctor ?? '';
+    changing = false;
+    pick = null;
+    weekStart = TARGET_WEEK;
+    dayIndex = 0;
+    openCalendar();
+  });
+
+  // 3. Calendar
+  function openCalendar() {
+    const doctor = doctorById(doctorId);
+    calendarDoctor.textContent = `${doctor.name} · ${doctor.address}`;
+    $('dr-calendar-title').textContent = changing ? 'Άλλαξε ημερομηνία και ώρα' : 'Ημερομηνία και ώρα';
+    if (changing && booking) {
+      changeBanner.hidden = false;
+      changeBanner.textContent = `Αλλάζεις το ραντεβού σου. Τωρινή ώρα: ${when(booking.date, booking.time)}.`;
+      calendarBack.textContent = 'Άκυρο, κράτα το τωρινό ραντεβού';
+    } else {
+      changeBanner.hidden = true;
+      calendarBack.textContent = 'Πίσω στους γιατρούς';
+    }
+    renderCalendar();
+    showStage(calendar, $('dr-calendar-title'));
+  }
+
+  function renderCalendar() {
+    const dates = weekDates(weekStart);
+    const weekIndex = WEEK_STARTS.indexOf(weekStart);
+    weekText.textContent = `Εβδομάδα ${weekLabel(weekStart)}`;
+    prevWeek.disabled = weekIndex <= 0;
+    nextWeek.disabled = weekIndex >= WEEK_STARTS.length - 1;
+
+    dayTabs.replaceChildren();
+    daysBox.replaceChildren();
+    dates.forEach((date, index) => {
+      const tab = el('button', 'day-tab') as HTMLButtonElement;
+      tab.type = 'button';
+      tab.dataset.index = String(index);
+      tab.textContent = `${dayShort(date)} ${date.slice(8).replace(/^0/, '')}`;
+      tab.setAttribute('aria-label', `${dayName(date)} ${formatDayMonth(date)}`);
+      tab.setAttribute('aria-pressed', String(index === dayIndex));
+      dayTabs.append(tab);
+
+      const day = el('section', index === dayIndex ? 'day active' : 'day');
+      day.dataset.index = String(index);
+      const heading = el('h3', 'day-title');
+      heading.append(el('span', 'day-name', dayName(date)), el('span', 'day-date', formatDayMonth(date)));
+      day.append(heading);
+      const slots = baseSlots(doctorId, date);
+      if (slots.length === 0) day.append(el('p', 'no-slots', 'Δεν υπάρχουν ώρες.'));
+      const ul = el('ul', 'slots');
+      for (const slot of slots) {
+        const li = el('li');
+        const button = el('button', 'slot') as HTMLButtonElement;
+        button.type = 'button';
+        const isMine = !!booking && booking.doctorId === doctorId && booking.date === date && booking.time === slot.time;
+        const selected = !!pick && pick.date === date && pick.time === slot.time;
+        const label = `${slot.time}, ${dayName(date)} ${formatDayMonth(date)}`;
+        if (isMine) {
+          button.classList.add('mine');
+          button.disabled = true;
+          button.append(el('span', 'slot-time', slot.time), el('span', 'slot-note', 'Το ραντεβού σου'));
+          button.setAttribute('aria-label', `${label}, το ραντεβού σου`);
+        } else if (slot.booked) {
+          button.classList.add('taken');
+          button.disabled = true;
+          button.append(el('span', 'slot-time', slot.time), el('span', 'slot-note', 'Κλεισμένο'));
+          button.setAttribute('aria-label', `${label}, κλεισμένο`);
+        } else {
+          button.dataset.date = date;
+          button.dataset.time = slot.time;
+          button.append(el('span', 'slot-time', slot.time), el('span', 'slot-note', 'Ελεύθερο'));
+          button.setAttribute('aria-label', `${label}, ελεύθερο`);
+          button.setAttribute('aria-pressed', String(selected));
+        }
+        li.append(button);
+        ul.append(li);
+      }
+      day.append(ul);
+      daysBox.append(day);
+    });
+    updatePickNow();
+  }
+
+  function updatePickNow() {
+    if (pick) {
+      pickNow.textContent = `Διάλεξες: ${when(pick.date, pick.time)}.`;
+      calendarNext.disabled = false;
+    } else {
+      pickNow.textContent = 'Δεν έχεις διαλέξει ώρα ακόμα.';
+      calendarNext.disabled = true;
+    }
+  }
+
+  function moveWeek(step: number) {
+    const index = WEEK_STARTS.indexOf(weekStart) + step;
+    if (index < 0 || index >= WEEK_STARTS.length) return;
+    weekStart = WEEK_STARTS[index];
+    renderCalendar();
+    const used = step > 0 ? nextWeek : prevWeek;
+    (used.disabled ? weekText : used).focus();
+  }
+  prevWeek.addEventListener('click', () => moveWeek(-1));
+  nextWeek.addEventListener('click', () => moveWeek(1));
+
+  dayTabs.addEventListener('click', (event) => {
+    const tab = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-index]');
+    if (!tab) return;
+    dayIndex = Number(tab.dataset.index);
+    dayTabs.querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', String(button === tab)));
+    daysBox.querySelectorAll<HTMLElement>('.day').forEach((day) => day.classList.toggle('active', Number(day.dataset.index) === dayIndex));
+  });
+
+  daysBox.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button.slot[data-time]');
+    if (!button) return;
+    pick = { date: button.dataset.date ?? '', time: button.dataset.time ?? '' };
+    daysBox.querySelectorAll<HTMLButtonElement>('button.slot[data-time]').forEach((slot) => {
+      slot.setAttribute('aria-pressed', String(slot === button));
+    });
+    updatePickNow();
+  });
+
+  calendarBack.addEventListener('click', () => {
+    if (changing && booking) {
+      changing = false;
+      showMine('', false);
+      return;
+    }
+    showStage(specForm, $('dr-specialty-title'));
+  });
+  calendarNext.addEventListener('click', () => { if (pick) openConfirm(); });
+
+  // 4. Confirmation
+  function openConfirm() {
+    if (!pick) return;
+    const doctor = doctorById(doctorId);
+    $('dr-c-doctor').textContent = doctor.name;
+    $('dr-c-address').textContent = doctor.address;
+    $('dr-c-date').textContent = formatDate(pick.date);
+    $('dr-c-time').textContent = pick.time;
+    problems.replaceChildren();
+    showError(null, ackError, '');
+
+    let failures: { message: string }[];
+    if (changing && booking) {
+      failures = checkReschedule(booking, { doctorId, date: pick.date, time: pick.time }, isFree);
+      changeArrow.hidden = false;
+      changeArrow.textContent = `Αλλαγή ραντεβού: ${when(booking.date, booking.time)} → ${when(pick.date, pick.time)}`;
+      confirmLead.textContent = 'Έλεγξε την αλλαγή πριν την επιβεβαιώσεις.';
+      confirmSubmit.textContent = 'Επιβεβαίωση αλλαγής';
+      ackField.hidden = true;
+    } else {
+      failures = checkBooking({ specialty, area, doctorId, date: pick.date, time: pick.time }, isFree);
+      changeArrow.hidden = true;
+      confirmLead.textContent = 'Έλεγξε τα στοιχεία του ραντεβού πριν το κλείσεις.';
+      confirmSubmit.textContent = 'Κλείσιμο ραντεβού';
+      ackField.hidden = false;
+    }
+    ack.checked = false;
+
+    if (failures.length > 0) {
+      const box = el('div', 'problem');
+      box.append(el('p', undefined, 'Αυτή η ώρα δεν ταιριάζει με το σημείωμα ραντεβού:'));
+      const ul = el('ul');
+      for (const failure of failures) ul.append(el('li', undefined, failure.message));
+      box.append(ul, el('p', undefined, 'Πάτησε «Αλλαγή ώρας» και διάλεξε άλλη.'));
+      problems.append(box);
+    }
+    confirmForm.hidden = failures.length > 0;
+    onlyEdit.hidden = failures.length === 0;
+    showStage(confirm, $('dr-confirm-title'));
+  }
+
+  ack.addEventListener('change', () => showError(ack, ackError, ''));
+  const backToCalendar = () => showStage(calendar, $('dr-calendar-title'));
+  $('dr-confirm-edit').addEventListener('click', backToCalendar);
+  $('dr-confirm-edit2').addEventListener('click', backToCalendar);
+
+  confirmForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!pick) return;
+    if (!changing && !ack.checked) {
+      showError(ack, ackError, 'Τσέκαρε ότι θα ακυρώσεις έγκαιρα αν δεν μπορείς να έρθεις.');
+      ack.focus();
+      return;
+    }
+    if (changing && booking) {
+      previous = booking;
+      booking = { code: booking.code, doctorId, date: pick.date, time: pick.time };
+      rescheduled = true;
+      changing = false;
+      showMine('changed', true);
+    } else {
+      booking = { code: bookingCode(), doctorId, date: pick.date, time: pick.time };
+      previous = null;
+      showMine('booked', true);
+    }
+  });
+
+  // 5. My appointment
+  function sendSms(text: string) {
+    smsText.textContent = text;
+    smsCard.hidden = false;
+    smsStatus.textContent = '';
+    window.setTimeout(() => { smsStatus.textContent = 'Έφτασε νέο SMS στο κινητό σου.'; }, 50);
+  }
+
+  function showMine(event: '' | 'booked' | 'changed' | 'cancelled' | 'restored', sms: boolean) {
+    const masked = maskPhone(PRACTICE_MOBILE);
+    mineActive.hidden = !booking;
+    mineCancelled.hidden = !!booking || !cancelled;
+    if (booking) {
+      const doctor = doctorById(booking.doctorId);
+      $('dr-code').textContent = booking.code;
+      $('dr-a-doctor').textContent = doctor.name;
+      $('dr-a-specialty').textContent = doctor.specialty;
+      $('dr-a-address').textContent = doctor.address;
+      $('dr-a-date').textContent = formatDate(booking.date);
+      $('dr-a-time').textContent = booking.time;
+      doneBanner.hidden = !rescheduled;
+      $('dr-task2-hint').hidden = rescheduled;
+      $('dr-change').hidden = rescheduled;
+      if (event === 'booked') mineStatus.textContent = 'Το ραντεβού κλείστηκε (προσομοίωση).';
+      else if (event === 'changed') mineStatus.textContent = 'Το ραντεβού άλλαξε (προσομοίωση).';
+      else if (event === 'restored') mineStatus.textContent = 'Το ραντεβού κλείστηκε ξανά (προσομοίωση).';
+      else mineStatus.textContent = '';
+      if (sms) {
+        const short = `${formatDayMonth(booking.date)} ${booking.time}`;
+        const text = event === 'changed' && previous
+          ? `Ραντεβού Υγείας: Το ραντεβού σου άλλαξε από ${formatDayMonth(previous.date)} ${previous.time} σε ${short}, ${doctor.name}, ${doctor.address}. Κωδ. ${booking.code}. Κινητό ${masked}.`
+          : `Ραντεβού Υγείας: Κλείστηκε ραντεβού ${short}, ${doctor.name}, ${doctor.address}. Κωδ. ${booking.code}. Κινητό ${masked}. Αν δεν μπορείς να έρθεις, ακύρωσε έγκαιρα.`;
+        sendSms(text);
+      }
+    } else if (cancelled) {
+      doneBanner.hidden = true;
+      mineStatus.textContent = 'Το ραντεβού ακυρώθηκε (προσομοίωση).';
+      if (sms) {
+        sendSms(`Ραντεβού Υγείας: Το ραντεβού ${formatDayMonth(cancelled.date)} ${cancelled.time} ακυρώθηκε. Κωδ. ${cancelled.code}. Κινητό ${masked}.`);
+      }
+    }
+    icsStatus.textContent = '';
+    showStage(mine, $('dr-mine-title'));
+  }
+
+  $('dr-change').addEventListener('click', () => {
+    if (!booking) return;
+    changing = true;
+    doctorId = booking.doctorId;
+    pick = null;
+    weekStart = TARGET_WEEK;
+    dayIndex = Math.max(0, weekDates(weekStart).indexOf(booking.date));
+    openCalendar();
+  });
+
+  $('dr-cancel').addEventListener('click', () => cancelDialog.showModal());
+  $('dr-dialog-no').addEventListener('click', () => { cancelDialog.close(); $('dr-cancel').focus(); });
+  $('dr-dialog-yes').addEventListener('click', () => {
+    cancelDialog.close();
+    if (!booking) return;
+    cancelled = booking;
+    booking = null;
+    showMine('cancelled', true);
+  });
+  $('dr-undo').addEventListener('click', () => {
+    if (!cancelled) return;
+    booking = cancelled;
+    cancelled = null;
+    showMine('restored', true);
+  });
+
+  $('dr-ics').addEventListener('click', () => {
+    if (!booking) return;
+    const doctor = doctorById(booking.doctorId);
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const ics = buildIcs({
+      uid: `${booking.code}@rantevou.example`,
+      date: booking.date,
+      time: booking.time,
+      summary: `Ραντεβού: ${doctor.specialty} (προσομοίωση)`,
+      location: `${doctor.name}, ${doctor.address}`,
+      description: `Εκπαιδευτική προσομοίωση. Κωδικός κράτησης ${booking.code}. Αν δεν μπορείς να έρθεις, ακύρωσε έγκαιρα.`,
+      stamp,
+    });
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = 'rantevou-giatrou.ics';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    icsStatus.textContent = 'Το αρχείο «rantevou-giatrou.ics» αποθηκεύτηκε στον υπολογιστή σου. Άνοιξέ το για να μπει το ραντεβού στο ημερολόγιό σου.';
+  });
+
+  $('dr-print').addEventListener('click', () => window.print());
+
+  $('dr-reset').addEventListener('click', () => {
+    specialty = '';
+    area = '';
+    doctorId = '';
+    weekStart = TARGET_WEEK;
+    dayIndex = 0;
+    pick = null;
+    booking = null;
+    cancelled = null;
+    previous = null;
+    changing = false;
+    rescheduled = false;
+    for (const form of [loginForm, specForm, confirmForm]) form.reset();
+    for (const [input, error] of [[amkaInput, amkaError], [surnameInput, surnameError], [specSelect, specError],
+      [areaSelect, areaError], [ack, ackError]] as const) showError(input, error, '');
+    showError(null, loginError, '');
+    amkaInput.removeAttribute('aria-invalid');
+    surnameInput.removeAttribute('aria-invalid');
+    doctorsBox.replaceChildren();
+    dayTabs.replaceChildren();
+    daysBox.replaceChildren();
+    problems.replaceChildren();
+    smsCard.hidden = true;
+    smsText.textContent = '';
+    smsStatus.textContent = '';
+    mineStatus.textContent = '';
+    icsStatus.textContent = '';
+    showStage(loginForm, $('dr-login-title'));
+  });
+
+  loginFields.disabled = false;
+  $('dr-unavailable').hidden = true;
+</script>
+
+<style is:global>
+  #doctor-practice {
+    min-width: 0;
+    border: 1px solid var(--health-border);
+    border-radius: 16px;
+    background: var(--health-surface);
+    color: var(--health-text);
+  }
+  #doctor-practice [hidden] { display: none !important; }
+
+  #doctor-practice .steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--health-border);
+    border-radius: 15px 15px 0 0;
+    background: var(--health-subtle);
+    list-style: none;
+  }
+  #doctor-practice .steps li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .3rem;
+    margin: 0;
+    padding: .7rem .2rem;
+    border-bottom: 3px solid transparent;
+    color: var(--health-muted);
+    font-size: .8rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  #doctor-practice .steps li[aria-current="step"] {
+    border-bottom-color: var(--health-accent);
+    background: var(--health-accent-soft);
+    color: var(--health-text);
+  }
+  #doctor-practice .steps li:first-child { border-top-left-radius: inherit; }
+  #doctor-practice .steps li:last-child { border-top-right-radius: inherit; }
+  #doctor-practice .step-number {
+    display: grid;
+    flex: none;
+    width: 1.55rem;
+    height: 1.55rem;
+    place-items: center;
+    border: 1px solid var(--health-input-border);
+    border-radius: 50%;
+  }
+  #doctor-practice [aria-current="step"] .step-number {
+    border-color: var(--health-accent);
+    background: var(--health-accent);
+    color: var(--health-on-accent);
+  }
+  #doctor-practice .step-now { display: none; margin: 0; padding: .55rem 1rem 0; color: var(--health-muted); font-size: .9rem; font-weight: 650; }
+
+  #doctor-practice .practice-body { padding: clamp(1rem, 3.5vw, 2rem); }
+  #doctor-practice h2 { margin: 0 0 .6rem; font-size: clamp(1.15rem, 3.3vw, 1.4rem); line-height: 1.3; }
+  #doctor-practice h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+  #doctor-practice .lead { margin: 0 0 1.2rem; color: var(--health-muted); }
+  #doctor-practice .unavailable { padding: .65rem .85rem; border-radius: 8px; background: var(--health-subtle); }
+  #doctor-practice .info { margin: 0 0 1rem; padding: .65rem .85rem; border-radius: 8px; background: var(--health-accent-soft); }
+
+  #doctor-practice fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+  #doctor-practice fieldset:disabled .button { cursor: default; opacity: .65; }
+  #doctor-practice .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+
+  #doctor-practice label { display: block; margin-bottom: .35rem; font-weight: 650; }
+  #doctor-practice label.check { display: flex; align-items: center; gap: .5rem; margin: .9rem 0 0; font-weight: 600; }
+  #doctor-practice label.check input { flex: none; width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--health-accent); }
+
+  #doctor-practice input[type="text"], #doctor-practice select {
+    width: 100%;
+    min-height: 2.85rem;
+    box-sizing: border-box;
+    padding: .55rem .7rem;
+    border: 1px solid var(--health-input-border);
+    border-radius: 8px;
+    background: var(--health-surface);
+    color: var(--health-text);
+    font: inherit;
+  }
+  #doctor-practice :focus-visible, #doctor-practice h2:focus { outline: 2px solid var(--health-focus); outline-offset: 3px; }
+  #doctor-practice input[aria-invalid="true"], #doctor-practice select[aria-invalid="true"] { border-color: var(--health-error); }
+
+  #doctor-practice .hint-text { margin: .35rem 0 0; color: var(--health-muted); font-size: .9rem; }
+  #doctor-practice .field-error { margin: .35rem 0 0; color: var(--health-error); font-size: .9rem; }
+  #doctor-practice .field-error:empty { margin: 0; }
+  #doctor-practice fieldset > .field-error { margin-top: .8rem; }
+
+  #doctor-practice .details { margin: 0; border: 1px solid var(--health-border); border-radius: 10px; background: var(--health-subtle); }
+  #doctor-practice .details > div { padding: .6rem 1rem; }
+  #doctor-practice .details > div + div { border-top: 1px solid var(--health-border); }
+  #doctor-practice dt { color: var(--health-muted); font-size: .85rem; }
+  #doctor-practice dd { margin: 0; font-weight: 650; }
+
+  #doctor-practice .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-top: 1.25rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--health-border);
+  }
+  #doctor-practice .actions.tools { margin-top: .9rem; padding-top: 0; border-top: 0; }
+  #doctor-practice .button {
+    min-height: 2.85rem;
+    padding: .55rem .9rem;
+    border: 1px solid var(--health-accent);
+    border-radius: 8px;
+    background: var(--health-accent);
+    color: var(--health-on-accent);
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+  #doctor-practice .button.secondary { border-color: var(--health-input-border); background: var(--health-surface); color: var(--health-text); }
+  #doctor-practice .button:disabled { cursor: default; opacity: .6; }
+  #doctor-practice .button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
+
+  /* Doctors */
+  #doctor-practice .doctors { margin-top: 1.25rem; }
+  #doctor-practice .doctors h3 { margin-bottom: .6rem; }
+  #doctor-practice .doctor-list { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+  #doctor-practice .doctor-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    padding: .9rem 1rem;
+    border: 1px solid var(--health-border);
+    border-radius: 10px;
+    background: var(--health-subtle);
+  }
+  #doctor-practice .doctor-info { min-width: 0; }
+  #doctor-practice .doctor-info p { margin: 0; }
+  #doctor-practice .doctor-name { font-weight: 720; font-size: 1.05rem; }
+  #doctor-practice .doctor-line { color: var(--health-muted); font-size: .95rem; }
+  #doctor-practice .doctor-line strong { color: var(--health-text); }
+
+  /* Calendar */
+  #doctor-practice .week-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: 1rem; }
+  #doctor-practice .week-label { margin: 0; font-weight: 720; text-align: center; flex: 1 1 12rem; }
+  #doctor-practice .day-tabs { display: none; gap: .4rem; margin-bottom: .9rem; }
+  #doctor-practice .day-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 2.85rem;
+    padding: .4rem .2rem;
+    border: 1px solid var(--health-input-border);
+    border-radius: 8px;
+    background: var(--health-surface);
+    color: var(--health-text);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  #doctor-practice .day-tab[aria-pressed="true"] { border-color: var(--health-accent); background: var(--health-accent); color: var(--health-on-accent); }
+  #doctor-practice .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; }
+  #doctor-practice .day { min-width: 0; padding: .6rem; border: 1px solid var(--health-border); border-radius: 10px; background: var(--health-subtle); }
+  #doctor-practice .day-title { display: grid; margin-bottom: .6rem; line-height: 1.25; }
+  #doctor-practice .day-name { font-weight: 720; }
+  #doctor-practice .day-date { color: var(--health-muted); font-size: .88rem; font-weight: 500; }
+  #doctor-practice .slots { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+  #doctor-practice .no-slots { margin: 0; color: var(--health-muted); font-size: .9rem; }
+  #doctor-practice .slot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-height: 2.9rem;
+    padding: .35rem .6rem;
+    border: 1px solid var(--health-accent);
+    border-radius: 8px;
+    background: var(--health-surface);
+    color: var(--health-text);
+    font: inherit;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+  }
+  #doctor-practice .slot-time { font-weight: 720; font-variant-numeric: tabular-nums; }
+  #doctor-practice .slot-note { color: var(--health-muted); font-size: .8rem; }
+  #doctor-practice .slot:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--health-accent); }
+  #doctor-practice .slot[aria-pressed="true"] { background: var(--health-accent); color: var(--health-on-accent); }
+  #doctor-practice .slot[aria-pressed="true"] .slot-note { color: var(--health-on-accent); }
+  /* The chosen slot says so in words, not only with colour. */
+  #doctor-practice .slot[aria-pressed="true"] .slot-note { font-size: 0; }
+  #doctor-practice .slot[aria-pressed="true"] .slot-note::before { content: '✓ Διάλεξες'; font-size: .8rem; }
+  #doctor-practice .slot:disabled { cursor: default; }
+  #doctor-practice .slot.taken { border-style: dashed; border-color: var(--health-input-border); background: transparent; color: var(--health-muted); }
+  #doctor-practice .slot.mine { border-width: 2px; background: var(--health-accent-soft); color: var(--health-text); }
+  #doctor-practice .slot.mine .slot-note { color: var(--health-text); font-weight: 650; }
+  #doctor-practice .pick-now { margin: 1rem 0 0; font-weight: 650; }
+
+  /* Confirmation */
+  #doctor-practice .problems:empty { display: none; }
+  #doctor-practice .problem { margin-top: 1rem; padding: .8rem 1rem; border: 2px solid var(--health-error); border-radius: 10px; }
+  #doctor-practice .problem p { margin: 0 0 .5rem; font-weight: 650; }
+  #doctor-practice .problem p:last-child { margin: 0; }
+  #doctor-practice .problem ul { margin: 0 0 .5rem; padding-left: 1.2rem; }
+  #doctor-practice .problem li { color: var(--health-error); font-weight: 650; }
+
+  /* The appointment always looks like paper, in light and dark mode. */
+  #doctor-practice .paper {
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 1px solid #c1d3cf;
+    border-radius: 6px;
+    background: #fff;
+    color: #17201f;
+    box-shadow: 0 2px 10px rgb(0 0 0 / .12);
+  }
+  #doctor-practice .paper h3 { margin: .3rem 0 .8rem; font-size: 1.25rem; letter-spacing: .06em; text-align: center; }
+  #doctor-practice .paper-sim { margin: 0; color: #4b5b58; font-size: .8rem; font-weight: 650; text-align: center; }
+  #doctor-practice .code-line { margin: 0 0 .8rem; text-align: center; }
+  #doctor-practice .code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+  #doctor-practice .paper-person { margin: 0; }
+  #doctor-practice .paper-person div { display: flex; flex-wrap: wrap; gap: 0 .5rem; padding: .15rem 0; }
+  #doctor-practice .paper-person dt { min-width: 9rem; color: #46514f; }
+  #doctor-practice .paper-person dd { font-weight: 600; }
+
+  #doctor-practice .success-line { margin: 0 0 1rem; color: var(--health-success); font-weight: 700; }
+  #doctor-practice .success-line:empty { display: none; }
+  #doctor-practice .success-mark {
+    display: inline-grid;
+    flex: none;
+    width: 2.3rem;
+    height: 2.3rem;
+    place-items: center;
+    border: 1px solid var(--health-success);
+    border-radius: 50%;
+    color: var(--health-success);
+    font-size: 1.2rem;
+    font-weight: 750;
+  }
+  #doctor-practice .done-banner {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    margin-top: 1.25rem;
+    padding: .8rem 1rem;
+    border: 2px solid var(--health-success);
+    border-radius: 10px;
+  }
+  #doctor-practice .done-banner p { margin: 0; }
+  #doctor-practice .task2 { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--health-border); }
+  #doctor-practice .task2 .actions { margin-top: .8rem; padding-top: 0; border-top: 0; }
+
+  #doctor-practice .phone {
+    max-width: 24rem;
+    margin: 1.4rem 0 0;
+    padding: .9rem 1rem 1rem;
+    border: 3px solid #5d6b73;
+    border-radius: 22px;
+    background: #17232b;
+    color: #fff;
+    box-shadow: 0 8px 22px rgb(0 0 0 / .22);
+    animation: dr-sms-in .35s ease-out;
+  }
+  #doctor-practice .phone-label { margin: 0 0 .55rem; color: #c4d3d9; font-size: .75rem; font-weight: 650; }
+  #doctor-practice .sms-bubble { padding: .7rem .8rem; border-radius: 14px; background: #2b3d47; }
+  #doctor-practice .sms-from { display: flex; justify-content: space-between; gap: .5rem; margin: 0 0 .3rem; color: #c4d3d9; font-size: .8rem; }
+  #doctor-practice .sms-from strong { color: #fff; }
+  #doctor-practice #dr-sms-text { margin: 0; overflow-wrap: anywhere; }
+  @keyframes dr-sms-in {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #doctor-practice .phone { animation: none; } }
+
+  #doctor-practice .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  #dr-cancel-dialog {
+    max-width: min(28rem, calc(100% - 2rem));
+    padding: 1.25rem;
+    border: 2px solid var(--health-accent);
+    border-radius: 14px;
+    background: var(--health-surface);
+    color: var(--health-text);
+  }
+  #dr-cancel-dialog::backdrop { background: rgb(0 0 0 / .55); }
+  #dr-cancel-dialog h2 { margin: 0 0 .5rem; font-size: 1.2rem; }
+  #dr-cancel-dialog p { margin: 0; }
+  #dr-cancel-dialog .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.1rem; }
+  #dr-cancel-dialog .button {
+    min-height: 2.85rem;
+    padding: .55rem .9rem;
+    border: 1px solid var(--health-accent);
+    border-radius: 8px;
+    background: var(--health-accent);
+    color: var(--health-on-accent);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #dr-cancel-dialog .button.secondary { border-color: var(--health-input-border); background: var(--health-surface); color: var(--health-text); }
+  #dr-cancel-dialog :focus-visible { outline: 2px solid var(--health-focus); outline-offset: 3px; }
+
+  /* One day at a time on narrow screens: no horizontal scrolling. */
+  @media (max-width: 760px) {
+    #doctor-practice .day-tabs { display: flex; }
+    #doctor-practice .days { grid-template-columns: minmax(0, 1fr); }
+    #doctor-practice .day:not(.active) { display: none; }
+    #doctor-practice .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #doctor-practice .day-title { grid-auto-flow: column; justify-content: start; gap: .5rem; align-items: baseline; }
+  }
+  @media (max-width: 640px) {
+    #doctor-practice .fields { grid-template-columns: minmax(0, 1fr); }
+    #doctor-practice .steps li { padding-inline: 0; }
+    #doctor-practice .step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #doctor-practice .step-now { display: block; }
+    #doctor-practice .paper-person dt { min-width: 0; flex-basis: 100%; }
+    #doctor-practice .paper-person div { padding-block: .25rem; }
+    #doctor-practice .week-nav .button { flex: 1 1 100%; }
+    #doctor-practice .week-label { order: -1; flex-basis: 100%; }
+  }
+  @media (max-width: 420px) {
+    #doctor-practice .button { width: 100%; }
+    #doctor-practice .doctor-card .button { width: 100%; }
+    #dr-cancel-dialog .button { width: 100%; }
+  }
+
+  @media print {
+    #doctor-practice .steps, #doctor-practice .step-now, #doctor-practice .success-line, #doctor-practice .tools,
+    #doctor-practice .task2, #doctor-practice .done-banner, #doctor-practice .phone, #doctor-practice #dr-ics-status,
+    #doctor-practice #dr-mine-title, #doctor-practice #dr-mine-cancelled, #doctor-practice #dr-reset,
+    #doctor-practice .actions { display: none !important; }
+    #doctor-practice { border: 0; background: #fff; }
+    #doctor-practice .practice-body { padding: 0; }
+    #doctor-practice .paper { border: 1px solid #999; box-shadow: none; }
+  }
+</style>
