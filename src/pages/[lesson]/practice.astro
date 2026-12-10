@@ -10,6 +10,8 @@ import OnlineShopPractice from '../../components/OnlineShopPractice.astro';
 import HealthShell from '../../components/HealthShell.astro';
 import DoctorBookingPractice from '../../components/DoctorBookingPractice.astro';
 import EPrescriptionPractice from '../../components/EPrescriptionPractice.astro';
+import MeetingShell from '../../components/MeetingShell.astro';
+import VideoCallPractice from '../../components/VideoCallPractice.astro';
 import RfPaymentPractice from '../../components/RfPaymentPractice.astro';
 import { adultLessons, SIM_EXERCISES } from '../../lib/content';
 import { url } from '../../lib/url';
@@ -87,4 +89,11 @@ const accounts = [
     lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Οδηγίες άσκησης">
     <EPrescriptionPractice />
   </PhoneShell>
+)}
+{exercise === 'video-call' && (
+  <MeetingShell title="Συνάντηση · Συμμετέχω σε βιντεοκλήση" description="Εκπαιδευτική προσομοίωση: μπες σε βιντεοκλήση από μια πρόσκληση και χρησιμοποίησε μικρόφωνο, κάμερα, συνομιλία και κοινή χρήση οθόνης."
+    heading="Συμμετέχω σε βιντεοκλήση" intro="Βρες τη σωστή πρόσκληση, μπες στη συνάντηση και κάνε όσα σου ζητούν, με τη βοήθεια του σημειώματος."
+    lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Πρόσκληση σε συνάντηση">
+    <VideoCallPractice />
+  </MeetingShell>
 )}

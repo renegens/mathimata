@@ -28,3 +28,7 @@ The lesson 31 sheet (`syntagi-odigies`) is printed the same way. The patient, th
 same fictional data as lesson 30. The medicines, the prescription code, the prices and the amounts in the lesson come from
 `src/lib/eprescription.ts` (`MEDICINES`, `patientPaysCents()`, `MORNING_END`); the sheet itself only gives the tasks, the start
 date and the 08:00 time, so change both together if the start date or time changes.
+
+The lesson 32 invitation (`prosklisi-synantisis`) is printed the same way. The association, the people, the addresses
+(`synantisi.example`) and the meeting code are fictional. The date, the link, the code, the name and the children count come from
+`src/lib/videocall.ts` (`MEETING_WHEN`, `MEETING_LINK`, `MEETING_CODE`, `PRACTICE_NAME`, `CHILDREN_COUNT`); change the sheet and the data together.

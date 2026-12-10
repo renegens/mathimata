@@ -1,0 +1,212 @@
+---
+import '@fontsource-variable/noto-sans/wght.css';
+import Base from '../layouts/Base.astro';
+
+// Shell of the fictional video meeting app «Συνάντηση» (address synantisi.example).
+// It deliberately looks nothing like a real meeting app: own name, own warm palette, own emblem.
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+  lessonHref: string;
+  pdfHref?: string;
+  pdfTitle?: string;
+}
+const { title, description, heading, intro, lessonHref, pdfHref, pdfTitle = 'Πρόσκληση σε συνάντηση' } = Astro.props;
+---
+<Base title={title} description={description} theme="adults" bodyClass="meeting-page" footer={false} siteBar={false}>
+  <div class="meet-app">
+    <header class="meet-header">
+      <div class="meet-width masthead">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Συνάντηση</span>
+        </div>
+        <p class="simulation">Προσομοίωση</p>
+      </div>
+      <div class="meet-width toolbar">
+        <span class="address">synantisi.example</span>
+        <a href={lessonHref}><span aria-hidden="true">←</span> Επιστροφή στο μάθημα</a>
+      </div>
+    </header>
+
+    <main id="main" class="meet-width workspace">
+      <header class="page-heading">
+        <h1>{heading}</h1>
+        <p>{intro}</p>
+      </header>
+
+      <div class={pdfHref ? 'meet-grid' : 'meet-grid no-card'}>
+        {pdfHref && (
+          <aside class="pdf-card" aria-labelledby="pdf-title">
+            <h2 id="pdf-title">{pdfTitle}</h2>
+            <a class="pdf-open" href={pdfHref} target="_blank" rel="noopener">
+              Άνοιγμα PDF <span aria-hidden="true">↗</span><span class="visually-hidden"> (νέα καρτέλα)</span>
+            </a>
+            <a class="pdf-download" href={pdfHref} download>Λήψη PDF</a>
+          </aside>
+        )}
+
+        <slot />
+      </div>
+
+      <p class="meet-note">Εκπαιδευτική προσομοίωση. Δεν είναι πραγματική εφαρμογή: δεν χρησιμοποιεί κάμερα, μικρόφωνο ή δίκτυο και δεν στέλνεται τίποτα.</p>
+    </main>
+  </div>
+</Base>
+
+<style>
+  :global(body.meeting-page) {
+    --meeting-page: #f8f2ec;
+    --meet-text: #26201c;
+    --meet-muted: #5b4e46;
+    --meet-surface: #fff;
+    --meet-subtle: #f4ebe3;
+    --meet-border: #dccdbf;
+    --meet-input-border: #85736a;
+    --meet-accent: #a23a16;
+    --meet-on-accent: #fff;
+    --meet-accent-soft: #f9e1d4;
+    --meet-focus: #0a5c8a;
+    --meet-error: #a3281f;
+    --meet-error-soft: #fbe8e6;
+    --meet-success-soft: #e1f4e8;
+    --meet-success: #17663f;
+    --meet-header: #2b2420;
+    --meet-header-text: #fff;
+    --meet-gold: #ffb48f;
+    --accent: var(--meet-accent);
+    --on-accent: var(--meet-on-accent);
+    --focus: var(--meet-focus);
+    background: var(--meeting-page);
+    color: var(--meet-text);
+    font: 1.0625rem/1.55 'Noto Sans Variable', system-ui, sans-serif;
+  }
+
+  .meet-width {
+    width: min(1120px, calc(100% - 2 * clamp(1rem, 4vw, 2.75rem)));
+    margin-inline: auto;
+  }
+
+  .meet-header {
+    color: var(--meet-header-text);
+    background: var(--meet-header);
+    border-bottom: 3px solid var(--meet-gold);
+  }
+
+  .masthead, .toolbar, .brand { display: flex; align-items: center; }
+  .masthead, .toolbar { justify-content: space-between; gap: .75rem; }
+  .masthead { min-height: 74px; }
+  .brand { gap: .65rem; }
+  .brand-name { font-size: 1.25rem; font-weight: 760; letter-spacing: -.02em; line-height: 1.2; }
+
+  /* Emblem made of CSS: a circle with two small dots, nothing official. */
+  .brand-mark {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--meet-gold);
+  }
+  .brand-mark::before, .brand-mark::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--meet-header);
+    transform: translateY(-50%);
+  }
+  .brand-mark::before { left: 7px; }
+  .brand-mark::after { right: 7px; }
+
+  .simulation {
+    margin: 0;
+    padding: .35rem .7rem;
+    border: 1px solid var(--meet-gold);
+    border-radius: 999px;
+    color: var(--meet-gold);
+    font-size: .79rem;
+    font-weight: 680;
+    white-space: nowrap;
+  }
+
+  .toolbar { min-height: 48px; border-top: 1px solid #5a4a40; }
+  .address { color: #ecdcd0; font-family: ui-monospace, monospace; font-size: .875rem; }
+  .toolbar a { color: #fff; font-size: .875rem; text-decoration: none; }
+  .toolbar a:hover { text-decoration: underline; }
+  .toolbar a:focus-visible { outline-color: var(--meet-gold); }
+
+  .workspace { padding-block: clamp(1.4rem, 4vw, 2.9rem) 2rem; }
+  .page-heading { margin-bottom: 1.55rem; }
+  .page-heading h1 { margin: 0 0 .4rem; font-size: clamp(1.75rem, 3.4vw, 2.55rem); font-weight: 760; letter-spacing: -.035em; }
+  .page-heading p { margin: 0; color: var(--meet-muted); }
+
+  .meet-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 15.75rem) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 1.7rem);
+    align-items: start;
+  }
+  .meet-grid.no-card { grid-template-columns: minmax(0, 1fr); }
+
+  .pdf-card {
+    display: grid;
+    justify-items: start;
+    gap: .45rem;
+    border: 1px solid var(--meet-border);
+    border-radius: 12px;
+    padding: 1.15rem;
+    background: var(--meet-surface);
+  }
+  .pdf-card h2 { margin: 0 0 .15rem; font-size: .86rem; font-weight: 690; letter-spacing: 0; }
+  .pdf-card a { color: var(--meet-accent); padding-block: .2rem; }
+  .pdf-open { font-weight: 730; text-underline-offset: .15em; }
+  .pdf-download { font-size: .875rem; text-underline-offset: .15em; }
+  .meet-note { margin: 1.2rem 0 0; color: var(--meet-muted); font-size: .875rem; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 720px) {
+    .meet-grid { grid-template-columns: minmax(0, 1fr); }
+    .pdf-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; padding: .85rem; }
+    .pdf-card h2 { flex-basis: 100%; }
+  }
+
+  @media (max-width: 400px) {
+    .brand-name { font-size: 1.05rem; }
+    .brand-mark { display: none; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(body.meeting-page) {
+      --meeting-page: #17120f;
+      --meet-text: #f3ebe4;
+      --meet-muted: #cdbfb4;
+      --meet-surface: #231c18;
+      --meet-subtle: #2d241f;
+      --meet-border: #5e4c41;
+      --meet-input-border: #a99689;
+      --meet-accent: #ffab85;
+      --meet-on-accent: #2a0f05;
+      --meet-accent-soft: #4a2c1d;
+      --meet-focus: #8fd0f5;
+      --meet-error: #ffb4ac;
+      --meet-error-soft: #4a2523;
+      --meet-success-soft: #1c3b2b;
+      --meet-success: #92e2b3;
+      --meet-header: #100c0a;
+    }
+  }
+
+  @media print {
+    :global(.meet-header), :global(.page-heading), :global(.pdf-card), :global(.meet-note), :global(.skip) {
+      display: none !important;
+    }
+    :global(body.meeting-page) { background: #fff; color: #000; }
+    :global(.meet-grid) { display: block !important; }
+    :global(.workspace) { width: 100% !important; padding: 0 !important; }
+  }
+</style>

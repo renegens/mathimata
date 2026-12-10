@@ -1,0 +1,938 @@
+---
+import { MEETING_TITLE, MEETING_WHEN, MEETING_CODE, ORGANISER, SHARE_OPTIONS, TASKS } from '../lib/videocall';
+
+// Simulated video meeting. Nothing here touches a camera, microphone, screen capture, network or storage:
+// people are drawn shapes and the learner's «camera» is a drawn silhouette.
+const icons = {
+  mic: '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/><path class="vc-slash" d="M4 4l16 16"/>',
+  camera: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/><path class="vc-slash" d="M4 4l16 16"/>',
+  hand: '<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-4a1.5 1.5 0 0 1 2.5-1.5L8 14"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  share: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 14V8M9 11l3-3 3 3M8 20h8"/>',
+  leave: '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',
+};
+---
+
+<section id="vc" aria-label="Βιντεοκλήση">
+  <ol class="vc-steps" role="list" aria-label="Βήματα">
+    <li data-vc-step="1" aria-current="step"><span class="vc-step-number">1</span><span class="vc-step-label">Πρόσκληση</span></li>
+    <li data-vc-step="2"><span class="vc-step-number">2</span><span class="vc-step-label">Πριν μπεις</span></li>
+    <li data-vc-step="3"><span class="vc-step-number">3</span><span class="vc-step-label">Στη συνάντηση</span></li>
+    <li data-vc-step="4"><span class="vc-step-number">4</span><span class="vc-step-label">Τέλος</span></li>
+  </ol>
+  <p id="vc-step-now" class="vc-step-now" aria-hidden="true">Βήμα 1 από 4 · Πρόσκληση</p>
+
+  <p id="vc-unavailable" class="vc-unavailable">Η άσκηση χρειάζεται ενεργή JavaScript στο πρόγραμμα περιήγησης.</p>
+
+  <div id="vc-app" hidden>
+    <!-- 1. Invitation -->
+    <div id="vc-s1" class="vc-panel">
+      <div id="vc-inbox">
+        <h2 id="vc-inbox-title" tabindex="-1">Εισερχόμενα</h2>
+        <p class="vc-hint">Βρες το email με την πρόσκληση του σημειώματος: Πέμπτη 21 Ιανουαρίου 2027, 18:00. Άνοιξέ το και πάτα τον σύνδεσμο.</p>
+        <ul id="vc-list" class="vc-list" role="list"></ul>
+      </div>
+      <div id="vc-mail" hidden>
+        <button id="vc-back" class="vc-link-button" type="button"><span aria-hidden="true">←</span> Εισερχόμενα</button>
+        <article class="vc-mail" aria-labelledby="vc-mail-title">
+          <h2 id="vc-mail-title" tabindex="-1"></h2>
+          <p class="vc-meta"><span id="vc-mail-from"></span> · <span id="vc-mail-date"></span></p>
+          <div id="vc-mail-body" class="vc-body"></div>
+          <p class="vc-link-row"><button id="vc-mail-link" class="vc-link-button vc-address" type="button"></button></p>
+        </article>
+        <div id="vc-mail-feedback" class="vc-feedback" role="status" aria-live="polite" tabindex="-1" hidden></div>
+      </div>
+    </div>
+
+    <!-- 2. Before joining -->
+    <div id="vc-s2" class="vc-panel" hidden>
+      <h2 id="vc-s2-title" tabindex="-1">Πριν μπεις</h2>
+      <dl class="vc-facts">
+        <div><dt>Συνάντηση</dt><dd>{MEETING_TITLE}</dd></div>
+        <div><dt>Πότε</dt><dd>{MEETING_WHEN}</dd></div>
+        <div><dt>Κωδικός</dt><dd class="vc-mono">{MEETING_CODE}</dd></div>
+      </dl>
+      <div class="vc-prejoin">
+        <div class="vc-preview">
+          <div id="vc-preview-tile" class="vc-tile vc-tile-preview"></div>
+          <p class="vc-caption">Έτσι σε βλέπουν οι άλλοι. Η κάμερα είναι ζωγραφιά, δεν ανοίγει πραγματική κάμερα.</p>
+        </div>
+        <form id="vc-prejoin-form" novalidate>
+          <div class="vc-field">
+            <label for="vc-name">Το όνομά σου στη συνάντηση</label>
+            <input id="vc-name" type="text" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="vc-toggles" role="group" aria-label="Μικρόφωνο και κάμερα">
+            <button id="vc-pre-mic" class="vc-toggle" type="button" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.mic}></svg>
+              <span class="vc-toggle-text"><strong>Μικρόφωνο</strong><span id="vc-pre-mic-state">Ανοιχτό</span></span>
+            </button>
+            <button id="vc-pre-cam" class="vc-toggle" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.camera}></svg>
+              <span class="vc-toggle-text"><strong>Κάμερα</strong><span id="vc-pre-cam-state">Κλειστή</span></span>
+            </button>
+          </div>
+          <fieldset class="vc-audio">
+            <legend>Πώς ακούς;</legend>
+            <label class="vc-option"><input type="radio" name="vc-audio" value="speakers" checked /><span>Ηχεία του υπολογιστή</span></label>
+            <label class="vc-option"><input type="radio" name="vc-audio" value="headphones" /><span>Ακουστικά</span></label>
+            <p id="vc-audio-hint" class="vc-hint"></p>
+          </fieldset>
+          <div class="vc-test">
+            <button id="vc-test-btn" class="vc-button vc-secondary" type="button">Δοκιμή ήχου</button>
+            <div id="vc-meter" class="vc-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p id="vc-test-status" class="vc-test-status" role="status" aria-live="polite"></p>
+          </div>
+          <p class="vc-hint">Η δοκιμή είναι προσομοίωση: δεν παίζει και δεν ακούει πραγματικό ήχο.</p>
+          <div id="vc-join-problems" class="vc-feedback bad" role="status" aria-live="polite" tabindex="-1" hidden></div>
+          <div class="vc-actions"><button class="vc-button" type="submit">Συμμετοχή</button></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3. In the meeting -->
+    <div id="vc-s3" class="vc-panel" hidden>
+      <h2 id="vc-s3-title" tabindex="-1">Στη συνάντηση</h2>
+      <div class="vc-layout">
+        <div class="vc-room">
+          <div class="vc-roombar">
+            <p class="vc-room-title">{MEETING_TITLE}</p>
+            <p class="vc-clock"><span class="vc-visually-hidden">Διάρκεια: </span><span id="vc-clock">00:00</span></p>
+            <div class="vc-views" role="group" aria-label="Προβολή">
+              <span class="vc-views-label" aria-hidden="true">Προβολή:</span>
+              <button id="vc-view-grid" class="vc-view" type="button" aria-pressed="true">Πλέγμα</button>
+              <button id="vc-view-speaker" class="vc-view" type="button" aria-pressed="false">Ομιλητής</button>
+            </div>
+          </div>
+          <div id="vc-banner" class="vc-banner" role="status" aria-live="polite">
+            <strong>{ORGANISER}:</strong> <span id="vc-banner-text"></span>
+          </div>
+          <p id="vc-stage-hint" class="vc-stage-hint"></p>
+          <p id="vc-spoke-row" class="vc-spoke-row" hidden><button id="vc-spoke" class="vc-button" type="button">Μίλησα</button></p>
+          <div id="vc-grid" class="vc-grid"></div>
+          <div id="vc-noise" class="vc-noise" hidden>
+            <svg viewBox="0 0 64 56" aria-hidden="true" class="vc-dog">
+              <path d="M12 8l10 10-8 8z" fill="#7a4a28"/><path d="M52 8L42 18l8 8z" fill="#7a4a28"/>
+              <circle cx="32" cy="30" r="20" fill="#c08850"/>
+              <circle cx="24" cy="26" r="3" fill="#1b1410"/><circle cx="40" cy="26" r="3" fill="#1b1410"/>
+              <ellipse cx="32" cy="38" rx="9" ry="7" fill="#e6c9a0"/><ellipse cx="32" cy="35" rx="3.5" ry="2.5" fill="#1b1410"/>
+              <path d="M26 42q6 6 12 0" fill="#8a2f2f" stroke="#1b1410" stroke-width="1.2"/>
+            </svg>
+            <p><strong>ΓΑΒ! ΓΑΒ!</strong> Ακούγεται ένας σκύλος που γαβγίζει από το μικρόφωνό σου.</p>
+          </div>
+          <div id="vc-sharebar" class="vc-sharebar" hidden>
+            <div class="vc-sheet" aria-hidden="true">
+              <p>Κόστος εκδρομής</p>
+              <table>
+                <tr><td>Λεωφορείο</td><td>280 €</td></tr>
+                <tr><td>Είσοδοι</td><td>120 €</td></tr>
+                <tr><td>Σύνολο</td><td>400 €</td></tr>
+              </table>
+            </div>
+            <div>
+              <p><strong>Μοιράζεσαι: Κόστος εκδρομής – Υπολογιστικό φύλλο</strong></p>
+              <p class="vc-small">Οι άλλοι βλέπουν μόνο αυτό το παράθυρο.</p>
+              <button id="vc-stop-share" class="vc-button vc-danger" type="button">Διακοπή κοινής χρήσης</button>
+            </div>
+          </div>
+          <div id="vc-bgtip" class="vc-bgtip" hidden>
+            <p><strong>Έλεγχος φόντου:</strong> κοίτα τι φαίνεται πίσω σου. Αν υπάρχουν προσωπικά χαρτιά, λογαριασμοί ή ακατάστατα πράγματα, κλείσε την πόρτα, στρίψε την κάμερα ή θόλωσε το φόντο.</p>
+          </div>
+          <div class="vc-controls" role="group" aria-label="Χειριστήρια συνάντησης">
+            <button id="vc-c-mic" class="vc-ctl" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.mic}></svg><span class="vc-ctl-name">Μικρόφωνο</span><span id="vc-c-mic-state" class="vc-ctl-state" aria-hidden="true"></span>
+            </button>
+            <button id="vc-c-cam" class="vc-ctl" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.camera}></svg><span class="vc-ctl-name">Κάμερα</span><span id="vc-c-cam-state" class="vc-ctl-state" aria-hidden="true"></span>
+            </button>
+            <button id="vc-c-hand" class="vc-ctl" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.hand}></svg><span class="vc-ctl-name">Σήκωσε χέρι</span><span id="vc-c-hand-state" class="vc-ctl-state" aria-hidden="true"></span>
+            </button>
+            <button id="vc-c-chat" class="vc-ctl" type="button" aria-pressed="false" aria-controls="vc-chat">
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.chat}></svg><span class="vc-ctl-name">Συνομιλία</span><span id="vc-c-chat-state" class="vc-ctl-state" aria-hidden="true"></span>
+            </button>
+            <button id="vc-c-share" class="vc-ctl" type="button" aria-pressed="false" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.share}></svg><span class="vc-ctl-name">Κοινή χρήση οθόνης</span><span id="vc-c-share-state" class="vc-ctl-state" aria-hidden="true"></span>
+            </button>
+            <button id="vc-c-leave" class="vc-ctl vc-ctl-leave" type="button" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.leave}></svg><span class="vc-ctl-name">Αποχώρηση</span><span class="vc-ctl-state" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p id="vc-notice" class="vc-notice" role="status" aria-live="polite"></p>
+        </div>
+
+        <aside class="vc-side">
+          <section aria-labelledby="vc-check-title" class="vc-card">
+            <h3 id="vc-check-title">Τι σου ζητά το σημείωμα</h3>
+            <ol id="vc-checklist" class="vc-checklist" role="list">
+              {TASKS.map((t) => (
+                <li data-task={t.key}><span class="vc-mark" aria-hidden="true">○</span><span>{t.label}</span><span class="vc-visually-hidden vc-task-state"> (δεν έγινε)</span></li>
+              ))}
+            </ol>
+          </section>
+          <section id="vc-chat" class="vc-card vc-chat" aria-labelledby="vc-chat-title" hidden>
+            <h3 id="vc-chat-title">Συνομιλία</h3>
+            <ul id="vc-chat-log" class="vc-chat-log" role="log" aria-label="Μηνύματα συνομιλίας"></ul>
+            <form id="vc-chat-form" novalidate>
+              <label for="vc-chat-input">Γράψε μήνυμα</label>
+              <div class="vc-chat-row">
+                <input id="vc-chat-input" type="text" autocomplete="off" />
+                <button class="vc-button" type="submit">Αποστολή</button>
+              </div>
+            </form>
+          </section>
+        </aside>
+      </div>
+
+      <dialog id="vc-share-dialog" aria-labelledby="vc-share-title">
+        <form method="dialog" id="vc-share-form">
+          <h3 id="vc-share-title">Τι θέλεις να μοιραστείς;</h3>
+          <fieldset>
+            <legend class="vc-visually-hidden">Επιλογές κοινής χρήσης</legend>
+            {SHARE_OPTIONS.map((o) => (
+              <label class="vc-option"><input type="radio" name="vc-share" value={o.value} /><span>{o.label} <em>({o.kind === 'screen' ? 'οθόνη' : 'παράθυρο'})</em></span></label>
+            ))}
+          </fieldset>
+          <p id="vc-share-warning" class="vc-feedback bad" role="status" aria-live="polite" tabindex="-1" hidden></p>
+          <div class="vc-actions">
+            <button id="vc-share-go" class="vc-button" type="submit" value="share">Κοινή χρήση</button>
+            <button id="vc-share-cancel" class="vc-button vc-secondary" type="button">Άκυρο</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="vc-leave-dialog" aria-labelledby="vc-leave-title">
+        <form method="dialog" id="vc-leave-form">
+          <h3 id="vc-leave-title">Αποχώρηση;</h3>
+          <div class="vc-actions vc-stack">
+            <button id="vc-leave-me" class="vc-button vc-danger" type="button">Αποχώρηση από τη συνάντηση</button>
+            <button id="vc-leave-all" class="vc-button vc-secondary" type="button" aria-disabled="true" aria-describedby="vc-leave-all-why">Τέλος για όλους</button>
+            <p id="vc-leave-all-why" class="vc-hint">Το «Τέλος για όλους» είναι μόνο για την οργανώτρια. Εσύ δεν είσαι οργανωτής, γι' αυτό δεν ενεργεί.</p>
+            <button id="vc-leave-stay" class="vc-button vc-secondary" type="button">Μένω στη συνάντηση</button>
+          </div>
+          <p id="vc-leave-notice" class="vc-feedback bad" role="status" aria-live="polite" hidden></p>
+        </form>
+      </dialog>
+    </div>
+
+    <!-- 4. End -->
+    <div id="vc-s4" class="vc-panel" hidden>
+      <h2 id="vc-s4-title" tabindex="-1">Η συνάντηση τελείωσε</h2>
+      <p id="vc-end-summary" class="vc-summary" role="status"></p>
+      <h3>Οι εργασίες</h3>
+      <ul id="vc-end-tasks" class="vc-end-tasks" role="list"></ul>
+      <h3>Τι να προσέξεις την επόμενη φορά</h3>
+      <ul id="vc-end-mistakes" class="vc-end-mistakes"></ul>
+      <p class="vc-hint">Στην πραγματικότητα οι εφαρμογές διαφέρουν στα εικονίδια και στα ονόματα των κουμπιών, αλλά έχουν τα ίδια χειριστήρια.</p>
+      <div class="vc-actions"><button id="vc-reset" class="vc-button" type="button">Νέα προσπάθεια</button></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    INVITATIONS, RIGHT_INVITATION_ID, PRACTICE_NAME, PARTICIPANTS, ORGANISER, TASKS, MISTAKE_TEXT, SHARE_OPTIONS,
+    linkVerdict, checkJoin, audioHint, startMeeting, reduceMeeting, noiseAllowed, shareBlocked, stageHint, allMistakes, unfinished,
+  } from '../lib/videocall';
+  import type { MeetingState, MeetingEvent, MistakeKey, AudioChoice, ShareChoice } from '../lib/videocall';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const panels = ['vc-s1', 'vc-s2', 'vc-s3', 'vc-s4'].map((id) => $(id));
+  const stepItems = [...document.querySelectorAll<HTMLElement>('#vc [data-vc-step]')];
+  const stepNow = $('vc-step-now');
+  const stepTitles = ['vc-inbox-title', 'vc-s2-title', 'vc-s3-title', 'vc-s4-title'];
+  const stepNames = ['Πρόσκληση', 'Πριν μπεις', 'Στη συνάντηση', 'Τέλος'];
+
+  function goStep(index: number) {
+    panels.forEach((panel, i) => { panel.hidden = i !== index; });
+    stepItems.forEach((item, i) => {
+      if (i === index) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+      item.classList.toggle('done', i < index);
+    });
+    stepNow.textContent = `Βήμα ${index + 1} από 4 · ${stepNames[index]}`;
+    window.scrollTo(0, 0);
+    $(stepTitles[index]).focus({ preventScroll: true });
+  }
+
+  // Mistakes made before the meeting starts; the ones inside the meeting live in the meeting state.
+  let preMistakes: MistakeKey[] = [];
+  const addPre = (key: MistakeKey | '') => { if (key && !preMistakes.includes(key)) preMistakes = [...preMistakes, key]; };
+
+  // ---- 1. Invitation ----
+  const inbox = $('vc-inbox');
+  const mailView = $('vc-mail');
+  const mailFeedback = $('vc-mail-feedback');
+  let currentMail = INVITATIONS[0];
+  const listOrder = ['login-scam', 'ekd-2027', 'ekd-2026'];
+
+  function renderList() {
+    $('vc-list').replaceChildren(...listOrder.map((id) => {
+      const m = INVITATIONS.find((i) => i.id === id)!;
+      const button = el('button', 'vc-row');
+      button.type = 'button';
+      const top = el('span', 'vc-row-top');
+      top.append(el('strong', 'vc-row-sender', m.sender), el('span', 'vc-row-time', m.date));
+      button.append(top, el('span', 'vc-row-subject', m.subject), el('span', 'vc-row-preview', m.preview));
+      button.addEventListener('click', () => openMail(m.id));
+      const item = el('li');
+      item.append(button);
+      return item;
+    }));
+  }
+
+  function openMail(id: string) {
+    currentMail = INVITATIONS.find((i) => i.id === id)!;
+    inbox.hidden = true;
+    mailView.hidden = false;
+    mailFeedback.hidden = true;
+    mailFeedback.replaceChildren();
+    $('vc-mail-title').textContent = currentMail.subject;
+    $('vc-mail-from').textContent = `${currentMail.sender} <${currentMail.from}>`;
+    $('vc-mail-date').textContent = currentMail.date;
+    $('vc-mail-body').replaceChildren(...currentMail.body.map((line) => el('p', undefined, line)));
+    $('vc-mail-link').textContent = currentMail.link;
+    window.scrollTo(0, 0);
+    $('vc-mail-title').focus({ preventScroll: true });
+  }
+
+  $('vc-back').addEventListener('click', () => {
+    mailView.hidden = true;
+    inbox.hidden = false;
+    window.scrollTo(0, 0);
+    $('vc-inbox-title').focus({ preventScroll: true });
+  });
+
+  $('vc-mail-link').addEventListener('click', () => {
+    const verdict = linkVerdict(currentMail.id);
+    addPre(verdict.mistake);
+    if (verdict.correct) {
+      showPrejoin();
+      return;
+    }
+    mailFeedback.hidden = false;
+    mailFeedback.className = 'vc-feedback bad';
+    mailFeedback.replaceChildren(el('p', 'vc-verdict', '✗ Όχι αυτή.'), el('p', undefined, verdict.text));
+    mailFeedback.focus();
+  });
+
+  // ---- 2. Before joining ----
+  let preMic = true;
+  let preCam = false;
+  let audio: AudioChoice = 'speakers';
+  let testTimer = 0;
+  const nameInput = $<HTMLInputElement>('vc-name');
+  const problems = $('vc-join-problems');
+  const testBtn = $<HTMLButtonElement>('vc-test-btn');
+  const meter = $('vc-meter');
+  const testStatus = $('vc-test-status');
+
+  // Drawn person: head and shoulders on a coloured background. Used instead of any real camera.
+  function silhouette(tone: number, withBackground: boolean): SVGSVGElement {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 160 120');
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', `vc-sil vc-tone-${tone}`);
+    svg.innerHTML = `${withBackground ? '<rect x="0" y="0" width="160" height="120" class="vc-sil-bg"/><rect x="10" y="14" width="34" height="5" class="vc-sil-shelf"/><rect x="14" y="4" width="8" height="10" class="vc-sil-item"/><rect x="26" y="7" width="10" height="7" class="vc-sil-item"/>' : '<rect x="0" y="0" width="160" height="120" class="vc-sil-bg"/>'}<circle cx="80" cy="50" r="22" class="vc-sil-body"/><path d="M34 120c0-26 20-40 46-40s46 14 46 40z" class="vc-sil-body"/>`;
+    return svg;
+  }
+
+  function avatar(initials: string, tone: number): HTMLElement {
+    const a = el('span', `vc-avatar vc-tone-${tone}`, initials);
+    a.setAttribute('aria-hidden', 'true');
+    return a;
+  }
+
+  function renderPreview() {
+    const tile = $('vc-preview-tile');
+    tile.replaceChildren(preCam ? silhouette(5, true) : avatar('ΚΔ', 5), el('span', 'vc-name', nameInput.value.trim() || 'Εσύ'));
+    const badges = el('span', 'vc-badges');
+    badges.append(el('span', 'vc-badge', preMic ? 'Μικρόφωνο ανοιχτό' : 'Σίγαση'), el('span', 'vc-badge', preCam ? 'Κάμερα ανοιχτή' : 'Κάμερα κλειστή'));
+    tile.append(badges);
+    const mic = $('vc-pre-mic');
+    mic.setAttribute('aria-pressed', String(preMic));
+    $('vc-pre-mic-state').textContent = preMic ? 'Ανοιχτό' : 'Κλειστό';
+    const cam = $('vc-pre-cam');
+    cam.setAttribute('aria-pressed', String(preCam));
+    $('vc-pre-cam-state').textContent = preCam ? 'Ανοιχτή' : 'Κλειστή';
+  }
+
+  function showPrejoin() {
+    renderPreview();
+    $('vc-audio-hint').textContent = audioHint(audio);
+    goStep(1);
+  }
+
+  $('vc-pre-mic').addEventListener('click', () => { preMic = !preMic; problems.hidden = true; renderPreview(); });
+  $('vc-pre-cam').addEventListener('click', () => { preCam = !preCam; renderPreview(); });
+  nameInput.addEventListener('input', () => { problems.hidden = true; nameInput.removeAttribute('aria-invalid'); renderPreview(); });
+  document.querySelectorAll<HTMLInputElement>('input[name="vc-audio"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      audio = radio.value as AudioChoice;
+      $('vc-audio-hint').textContent = audioHint(audio);
+    });
+  });
+
+  testBtn.addEventListener('click', () => {
+    window.clearTimeout(testTimer);
+    testStatus.textContent = '';
+    if (reducedMotion()) {
+      meter.classList.add('static');
+      testStatus.textContent = 'Ακούγεσαι καθαρά';
+      return;
+    }
+    meter.classList.remove('static');
+    meter.classList.add('running');
+    testBtn.disabled = true;
+    testStatus.textContent = 'Μίλησε λίγο...';
+    testTimer = window.setTimeout(() => {
+      meter.classList.remove('running');
+      meter.classList.add('static');
+      testBtn.disabled = false;
+      testStatus.textContent = 'Ακούγεσαι καθαρά';
+    }, 2200);
+  });
+
+  $('vc-prejoin-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const result = checkJoin({ name: nameInput.value, micOn: preMic });
+    result.mistakes.forEach(addPre);
+    if (!result.ok) {
+      const list = el('ul');
+      list.setAttribute('role', 'list');
+      list.append(...result.problems.map((p) => el('li', undefined, p)));
+      problems.replaceChildren(el('p', 'vc-verdict', '✗ Δεν μπορείς να μπεις ακόμα.'), list);
+      problems.hidden = false;
+      if (result.mistakes.includes('wrong-name')) nameInput.setAttribute('aria-invalid', 'true');
+      problems.focus();
+      return;
+    }
+    problems.hidden = true;
+    joinMeeting();
+  });
+
+  // ---- 3. In the meeting ----
+  let meeting: MeetingState = startMeeting();
+  let view: 'grid' | 'speaker' = 'grid';
+  let clockTimer = 0;
+  let clockSeconds = 0;
+  let noiseTimer = 0;
+  let photoTimer = 0;
+  const grid = $('vc-grid');
+  const sidebarChat = $('vc-chat');
+  const chatButton = $('vc-c-chat');
+
+  function buildGrid() {
+    const tiles = PARTICIPANTS.map((p, index) => {
+      const tile = el('div', 'vc-tile');
+      tile.dataset.id = p.id;
+      const camOn = index === 1 || index === 3;
+      tile.append(camOn ? silhouette(p.tone, index === 1) : avatar(p.initials, p.tone), el('span', 'vc-name', p.name));
+      const badges = el('span', 'vc-badges');
+      badges.append(el('span', 'vc-badge', index === 0 ? 'Μιλάει' : 'Σίγαση'));
+      tile.append(badges);
+      if (index === 0) tile.classList.add('vc-featured');
+      return tile;
+    });
+    const me = el('div', 'vc-tile vc-me');
+    me.dataset.id = 'me';
+    tiles.push(me);
+    grid.replaceChildren(...tiles);
+  }
+
+  function renderMe() {
+    const me = grid.querySelector<HTMLElement>('[data-id="me"]')!;
+    me.replaceChildren(meeting.camera ? silhouette(5, true) : avatar('ΚΔ', 5), el('span', 'vc-name', `${PRACTICE_NAME} (εσύ)`));
+    const badges = el('span', 'vc-badges');
+    badges.append(el('span', `vc-badge${meeting.muted ? '' : ' live'}`, meeting.muted ? 'Σίγαση' : 'Μικρόφωνο ανοιχτό'));
+    if (!meeting.camera) badges.append(el('span', 'vc-badge', 'Κάμερα κλειστή'));
+    if (meeting.hand) badges.append(el('span', 'vc-badge hand', 'Σηκωμένο χέρι'));
+    me.append(badges);
+  }
+
+  function setControl(id: string, pressed: boolean, state: string) {
+    $(id).setAttribute('aria-pressed', String(pressed));
+    $(`${id}-state`).textContent = state;
+  }
+
+  function render() {
+    renderMe();
+    $('vc-banner-text').textContent = meeting.banner;
+    $('vc-stage-hint').textContent = stageHint(meeting.stage);
+    $('vc-spoke-row').hidden = meeting.stage !== 'hand-speak';
+    setControl('vc-c-mic', !meeting.muted, meeting.muted ? 'Κλειστό' : 'Ανοιχτό');
+    setControl('vc-c-cam', meeting.camera, meeting.camera ? 'Ανοιχτή' : 'Κλειστή');
+    setControl('vc-c-hand', meeting.hand, meeting.hand ? 'Σηκωμένο' : 'Κατεβασμένο');
+    setControl('vc-c-share', meeting.sharing, meeting.sharing ? 'Μοιράζεσαι' : '');
+    const chatOpen = !sidebarChat.hidden;
+    setControl('vc-c-chat', chatOpen, chatOpen ? 'Ανοιχτή' : '');
+    $('vc-sharebar').hidden = !meeting.sharing;
+    $('vc-noise').hidden = !meeting.noise;
+    $('vc-bgtip').hidden = !(meeting.backgroundTip && meeting.camera);
+
+    document.querySelectorAll<HTMLElement>('#vc-checklist li').forEach((li) => {
+      const key = li.dataset.task as keyof MeetingState['done'];
+      const done = meeting.done[key];
+      li.classList.toggle('done', done);
+      li.querySelector('.vc-mark')!.textContent = done ? '✓' : '○';
+      li.querySelector('.vc-task-state')!.textContent = done ? ' (έγινε)' : ' (δεν έγινε)';
+    });
+
+    const log = $('vc-chat-log');
+    log.replaceChildren(...meeting.messages.map((m) => {
+      const li = el('li', `vc-msg ${m.who}`);
+      li.append(el('strong', undefined, `${m.name}: `), document.createTextNode(m.text));
+      return li;
+    }));
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function showNotice(state: MeetingState) {
+    const box = $('vc-notice');
+    if (!state.notice) return;
+    const mark = state.notice.kind === 'ok' ? '✓ ' : state.notice.kind === 'bad' ? '✗ ' : '';
+    box.className = `vc-notice ${state.notice.kind}`;
+    box.textContent = mark + state.notice.text;
+  }
+
+  function clearTimers() {
+    window.clearInterval(clockTimer);
+    window.clearTimeout(noiseTimer);
+    window.clearTimeout(photoTimer);
+    window.clearTimeout(testTimer);
+    clockTimer = noiseTimer = photoTimer = testTimer = 0;
+  }
+
+  // Timers that depend on the meeting state: the dog barks only when the learner is unmuted after the hand request,
+  // and the photo takes a moment before the organiser closes the meeting.
+  function schedule() {
+    if (meeting.stage === 'left') { clearTimers(); return; }
+    const wantNoise = !meeting.muted && noiseAllowed(meeting) && !meeting.noise;
+    if (wantNoise && !noiseTimer) {
+      noiseTimer = window.setTimeout(() => { noiseTimer = 0; dispatch({ type: 'noise' }); }, 3000);
+    } else if (!wantNoise && noiseTimer) {
+      window.clearTimeout(noiseTimer);
+      noiseTimer = 0;
+    }
+    if (meeting.stage === 'photo' && !photoTimer) {
+      photoTimer = window.setTimeout(() => { photoTimer = 0; dispatch({ type: 'photo-done' }); }, 2500);
+    }
+  }
+
+  function dispatch(event: MeetingEvent) {
+    meeting = reduceMeeting(meeting, event);
+    render();
+    showNotice(meeting);
+    schedule();
+  }
+
+  function joinMeeting() {
+    clearTimers();
+    meeting = startMeeting(preCam);
+    clockSeconds = 0;
+    $('vc-clock').textContent = '00:00';
+    clockTimer = window.setInterval(() => {
+      clockSeconds++;
+      $('vc-clock').textContent = `${String(Math.floor(clockSeconds / 60)).padStart(2, '0')}:${String(clockSeconds % 60).padStart(2, '0')}`;
+    }, 1000);
+    sidebarChat.hidden = true;
+    $('vc-notice').textContent = '';
+    $('vc-notice').className = 'vc-notice';
+    buildGrid();
+    setView('grid');
+    render();
+    showNotice(meeting);
+    goStep(2);
+  }
+
+  function setView(next: 'grid' | 'speaker') {
+    view = next;
+    grid.classList.toggle('is-speaker', view === 'speaker');
+    $('vc-view-grid').setAttribute('aria-pressed', String(view === 'grid'));
+    $('vc-view-speaker').setAttribute('aria-pressed', String(view === 'speaker'));
+  }
+  $('vc-view-grid').addEventListener('click', () => setView('grid'));
+  $('vc-view-speaker').addEventListener('click', () => setView('speaker'));
+
+  $('vc-c-mic').addEventListener('click', () => dispatch({ type: 'mic' }));
+  $('vc-c-cam').addEventListener('click', () => dispatch({ type: 'camera' }));
+  $('vc-c-hand').addEventListener('click', () => dispatch({ type: 'hand' }));
+  $('vc-spoke').addEventListener('click', () => {
+    dispatch({ type: 'spoke' });
+    if (meeting.stage !== 'hand-speak') $('vc-c-mic').focus();
+  });
+  $('vc-stop-share').addEventListener('click', () => { dispatch({ type: 'stop-share' }); $('vc-c-share').focus(); });
+
+  chatButton.addEventListener('click', () => {
+    sidebarChat.hidden = !sidebarChat.hidden;
+    render();
+    if (!sidebarChat.hidden) $('vc-chat-input').focus();
+  });
+  $('vc-chat-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = $<HTMLInputElement>('vc-chat-input');
+    const text = input.value;
+    if (text.trim() !== '') input.value = '';
+    dispatch({ type: 'chat', text });
+    input.focus();
+  });
+
+  // Share dialog
+  const shareDialog = $<HTMLDialogElement>('vc-share-dialog');
+  const shareWarning = $('vc-share-warning');
+  const shareButton = $('vc-c-share');
+  shareButton.addEventListener('click', () => {
+    if (meeting.sharing) { dispatch({ type: 'stop-share' }); return; }
+    const blocked = shareBlocked(meeting);
+    if (blocked) {
+      $('vc-notice').className = 'vc-notice info';
+      $('vc-notice').textContent = blocked;
+      return;
+    }
+    shareWarning.hidden = true;
+    shareDialog.querySelectorAll<HTMLInputElement>('input[name="vc-share"]').forEach((r) => { r.checked = false; });
+    shareDialog.showModal();
+    shareDialog.querySelector<HTMLInputElement>('input[name="vc-share"]')!.focus();
+  });
+  shareDialog.addEventListener('close', () => shareButton.focus());
+  $('vc-share-cancel').addEventListener('click', () => shareDialog.close());
+  $('vc-share-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const chosen = shareDialog.querySelector<HTMLInputElement>('input[name="vc-share"]:checked');
+    if (!chosen) {
+      shareWarning.hidden = false;
+      shareWarning.textContent = 'Διάλεξε πρώτα τι θα μοιραστείς.';
+      shareWarning.focus();
+      return;
+    }
+    dispatch({ type: 'share', choice: chosen.value as ShareChoice });
+    if (meeting.sharing) {
+      shareDialog.close();
+      return;
+    }
+    const wrongLabel = SHARE_OPTIONS.find((o) => o.value === chosen.value)!.label;
+    shareWarning.hidden = false;
+    shareWarning.replaceChildren(el('strong', undefined, `✗ Προσοχή: «${wrongLabel}». `), document.createTextNode(meeting.notice?.text ?? ''));
+    shareWarning.focus();
+  });
+
+  // Leave dialog
+  const leaveDialog = $<HTMLDialogElement>('vc-leave-dialog');
+  const leaveNotice = $('vc-leave-notice');
+  $('vc-c-leave').addEventListener('click', () => {
+    leaveNotice.hidden = true;
+    leaveDialog.showModal();
+    $('vc-leave-stay').focus();
+  });
+  leaveDialog.addEventListener('close', () => { if (meeting.stage !== 'left') $('vc-c-leave').focus(); });
+  $('vc-leave-stay').addEventListener('click', () => leaveDialog.close());
+  $('vc-leave-all').addEventListener('click', () => {
+    meeting = reduceMeeting(meeting, { type: 'leave', scope: 'all' });
+    leaveNotice.hidden = false;
+    leaveNotice.textContent = `✗ ${meeting.notice?.text ?? ''}`;
+  });
+  $('vc-leave-me').addEventListener('click', () => {
+    leaveDialog.close();
+    dispatch({ type: 'leave', scope: 'me' });
+    showEnd();
+  });
+
+  // ---- 4. End ----
+  function showEnd() {
+    const mistakes = allMistakes(preMistakes, meeting);
+    const missing = unfinished(meeting);
+    const summary = $('vc-end-summary');
+    summary.className = `vc-summary ${missing.length === 0 && mistakes.length === 0 ? 'ok' : ''}`;
+    summary.textContent = missing.length === 0
+      ? (mistakes.length === 0 ? '✓ Έκανες όλες τις εργασίες χωρίς κανένα λάθος.' : `✓ Έκανες όλες τις εργασίες. Έγιναν ${mistakes.length} λάθη στην πορεία, δες παρακάτω.`)
+      : `Έμειναν ${missing.length} εργασίες χωρίς να γίνουν.`;
+    $('vc-end-tasks').replaceChildren(...TASKS.map((t) => {
+      const done = meeting.done[t.key];
+      const li = el('li', done ? 'done' : 'missed');
+      li.append(el('span', 'vc-mark', done ? '✓' : '✗'), el('span', undefined, t.label), el('span', 'vc-visually-hidden', done ? ' (έγινε)' : ' (δεν έγινε)'));
+      return li;
+    }));
+    const list = $('vc-end-mistakes');
+    list.replaceChildren(...(mistakes.length === 0
+      ? [el('li', undefined, 'Δεν έκανες κανένα λάθος.')]
+      : mistakes.map((key) => el('li', undefined, MISTAKE_TEXT[key]))));
+    clearTimers();
+    goStep(3);
+  }
+
+  // ---- Reset ----
+  $('vc-reset').addEventListener('click', () => {
+    clearTimers();
+    preMistakes = [];
+    preMic = true;
+    preCam = false;
+    audio = 'speakers';
+    nameInput.value = '';
+    nameInput.removeAttribute('aria-invalid');
+    problems.hidden = true;
+    problems.replaceChildren();
+    document.querySelector<HTMLInputElement>('input[name="vc-audio"][value="speakers"]')!.checked = true;
+    meter.classList.remove('running', 'static');
+    testStatus.textContent = '';
+    testBtn.disabled = false;
+    mailView.hidden = true;
+    inbox.hidden = false;
+    mailFeedback.hidden = true;
+    sidebarChat.hidden = true;
+    $<HTMLInputElement>('vc-chat-input').value = '';
+    shareDialog.open && shareDialog.close();
+    leaveDialog.open && leaveDialog.close();
+    meeting = startMeeting();
+    view = 'grid';
+    $('vc-notice').textContent = '';
+    renderPreview();
+    goStep(0);
+  });
+
+  renderList();
+  renderPreview();
+  $('vc-audio-hint').textContent = audioHint(audio);
+  $('vc-app').hidden = false;
+  $('vc-unavailable').hidden = true;
+</script>
+
+<style is:global>
+  #vc {
+    --vc-room: #1f1a17;
+    --vc-room-2: #2f2824;
+    --vc-room-3: #4a3f38;
+    --vc-room-text: #f6f0ea;
+    --vc-room-muted: #d4c7bc;
+    --vc-room-line: #6e6057;
+    --vc-room-accent: #ffb48f;
+    --vc-red: #b3261e;
+    color: var(--meet-text);
+    color-scheme: light;
+  }
+  #vc [hidden] { display: none !important; }
+  #vc .vc-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #vc .vc-unavailable { margin: 0; padding: 1rem; }
+  #vc .vc-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 1rem; padding: 0; list-style: none; border: 1px solid var(--meet-border); border-radius: 12px; overflow: hidden; background: var(--meet-surface); }
+  #vc .vc-steps li { display: flex; flex-direction: column; align-items: center; gap: .25rem; margin: 0; padding: .6rem .2rem; border-bottom: 3px solid transparent; color: var(--meet-muted); font-size: .85rem; font-weight: 650; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+  #vc .vc-steps li[aria-current="step"] { border-bottom-color: var(--meet-accent); background: var(--meet-accent-soft); color: var(--meet-text); }
+  #vc .vc-step-number { display: grid; width: 1.6rem; height: 1.6rem; place-items: center; border: 1px solid var(--meet-muted); border-radius: 50%; }
+  #vc .vc-steps li[aria-current="step"] .vc-step-number { border-color: var(--meet-accent); background: var(--meet-accent); color: var(--meet-on-accent); }
+  #vc .vc-steps li.done .vc-step-number { border-color: var(--meet-success); color: var(--meet-success); font-size: 0; }
+  #vc .vc-steps li.done .vc-step-number::after { content: '✓'; font-size: .9rem; }
+  #vc .vc-step-now { display: none; margin: -.4rem 0 .8rem; color: var(--meet-muted); font-size: .9rem; font-weight: 650; }
+  #vc .vc-panel { padding: 0; }
+  #vc h2 { margin: 0 0 .6rem; font-size: 1.45rem; font-weight: 740; letter-spacing: 0; line-height: 1.3; }
+  #vc h3 { margin: .2rem 0 .5rem; font-size: 1.05rem; font-weight: 720; letter-spacing: 0; }
+  #vc .vc-hint { margin: 0 0 .8rem; color: var(--meet-muted); font-size: .95rem; }
+  #vc .vc-small { margin: 0 0 .5rem; font-size: .9rem; }
+  #vc .vc-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--meet-border); border-radius: 12px; overflow: hidden; background: var(--meet-surface); }
+  #vc .vc-list li { border-bottom: 1px solid var(--meet-border); }
+  #vc .vc-list li:last-child { border-bottom: 0; }
+  #vc .vc-row { display: grid; gap: .15rem; width: 100%; min-height: 44px; padding: .8rem 1rem; text-align: left; background: transparent; color: inherit; border: 0; border-radius: 0; font: inherit; cursor: pointer; }
+  #vc .vc-row:hover { background: var(--meet-accent-soft); }
+  #vc .vc-row-top { display: flex; justify-content: space-between; gap: .5rem; }
+  #vc .vc-row-sender { overflow-wrap: anywhere; }
+  #vc .vc-row-time { color: var(--meet-muted); font-size: .88rem; white-space: nowrap; }
+  #vc .vc-row-subject { overflow-wrap: anywhere; }
+  #vc .vc-row-preview { color: var(--meet-muted); font-size: .92rem; overflow-wrap: anywhere; }
+  #vc .vc-mail { margin-top: .3rem; padding: 1rem; border: 1px solid var(--meet-border); border-radius: 12px; background: var(--meet-surface); }
+  #vc .vc-meta { margin: 0 0 .7rem; color: var(--meet-muted); font-size: .92rem; overflow-wrap: anywhere; }
+  #vc .vc-body p { margin: 0 0 .5rem; }
+  #vc .vc-link-row { margin: .5rem 0 0; }
+  #vc .vc-address { padding: .5rem .2rem; font-family: ui-monospace, Menlo, monospace; font-size: 1rem; text-decoration: underline; text-align: left; overflow-wrap: anywhere; }
+  #vc .vc-link-button { min-height: 44px; padding: .3rem .5rem; border: 0; background: none; color: var(--meet-accent); font: inherit; font-weight: 700; cursor: pointer; border-radius: 8px; }
+  #vc .vc-button { min-height: 48px; padding: .6rem 1.1rem; border: 2px solid var(--meet-accent); border-radius: 12px; background: var(--meet-accent); color: var(--meet-on-accent); font: inherit; font-weight: 720; cursor: pointer; }
+  #vc .vc-button:disabled { opacity: .65; cursor: default; }
+  #vc .vc-secondary { background: var(--meet-surface); color: var(--meet-accent); }
+  #vc .vc-danger { background: var(--vc-red); border-color: var(--vc-red); color: #fff; }
+  #vc .vc-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+  #vc .vc-actions.vc-stack { flex-direction: column; align-items: stretch; }
+  #vc .vc-feedback { margin: .9rem 0 0; padding: .85rem 1rem; border: 2px solid var(--meet-border); border-radius: 14px; }
+  #vc .vc-feedback.bad { border-color: var(--meet-error); background: var(--meet-error-soft); }
+  #vc .vc-feedback p { margin: 0 0 .5rem; }
+  #vc .vc-feedback p:last-child { margin: 0; }
+  #vc .vc-feedback ul { margin: 0; padding-left: 1.2rem; }
+  #vc .vc-verdict { font-size: 1.1rem; font-weight: 760; color: var(--meet-error); }
+  #vc .vc-facts { margin: 0 0 1rem; padding: .3rem 1rem; border: 1px solid var(--meet-border); border-radius: 12px; background: var(--meet-surface); }
+  #vc .vc-facts > div { display: flex; flex-wrap: wrap; gap: .1rem .8rem; padding: .4rem 0; border-bottom: 1px solid var(--meet-border); }
+  #vc .vc-facts > div:last-child { border-bottom: 0; }
+  #vc .vc-facts dt { flex: 0 0 8rem; color: var(--meet-muted); font-size: .92rem; }
+  #vc .vc-facts dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+  #vc .vc-mono { font-family: ui-monospace, Menlo, monospace; letter-spacing: .03em; }
+  #vc .vc-prejoin { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+  #vc .vc-caption { margin: .4rem 0 0; color: var(--meet-muted); font-size: .88rem; }
+  #vc label { display: block; margin-bottom: .3rem; font-weight: 700; }
+  #vc input[type="text"] { box-sizing: border-box; width: 100%; min-height: 48px; padding: .5rem .7rem; border: 2px solid var(--meet-input-border); border-radius: 10px; background: var(--meet-surface); color: var(--meet-text); font: inherit; }
+  #vc input[aria-invalid="true"] { border-color: var(--meet-error); }
+  #vc .vc-field { margin-bottom: .9rem; }
+  #vc .vc-toggles { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: .9rem; }
+  #vc .vc-toggle { display: flex; align-items: center; gap: .6rem; min-height: 56px; padding: .5rem .9rem; border: 2px solid var(--meet-input-border); border-radius: 12px; background: var(--meet-surface); color: var(--meet-text); font: inherit; text-align: left; cursor: pointer; }
+  #vc .vc-toggle[aria-pressed="true"] { border-color: var(--meet-accent); background: var(--meet-accent-soft); }
+  #vc .vc-toggle-text { display: grid; line-height: 1.25; }
+  #vc .vc-toggle-text span { color: var(--meet-muted); font-size: .88rem; }
+  #vc svg { flex: none; width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #vc .vc-slash { display: none; stroke-width: 2.2; }
+  #vc [aria-pressed="false"] .vc-slash { display: block; }
+  #vc .vc-ctl-leave .vc-slash, #vc .vc-ctl[aria-controls] .vc-slash { display: none; }
+  #vc fieldset { min-inline-size: 0; margin: 0 0 .9rem; padding: .6rem .8rem; border: 1px solid var(--meet-border); border-radius: 12px; }
+  #vc legend { padding-inline: .3rem; font-weight: 700; }
+  #vc .vc-option { display: flex; gap: .6rem; align-items: center; min-height: 44px; margin: 0; font-weight: 500; cursor: pointer; }
+  #vc .vc-option input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--meet-accent); }
+  #vc .vc-audio .vc-hint { margin: .2rem 0 0; }
+  #vc .vc-test { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; margin-bottom: .5rem; }
+  #vc .vc-test-status { flex-basis: 100%; margin: 0; font-weight: 700; }
+  #vc .vc-test-status:empty { display: none; }
+  #vc .vc-meter { display: flex; align-items: flex-end; gap: 3px; height: 2rem; }
+  #vc .vc-meter i { display: block; width: 7px; height: 18%; border-radius: 2px; background: var(--meet-border); }
+  #vc .vc-meter.static i { background: var(--meet-success); }
+  #vc .vc-meter.static i:nth-child(3n) { height: 60%; }
+  #vc .vc-meter.static i:nth-child(3n+1) { height: 40%; }
+  #vc .vc-meter.static i:nth-child(3n+2) { height: 85%; }
+  #vc .vc-meter.running i { background: var(--meet-success); }
+
+  /* Meeting room */
+  #vc .vc-layout { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1rem; align-items: start; }
+  #vc .vc-room { border-radius: 16px; padding: .8rem; background: var(--vc-room); color: var(--vc-room-text); border: 1px solid #000; }
+  #vc .vc-roombar { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin-bottom: .6rem; }
+  #vc .vc-room-title { flex: 1 1 12rem; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+  #vc .vc-clock { margin: 0; color: var(--vc-room-muted); font-variant-numeric: tabular-nums; }
+  #vc .vc-views { display: flex; align-items: center; gap: .3rem; }
+  #vc .vc-views-label { color: var(--vc-room-muted); font-size: .88rem; }
+  #vc .vc-view { min-height: 40px; padding: .3rem .8rem; border: 1px solid var(--vc-room-line); border-radius: 999px; background: transparent; color: var(--vc-room-text); font: inherit; font-size: .9rem; cursor: pointer; }
+  #vc .vc-view[aria-pressed="true"] { background: var(--vc-room-text); color: var(--vc-room); font-weight: 700; }
+  #vc .vc-banner { margin: 0 0 .4rem; padding: .6rem .8rem; border-left: 5px solid var(--vc-room-accent); border-radius: 8px; background: var(--vc-room-2); }
+  #vc .vc-spoke-row { margin: 0 0 .7rem; }
+  #vc .vc-room .vc-button { background: var(--vc-room-text); border-color: var(--vc-room-text); color: var(--vc-room); }
+  #vc .vc-room .vc-button.vc-danger { background: var(--vc-red); border-color: var(--vc-red); color: #fff; }
+  #vc .vc-stage-hint { margin: 0 0 .7rem; color: var(--vc-room-muted); font-size: .92rem; }
+  #vc .vc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: .7rem; }
+  #vc .vc-grid.is-speaker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #vc .vc-grid.is-speaker .vc-featured { grid-column: 1 / -1; min-height: 11rem; }
+  #vc .vc-grid.is-speaker .vc-tile:not(.vc-featured) { min-height: 5.5rem; }
+  #vc .vc-grid.is-speaker .vc-tile:not(.vc-featured) .vc-avatar { width: 2.4rem; height: 2.4rem; font-size: .9rem; }
+  #vc .vc-grid.is-speaker .vc-tile:not(.vc-featured) .vc-badge { display: none; }
+  #vc .vc-grid.is-speaker .vc-tile:not(.vc-featured) .vc-name { font-size: .72rem; }
+  #vc .vc-tile { position: relative; display: grid; place-items: center; min-height: 10rem; padding: .5rem; border-radius: 12px; background: var(--vc-room-2); overflow: hidden; color: var(--vc-room-text); }
+  #vc .vc-tile-preview { background: #2f2824; min-height: 11rem; }
+  #vc .vc-me { padding-top: 2.6rem; padding-bottom: 3.6rem; outline: 2px solid var(--vc-room-accent); outline-offset: -2px; }
+  #vc .vc-avatar { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; color: #fff; font-weight: 740; font-size: 1.15rem; }
+  #vc .vc-tone-1 { background: #a23a16; }
+  #vc .vc-tone-2 { background: #1f6a8a; }
+  #vc .vc-tone-3 { background: #6a4f99; }
+  #vc .vc-tone-4 { background: #2f7a47; }
+  #vc .vc-tone-5 { background: #8a5a14; }
+  #vc svg.vc-sil { position: absolute; inset: 0; width: 100%; height: 100%; stroke: none; }
+  #vc .vc-sil-bg { fill: #54463d; }
+  #vc .vc-sil-shelf { fill: #8a7766; }
+  #vc .vc-sil-item { fill: #b3a08f; }
+  #vc .vc-sil-body { fill: #d9c7b6; }
+  #vc .vc-tone-1 .vc-sil-body { fill: #e3a083; }
+  #vc .vc-tone-2 .vc-sil-body { fill: #8fc4dc; }
+  #vc .vc-tone-4 .vc-sil-body { fill: #9bd4ac; }
+  #vc .vc-tone-5 .vc-sil-body { fill: #e0b873; }
+  #vc .vc-name { position: absolute; left: .4rem; bottom: .4rem; max-width: calc(100% - .8rem); padding: .1rem .45rem; border-radius: 6px; background: rgba(15, 11, 9, .85); color: #fff; font-size: .85rem; font-weight: 650; overflow-wrap: anywhere; }
+  #vc .vc-badges { position: absolute; top: .4rem; left: .4rem; right: .4rem; display: flex; flex-wrap: wrap; gap: .25rem; }
+  #vc .vc-badge { padding: .05rem .45rem; border-radius: 999px; background: rgba(15, 11, 9, .85); color: #fff; font-size: .78rem; font-weight: 650; }
+  #vc .vc-badge.live { background: #ffe1c8; color: #3a1500; }
+  #vc .vc-badge.hand { background: #ffe9a8; color: #3a2a00; }
+  #vc .vc-noise { display: flex; align-items: center; gap: .8rem; margin-bottom: .7rem; padding: .6rem .8rem; border: 2px solid #ffb4ac; border-radius: 12px; background: #4a2523; color: #fff; }
+  #vc .vc-noise p { margin: 0; }
+  #vc svg.vc-dog { width: 3.6rem; height: 3.2rem; stroke: none; }
+  #vc .vc-sharebar { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-bottom: .7rem; padding: .7rem; border: 2px solid #8fe0b2; border-radius: 12px; background: #1c3b2b; color: #fff; }
+  #vc .vc-sharebar p { margin: 0 0 .3rem; }
+  #vc .vc-sheet { padding: .4rem .6rem; border-radius: 8px; background: #fff; color: #1b1b1b; font-size: .8rem; }
+  #vc .vc-sheet p { margin: 0 0 .2rem; font-weight: 700; }
+  #vc .vc-sheet table { border-collapse: collapse; }
+  #vc .vc-sheet td { padding: .1rem .5rem .1rem 0; border-bottom: 1px solid #bbb; }
+  #vc .vc-bgtip { margin-bottom: .7rem; padding: .6rem .8rem; border: 2px solid #8fd0f5; border-radius: 12px; background: #17323f; color: #fff; }
+  #vc .vc-bgtip p { margin: 0; }
+  #vc .vc-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  #vc .vc-ctl { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; min-height: 4.8rem; padding: .4rem .3rem; border: 2px solid var(--vc-room-line); border-radius: 12px; background: var(--vc-room-3); color: var(--vc-room-text); font: inherit; font-size: .85rem; line-height: 1.2; text-align: center; cursor: pointer; }
+  #vc .vc-ctl[aria-pressed="true"] { background: #f6f0ea; border-color: #f6f0ea; color: #1f1a17; }
+  #vc .vc-ctl-name { font-weight: 700; overflow-wrap: break-word; }
+  #vc .vc-ctl-state { font-size: .78rem; min-height: 1em; }
+  #vc .vc-ctl-leave { background: var(--vc-red); border-color: var(--vc-red); color: #fff; }
+  #vc .vc-notice { margin: .7rem 0 0; padding: .55rem .8rem; border-radius: 8px; background: var(--vc-room-2); font-weight: 650; overflow-wrap: anywhere; }
+  #vc .vc-notice:empty { display: none; }
+  #vc .vc-notice.ok { border-left: 5px solid #8fe0b2; }
+  #vc .vc-notice.bad { border-left: 5px solid #ffb4ac; }
+  #vc .vc-notice.info { border-left: 5px solid #8fd0f5; }
+  #vc .vc-side { display: grid; gap: .8rem; }
+  #vc .vc-card { padding: .8rem; border: 1px solid var(--meet-border); border-radius: 12px; background: var(--meet-surface); }
+  #vc .vc-card h3 { margin-top: 0; }
+  #vc .vc-checklist { list-style: none; margin: 0; padding: 0; }
+  #vc .vc-checklist li { display: flex; gap: .5rem; padding: .3rem 0; border-bottom: 1px solid var(--meet-border); font-size: .95rem; }
+  #vc .vc-checklist li:last-child { border-bottom: 0; }
+  #vc .vc-checklist .vc-mark { flex: none; width: 1.2rem; font-weight: 800; }
+  #vc .vc-checklist li.done { color: var(--meet-success); }
+  #vc .vc-chat-log { list-style: none; margin: 0 0 .6rem; padding: .5rem; max-height: 14rem; min-height: 5rem; overflow-y: auto; border-radius: 8px; background: var(--meet-subtle); }
+  #vc .vc-msg { margin: 0 0 .4rem; overflow-wrap: anywhere; font-size: .95rem; }
+  #vc .vc-msg.me { text-align: right; }
+  #vc .vc-chat-row { display: grid; gap: .4rem; }
+  #vc .vc-chat-row input { flex: 1; min-width: 0; }
+  #vc .vc-chat-row .vc-button { padding-inline: .8rem; }
+
+  /* Dialogs */
+  #vc dialog { box-sizing: border-box; width: min(28rem, calc(100% - 1.5rem)); padding: 1.1rem; border: 2px solid var(--meet-input-border); border-radius: 16px; background: var(--meet-surface); color: var(--meet-text); }
+  #vc dialog::backdrop { background: rgba(10, 7, 5, .7); }
+  #vc dialog h3 { margin-top: 0; font-size: 1.2rem; }
+  #vc dialog em { color: var(--meet-muted); font-style: normal; }
+
+  /* End */
+  #vc .vc-summary { margin: .4rem 0 1rem; padding: .7rem .9rem; border: 2px solid var(--meet-border); border-radius: 12px; font-weight: 700; }
+  #vc .vc-summary.ok { border-color: var(--meet-success); background: var(--meet-success-soft); }
+  #vc .vc-end-tasks { list-style: none; margin: 0 0 1rem; padding: 0; }
+  #vc .vc-end-tasks li { display: flex; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid var(--meet-border); }
+  #vc .vc-end-tasks .vc-mark { flex: none; width: 1.3rem; font-weight: 800; }
+  #vc .vc-end-tasks li.done { color: var(--meet-success); }
+  #vc .vc-end-tasks li.missed { color: var(--meet-error); }
+  #vc .vc-end-mistakes { margin: 0 0 1rem; padding-left: 1.3rem; }
+
+  #vc :focus-visible, #vc h2:focus, #vc .vc-feedback:focus { outline: 3px solid var(--meet-focus); outline-offset: 2px; }
+  #vc .vc-room :focus-visible, #vc .vc-room .vc-feedback:focus { outline-color: #8fd0f5; }
+  #vc h2:focus:not(:focus-visible), #vc .vc-feedback:focus:not(:focus-visible) { outline: none; }
+
+  @media (max-width: 860px) {
+    #vc .vc-layout { grid-template-columns: minmax(0, 1fr); }
+    #vc .vc-chat { order: -1; }
+  }
+  @media (max-width: 640px) {
+    #vc .vc-prejoin { grid-template-columns: minmax(0, 1fr); }
+    #vc .vc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #vc .vc-tile { min-height: 8.5rem; }
+    #vc .vc-me { min-height: 11rem; padding-top: 4.2rem; }
+  }
+  @media (max-width: 480px) {
+    #vc .vc-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #vc .vc-step-now { display: block; }
+    #vc .vc-room { padding: .55rem; }
+    #vc .vc-button { width: 100%; }
+    #vc .vc-test .vc-button { width: auto; }
+    #vc .vc-facts dt { flex-basis: 100%; }
+    #vc .vc-views-label { display: none; }
+  }
+  @media (prefers-color-scheme: dark) {
+    #vc { color-scheme: dark; }
+    #vc .vc-secondary { background: var(--meet-surface); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #vc .vc-row, #vc .vc-button { transition: background-color .15s; }
+    #vc .vc-meter.running i { animation: vc-level .8s ease-in-out infinite alternate; }
+    #vc .vc-meter.running i:nth-child(2n) { animation-duration: .55s; }
+    #vc .vc-meter.running i:nth-child(3n) { animation-duration: .95s; }
+  }
+  @keyframes vc-level { from { height: 15%; } to { height: 100%; } }
+  @media (prefers-reduced-motion: reduce) {
+    #vc * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
