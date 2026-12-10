@@ -32,3 +32,7 @@ date and the 08:00 time, so change both together if the start date or time chang
 The lesson 32 invitation (`prosklisi-synantisis`) is printed the same way. The association, the people, the addresses
 (`synantisi.example`) and the meeting code are fictional. The date, the link, the code, the name and the children count come from
 `src/lib/videocall.ts` (`MEETING_WHEN`, `MEETING_LINK`, `MEETING_CODE`, `PRACTICE_NAME`, `CHILDREN_COUNT`); change the sheet and the data together.
+
+The lesson 33 note (`taxidi-leoforeio`) is printed the same way. The company (`odoiporos.example`), the people, the practice card and the
+phone number (`6900000…`) are fictional. The date, route, passengers, contact details and the target total (38,50 €) come from
+`src/lib/bus.ts` (`NOTE`, `targetCents()`, `departuresFor()`); change the note and the data together.

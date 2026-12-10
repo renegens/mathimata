@@ -1,0 +1,1272 @@
+---
+import { CITIES, CATEGORIES, CATEGORY_LABEL, INSURANCE_CENTS, PREMIUM_CENTS, formatEuro } from '../lib/bus';
+// Fictional coach company «Οδοιπόρος Λεωφορεία». The timetable, the fares and the seat map live in src/lib/bus.ts.
+---
+
+<section id="bus-practice" class="practice" aria-label="Εισιτήριο λεωφορείου">
+  <ol class="steps" role="list" aria-label="Βήματα κράτησης">
+    <li data-stage="bus-search" aria-current="step"><span class="step-number">1</span><span class="step-label">Αναζήτηση</span></li>
+    <li data-stage="bus-results"><span class="step-number">2</span><span class="step-label">Δρομολόγια</span></li>
+    <li data-stage="bus-passengers"><span class="step-number">3</span><span class="step-label">Επιβάτες</span></li>
+    <li data-stage="bus-seats"><span class="step-number">4</span><span class="step-label">Θέσεις</span></li>
+    <li data-stage="bus-payment"><span class="step-number">5</span><span class="step-label">Πληρωμή</span></li>
+    <li data-stage="bus-tickets"><span class="step-number">6</span><span class="step-label">Εισιτήρια</span></li>
+  </ol>
+  <p id="bus-step-now" class="step-now" aria-hidden="true">Βήμα 1 από 6 · Αναζήτηση</p>
+
+  <div class="practice-body">
+    <p id="bus-unavailable" class="unavailable">
+      Η άσκηση χρειάζεται ενεργή JavaScript στο πρόγραμμα περιήγησης.
+    </p>
+
+    <form id="bus-search" data-step="bus-search" autocomplete="off" novalidate>
+      <h2 id="bus-search-title" tabindex="-1">Αναζήτηση δρομολογίου</h2>
+      <p class="lead">Συμπλήρωσε την αναζήτηση με βάση το σημείωμα ταξιδιού. Έλεγξε κάθε πεδίο, όχι μόνο όσα βλέπεις αλλαγμένα.</p>
+      <fieldset id="bus-search-fields" disabled>
+        <div class="route-row">
+          <div class="field">
+            <label for="bus-from">Από</label>
+            <select id="bus-from">
+              {CITIES.map((city) => <option value={city} selected={city === 'Αθήνα'}>{city}</option>)}
+            </select>
+          </div>
+          <button id="bus-swap" class="swap" type="button" aria-label="Αντιστροφή διαδρομής: ανταλλαγή του «Από» με το «Προς»"><span aria-hidden="true">⇄</span></button>
+          <div class="field">
+            <label for="bus-to">Προς</label>
+            <select id="bus-to">
+              {CITIES.map((city) => <option value={city} selected={city === 'Θεσσαλονίκη'}>{city}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <fieldset class="group">
+          <legend>Τύπος ταξιδιού</legend>
+          <label class="radio"><input type="radio" name="bus-trip" id="bus-oneway" value="oneway" /> <span>Μόνο μετάβαση</span></label>
+          <label class="radio"><input type="radio" name="bus-trip" id="bus-return" value="return" checked /> <span>Με επιστροφή</span></label>
+        </fieldset>
+
+        <div class="fields">
+          <div class="field">
+            <label for="bus-date">Ημερομηνία μετάβασης</label>
+            <input id="bus-date" type="date" />
+          </div>
+          <div class="field" id="bus-return-field">
+            <label for="bus-return-date">Ημερομηνία επιστροφής</label>
+            <input id="bus-return-date" type="date" />
+          </div>
+        </div>
+
+        <fieldset class="group pax" aria-describedby="bus-pax-hint">
+          <legend>Επιβάτες</legend>
+          <p id="bus-pax-hint" class="hint-text">Διάλεξε πόσους επιβάτες έχει κάθε κατηγορία. Το σύνολο είναι <strong id="bus-pax-total">1</strong>.</p>
+          {CATEGORIES.map((category) => (
+            <div class="pax-row" role="group" aria-labelledby={`bus-pax-${category}-label`}>
+              <span id={`bus-pax-${category}-label`} class="pax-label">{CATEGORY_LABEL[category]}</span>
+              <button class="step-button" type="button" data-pax={category} data-delta="-1" aria-label={`Ένας λιγότερος: ${CATEGORY_LABEL[category]}`}><span aria-hidden="true">−</span></button>
+              <span id={`bus-count-${category}`} class="pax-count" aria-live="polite">{category === 'adult' ? '1' : '0'}</span>
+              <button class="step-button" type="button" data-pax={category} data-delta="1" aria-label={`Ένας περισσότερος: ${CATEGORY_LABEL[category]}`}><span aria-hidden="true">+</span></button>
+            </div>
+          ))}
+        </fieldset>
+      </fieldset>
+      <div id="bus-search-error" class="problem" role="alert" tabindex="-1" hidden></div>
+      <div class="actions">
+        <button class="button" type="submit">Αναζήτηση</button>
+      </div>
+    </form>
+
+    <div id="bus-results" data-step="bus-results" hidden>
+      <h2 id="bus-results-title" tabindex="-1">Δρομολόγια</h2>
+      <p id="bus-results-summary" class="lead"></p>
+      <div id="bus-results-problem" class="problem" role="alert" tabindex="-1" hidden></div>
+      <ul id="bus-departures" class="departures" role="list"></ul>
+      <div class="actions">
+        <button id="bus-results-back" class="button secondary" type="button">Αλλαγή αναζήτησης</button>
+      </div>
+    </div>
+
+    <form id="bus-passengers" data-step="bus-passengers" autocomplete="off" novalidate hidden>
+      <h2 id="bus-passengers-title" tabindex="-1">Επιβάτες</h2>
+      <p class="lead">Γράψε το όνομα κάθε επιβάτη και έλεγξε την κατηγορία του εισιτηρίου. Η τιμή εξαρτάται από την κατηγορία.</p>
+      <p id="bus-chosen" class="chosen"></p>
+      <div id="bus-passenger-list"></div>
+      <p class="id-note">Θα σου ζητηθεί η ταυτότητα στο λεωφορείο. Για μειωμένο εισιτήριο πρέπει να δείξεις ότι δικαιούσαι την κατηγορία.</p>
+      <fieldset class="group">
+        <legend>Στοιχεία επικοινωνίας</legend>
+        <div class="fields">
+          <div class="field">
+            <label for="bus-email">Email</label>
+            <input id="bus-email" type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="bus-email-error" />
+            <p id="bus-email-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="bus-mobile">Κινητό</label>
+            <input id="bus-mobile" type="text" inputmode="tel" autocomplete="off" aria-describedby="bus-mobile-error" />
+            <p id="bus-mobile-error" class="field-error" aria-live="polite"></p>
+          </div>
+        </div>
+      </fieldset>
+      <dl class="totals" id="bus-passenger-totals" aria-live="polite" aria-label="Τιμές εισιτηρίων"></dl>
+      <div class="actions">
+        <button class="button" type="submit">Συνέχεια στις θέσεις</button>
+        <button id="bus-passengers-back" class="button secondary" type="button">Πίσω στα δρομολόγια</button>
+      </div>
+    </form>
+
+    <form id="bus-seats" data-step="bus-seats" autocomplete="off" novalidate hidden>
+      <h2 id="bus-seats-title" tabindex="-1">Θέσεις</h2>
+      <p class="lead">Διάλεξε μία θέση για κάθε επιβάτη, με βάση το σημείωμα ταξιδιού. Γκρι θέσεις είναι κατειλημμένες.</p>
+      <p id="bus-seat-hint" class="hint-text">Με το πληκτρολόγιο: Tab για να μπεις στον χάρτη, βελάκια για να μετακινηθείς, Space ή Enter για επιλογή.</p>
+      <div class="seat-layout">
+        <div id="bus-seatmap" class="seatmap" role="group" aria-label="Χάρτης θέσεων του λεωφορείου" aria-describedby="bus-seat-hint"></div>
+        <div class="seat-side">
+          <ul class="legend" role="list" aria-label="Υπόμνημα">
+            <li><span class="swatch free" aria-hidden="true"></span> Ελεύθερη</li>
+            <li><span class="swatch taken" aria-hidden="true">×</span> Κατειλημμένη</li>
+            <li><span class="swatch chosen" aria-hidden="true">✓</span> Επιλεγμένη</li>
+          </ul>
+          <p id="bus-seat-selected" class="chosen">Δεν έχεις διαλέξει θέση.</p>
+          <p id="bus-seat-status" class="visually-hidden" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <div id="bus-seat-error" class="problem" role="alert" tabindex="-1" hidden></div>
+
+      <fieldset class="group extras">
+        <legend>Πρόσθετες υπηρεσίες</legend>
+        <label class="check"><input id="bus-insurance" type="checkbox" checked /> <span>Ταξιδιωτική ασφάλεια <strong>+{formatEuro(INSURANCE_CENTS)} ανά επιβάτη</strong></span></label>
+        <label class="check"><input id="bus-premium" type="checkbox" /> <span>Επιλογή θέσης premium <strong>+{formatEuro(PREMIUM_CENTS)}</strong></span></label>
+        <p id="bus-extras-note" class="hint-text" aria-live="polite"></p>
+      </fieldset>
+      <dl class="totals" id="bus-seat-totals" aria-live="polite" aria-label="Σύνολα"></dl>
+      <div class="actions">
+        <button class="button" type="submit">Συνέχεια στην πληρωμή</button>
+        <button id="bus-seats-back" class="button secondary" type="button">Πίσω στους επιβάτες</button>
+      </div>
+    </form>
+
+    <form id="bus-payment" data-step="bus-payment" autocomplete="off" novalidate hidden>
+      <h2 id="bus-payment-title" tabindex="-1">Πληρωμή με κάρτα</h2>
+      <p class="lead">Έλεγξε τη σύνοψη και χρησιμοποίησε την κάρτα εξάσκησης από το σημείωμα. Είναι δοκιμαστική κάρτα, όχι πραγματική.</p>
+      <p id="bus-pay-trip" class="chosen"></p>
+      <dl class="totals" id="bus-pay-totals" aria-live="polite" aria-label="Σύνολα"></dl>
+      <div id="bus-mismatch" class="problem" role="alert" tabindex="-1" hidden>
+        <p id="bus-mismatch-text"></p>
+        <button id="bus-mismatch-seats" class="button secondary" type="button">Πίσω στις θέσεις</button>
+      </div>
+      <p id="bus-pay-message" class="problem" role="alert" tabindex="-1" hidden></p>
+      <fieldset id="bus-payment-fields">
+        <div class="fields">
+          <div class="field wide">
+            <label for="bus-card">Αριθμός κάρτας</label>
+            <input id="bus-card" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="0000 0000 0000 0000" aria-describedby="bus-card-hint bus-card-error" />
+            <p id="bus-card-hint" class="hint-text" aria-live="polite"></p>
+            <p id="bus-card-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="bus-expiry">Λήξη (ΜΜ/ΕΕ)</label>
+            <input id="bus-expiry" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="ΜΜ/ΕΕ" aria-describedby="bus-expiry-error" />
+            <p id="bus-expiry-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="bus-cvv">CVV (3 ψηφία πίσω από την κάρτα)</label>
+            <input id="bus-cvv" type="password" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="bus-cvv-error" />
+            <p id="bus-cvv-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="field wide">
+            <label for="bus-holder">Όνομα στην κάρτα</label>
+            <input id="bus-holder" type="text" autocomplete="off" aria-describedby="bus-holder-error" />
+            <p id="bus-holder-error" class="field-error" aria-live="polite"></p>
+          </div>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button id="bus-pay" class="button" type="submit">Συνέχεια στην έγκριση</button>
+        <button id="bus-payment-back" class="button secondary" type="button">Πίσω στις θέσεις</button>
+      </div>
+    </form>
+
+    <div id="bus-approval" data-step="bus-payment" hidden>
+      <h2 id="bus-approval-title" tabindex="-1">Έγκριση από την τράπεζα</h2>
+      <p id="bus-approval-wait" class="wait">Η τράπεζα στέλνει αίτημα έγκρισης στην εφαρμογή σου…</p>
+      <p id="bus-approval-status" class="visually-hidden" role="status" aria-live="polite"></p>
+      <div id="bus-approval-card" class="bank-app" hidden>
+        <p class="bank-label">Προσομοίωση εφαρμογής τράπεζας στο κινητό σου</p>
+        <div class="bank-card">
+          <p class="bank-from"><strong>Ακτή</strong><span>τώρα</span></p>
+          <h3>Έγκριση πληρωμής</h3>
+          <dl>
+            <div><dt>Πωλητής</dt><dd>Οδοιπόρος Λεωφορεία (odoiporos.example)</dd></div>
+            <div><dt>Ποσό</dt><dd id="bus-approval-amount" class="bank-amount"></dd></div>
+            <div><dt>Κάρτα</dt><dd>•••• 4242</dd></div>
+          </dl>
+          <p class="bank-note">Έλεγξε ότι ο πωλητής και το ποσό είναι αυτά που περιμένεις. Αλλιώς πάτησε «Απόρριψη».</p>
+          <div class="bank-actions">
+            <button id="bus-approve" class="button bank-yes" type="button">Έγκριση</button>
+            <button id="bus-reject" class="button bank-no" type="button">Απόρριψη</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="bus-tickets" data-step="bus-tickets" hidden>
+      <div class="success-result">
+        <span class="success-mark" aria-hidden="true">✓</span>
+        <h2 id="bus-tickets-title" tabindex="-1">Τα εισιτήρια εκδόθηκαν (προσομοίωση)</h2>
+      </div>
+      <p id="bus-tickets-intro" class="lead center"></p>
+      <div id="bus-ticket-list" class="ticket-list"></div>
+      <p class="tip">Κράτα το εισιτήριο στο κινητό και κατέβασέ το και ως PDF, για την περίπτωση που δεν υπάρχει σήμα. Δείξε και την ταυτότητά σου όπου χρειάζεται.</p>
+
+      <fieldset id="bus-quiz" class="group quiz">
+        <legend>Τι πρέπει να έχει μαζί της η Μαρία στο λεωφορείο;</legend>
+        <label class="radio"><input type="radio" name="bus-quiz" value="id" /> <span>Ταυτότητα, για να αποδείξει την έκπτωση 65+</span></label>
+        <label class="radio"><input type="radio" name="bus-quiz" value="phone" /> <span>Μόνο το κινητό, ο κωδικός αρκεί πάντα</span></label>
+        <label class="radio"><input type="radio" name="bus-quiz" value="card" /> <span>Την κάρτα με την οποία πλήρωσε</span></label>
+        <label class="radio"><input type="radio" name="bus-quiz" value="nothing" /> <span>Τίποτα, η έκπτωση έχει ήδη εφαρμοστεί</span></label>
+        <div class="actions quiz-actions"><button id="bus-quiz-check" class="button secondary" type="button">Έλεγχος απάντησης</button></div>
+        <p id="bus-quiz-feedback" class="feedback" role="status" aria-live="polite"></p>
+      </fieldset>
+
+      <div class="actions">
+        <button id="bus-print" class="button" type="button">Εκτύπωση / Αποθήκευση ως PDF</button>
+        <button id="bus-ics" class="button secondary" type="button">Προσθήκη στο ημερολόγιο</button>
+        <button id="bus-reset" class="button secondary" type="button">Νέα κράτηση</button>
+      </div>
+      <p id="bus-ics-status" class="hint-text" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    CATEGORIES, CATEGORY_LABEL, COMPANY, INSURANCE_CENTS, MAX_PASSENGERS, NOTE, SEAT_ROWS, buildBusIcs, bookingCode,
+    checkContact, computeBooking, departuresFor, departureProblems, digitsOnly, addDaysIso, fareCents, formatCardNumber,
+    formatDuration, formatEuro, formatExpiry, formatLongDate, hasFrontSeat, luhnValid, parseExpiry, passengerProblems, patternCells,
+    sameExpiry, sameName, searchBlocker, searchMismatches, seatInfo, seatLabel, seatProblem, targetCents, todayIso, totalPassengers,
+  } from '../lib/bus';
+  import type { Category, Departure, Search } from '../lib/bus';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = $('bus-practice');
+  const steps = [...root.querySelectorAll<HTMLElement>('[data-stage]')];
+  const stepNow = $('bus-step-now');
+  const searchForm = $<HTMLFormElement>('bus-search');
+  const resultsPanel = $('bus-results');
+  const passengersForm = $<HTMLFormElement>('bus-passengers');
+  const seatsForm = $<HTMLFormElement>('bus-seats');
+  const paymentForm = $<HTMLFormElement>('bus-payment');
+  const approval = $('bus-approval');
+  const ticketsPanel = $('bus-tickets');
+  const panels = [searchForm, resultsPanel, passengersForm, seatsForm, paymentForm, approval, ticketsPanel];
+
+  const fromSelect = $<HTMLSelectElement>('bus-from');
+  const toSelect = $<HTMLSelectElement>('bus-to');
+  const oneWayRadio = $<HTMLInputElement>('bus-oneway');
+  const dateInput = $<HTMLInputElement>('bus-date');
+  const returnField = $('bus-return-field');
+  const returnDateInput = $<HTMLInputElement>('bus-return-date');
+  const searchError = $('bus-search-error');
+  const paxTotal = $('bus-pax-total');
+  const resultsProblem = $('bus-results-problem');
+  const departuresList = $('bus-departures');
+  const passengerList = $('bus-passenger-list');
+  const emailInput = $<HTMLInputElement>('bus-email');
+  const mobileInput = $<HTMLInputElement>('bus-mobile');
+  const seatMap = $('bus-seatmap');
+  const seatStatus = $('bus-seat-status');
+  const seatError = $('bus-seat-error');
+  const insuranceBox = $<HTMLInputElement>('bus-insurance');
+  const premiumBox = $<HTMLInputElement>('bus-premium');
+  const extrasNote = $('bus-extras-note');
+  const mismatch = $('bus-mismatch');
+  const payMessage = $('bus-pay-message');
+  const paymentFields = $<HTMLFieldSetElement>('bus-payment-fields');
+  const payButton = $<HTMLButtonElement>('bus-pay');
+  const cardInput = $<HTMLInputElement>('bus-card');
+  const cardHint = $('bus-card-hint');
+  const expiryInput = $<HTMLInputElement>('bus-expiry');
+  const cvvInput = $<HTMLInputElement>('bus-cvv');
+  const holderInput = $<HTMLInputElement>('bus-holder');
+  const approvalWait = $('bus-approval-wait');
+  const approvalCard = $('bus-approval-card');
+  const approvalStatus = $('bus-approval-status');
+  const quizFeedback = $('bus-quiz-feedback');
+  const icsStatus = $('bus-ics-status');
+
+  const target = targetCents();
+  const approvalDelayMs = 1500;
+  const MAX_SEAT_CLICKS = 4;
+
+  const counts: Record<Category, number> = { adult: 1, senior: 0, student: 0, child: 0 };
+  let search: Search | null = null; // the search that was sent
+  let departure: Departure | null = null;
+  let passengers: { first: string; last: string; category: Category }[] = [];
+  let seats: number[] = [];
+  let premiumManual: boolean | null = null; // the learner's own choice, until the front rows are touched again
+  let wasFront = false;
+  let approvalTimer: number | undefined;
+  let booking: { code: string; tickets: { name: string; category: Category; seat: number }[] } | null = null;
+
+  function showError(input: HTMLElement | null, error: HTMLElement, message: string) {
+    error.textContent = message;
+    if (input) {
+      if (message) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    }
+  }
+
+  function showProblem(box: HTMLElement, intro: string, items: string[] = []) {
+    box.replaceChildren();
+    const p = document.createElement('p');
+    p.textContent = intro;
+    box.append(p);
+    if (items.length) {
+      const ul = document.createElement('ul');
+      for (const item of items) {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ul.append(li);
+      }
+      box.append(ul);
+    }
+    box.hidden = false;
+    box.focus();
+  }
+
+  function showStage(stage: HTMLElement, focusTarget: HTMLElement | null) {
+    panels.forEach((panel) => { panel.hidden = panel !== stage; });
+    steps.forEach((step, index) => {
+      if (step.dataset.stage === stage.dataset.step) {
+        step.setAttribute('aria-current', 'step');
+        stepNow.textContent = `Βήμα ${index + 1} από ${steps.length} · ${step.querySelector('.step-label')?.textContent ?? ''}`;
+      } else {
+        step.removeAttribute('aria-current');
+      }
+    });
+    focusTarget?.focus();
+  }
+
+  function renderTotals(dl: HTMLElement, rows: [string, string, boolean?][]) {
+    dl.replaceChildren(...rows.map(([term, value, strong]) => {
+      const row = document.createElement('div');
+      if (strong) row.className = 'grand';
+      const dt = document.createElement('dt');
+      dt.textContent = term;
+      const dd = document.createElement('dd');
+      dd.textContent = value;
+      row.append(dt, dd);
+      return row;
+    }));
+  }
+
+  const passengerName = (p: { first: string; last: string }, index: number) => {
+    const typed = `${p.first} ${p.last}`.trim();
+    return typed === '' ? `Επιβάτης ${index + 1}` : typed;
+  };
+
+  // The price rows for a set of passengers; extras are included only when asked for.
+  function priceRows(list: { first: string; last: string; category: Category }[], withExtras: boolean): [string, string, boolean?][] {
+    if (!departure) return [];
+    const t = computeBooking({
+      adultCents: departure.adultCents, categories: list.map((p) => p.category),
+      insurance: withExtras && insuranceBox.checked, premium: withExtras && premiumBox.checked,
+    });
+    const rows: [string, string, boolean?][] = list.map((p, i) => [`${passengerName(p, i)} · ${CATEGORY_LABEL[p.category]}`, formatEuro(t.fares[i])]);
+    if (t.insurance > 0) rows.push([`Ταξιδιωτική ασφάλεια (${list.length} × ${formatEuro(INSURANCE_CENTS)})`, formatEuro(t.insurance)]);
+    if (t.premium > 0) rows.push(['Επιλογή θέσης premium', formatEuro(t.premium)]);
+    rows.push(['Σύνολο', formatEuro(t.total), true]);
+    return rows;
+  }
+  const currentTotal = () => computeBooking({
+    adultCents: departure?.adultCents ?? 0, categories: passengers.map((p) => p.category),
+    insurance: insuranceBox.checked, premium: premiumBox.checked,
+  }).total;
+
+  const tripLine = (d: Departure) => `${d.from} → ${d.to} · ${formatLongDate(d.date)} · ${d.depart}–${d.arrive}`;
+
+  // 1 Search
+  function paintCounts() {
+    for (const category of CATEGORIES) {
+      $(`bus-count-${category}`).textContent = String(counts[category]);
+      const [minus, plus] = [...root.querySelectorAll<HTMLButtonElement>(`[data-pax="${category}"]`)];
+      minus.disabled = counts[category] <= 0;
+      plus.disabled = totalPassengers(counts) >= MAX_PASSENGERS;
+    }
+    paxTotal.textContent = String(totalPassengers(counts));
+  }
+  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-pax]')) {
+    button.addEventListener('click', () => {
+      const category = button.dataset.pax as Category;
+      const next = counts[category] + Number(button.dataset.delta);
+      if (next < 0 || (Number(button.dataset.delta) > 0 && totalPassengers(counts) >= MAX_PASSENGERS)) return;
+      counts[category] = next;
+      searchError.hidden = true;
+      paintCounts();
+    });
+  }
+  $('bus-swap').addEventListener('click', () => {
+    [fromSelect.value, toSelect.value] = [toSelect.value, fromSelect.value];
+    searchError.hidden = true;
+  });
+  const syncReturn = () => { returnField.hidden = oneWayRadio.checked; };
+  for (const radio of root.querySelectorAll<HTMLInputElement>('input[name="bus-trip"]')) radio.addEventListener('change', syncReturn);
+  for (const el of [fromSelect, toSelect, dateInput]) el.addEventListener('change', () => { searchError.hidden = true; });
+
+  searchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const entered: Search = { from: fromSelect.value, to: toSelect.value, oneWay: oneWayRadio.checked, date: dateInput.value, counts: { ...counts } };
+    const blocker = searchBlocker(entered);
+    if (blocker) { showProblem(searchError, blocker); return; }
+    searchError.hidden = true;
+    search = entered;
+    renderResults();
+    showStage(resultsPanel, $('bus-results-title'));
+  });
+
+  // 2 Results
+  function paxSummary(s: Search) {
+    const parts = CATEGORIES.filter((c) => s.counts[c] > 0).map((c) => `${s.counts[c]} ${CATEGORY_LABEL[c]}`);
+    const total = totalPassengers(s.counts);
+    return `${total} ${total === 1 ? 'επιβάτης' : 'επιβάτες'} (${parts.join(', ')})`;
+  }
+
+  function renderResults() {
+    if (!search) return;
+    resultsProblem.hidden = true;
+    $('bus-results-summary').textContent =
+      `${search.from} → ${search.to} · ${formatLongDate(search.date)} · ${search.oneWay ? 'Μόνο μετάβαση' : 'Με επιστροφή'} · ${paxSummary(search)}`;
+    departuresList.replaceChildren(...departuresFor(search.from, search.to, search.date).map((dep) => {
+      const li = document.createElement('li');
+      li.className = 'dep';
+      const soldOut = dep.seatsLeft === 0;
+      if (soldOut) li.classList.add('sold-out');
+
+      const times = document.createElement('p');
+      times.className = 'dep-times';
+      times.innerHTML = '<strong class="t-from"></strong> <span aria-hidden="true">→</span><span class="visually-hidden"> μέχρι </span> <strong class="t-to"></strong>';
+      (times.querySelector('.t-from') as HTMLElement).textContent = dep.depart;
+      (times.querySelector('.t-to') as HTMLElement).textContent = dep.arrive;
+      const duration = document.createElement('span');
+      duration.className = 'dep-duration';
+      duration.textContent = formatDuration(dep.minutes);
+      times.append(' ', duration);
+
+      const kind = document.createElement('p');
+      kind.className = dep.via ? 'dep-kind change' : 'dep-kind';
+      kind.textContent = dep.via ? `1 αλλαγή στην ${dep.via}` : 'Απευθείας';
+
+      const seatsLine = document.createElement('p');
+      seatsLine.className = 'dep-seats';
+      seatsLine.textContent = soldOut ? 'Εξαντλήθηκε' : `Ελεύθερες θέσεις: ${dep.seatsLeft}`;
+
+      const fares = document.createElement('dl');
+      fares.className = 'dep-fares';
+      for (const category of CATEGORIES) {
+        const div = document.createElement('div');
+        const dt = document.createElement('dt');
+        dt.textContent = CATEGORY_LABEL[category];
+        const dd = document.createElement('dd');
+        dd.textContent = formatEuro(fareCents(dep.adultCents, category));
+        div.append(dt, dd);
+        fares.append(div);
+      }
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'button choose';
+      button.textContent = soldOut ? 'Εξαντλήθηκε' : 'Επιλογή';
+      if (soldOut) button.setAttribute('aria-disabled', 'true');
+      button.setAttribute('aria-label', `${soldOut ? 'Εξαντλήθηκε' : 'Επιλογή'}: αναχώρηση ${dep.depart}, άφιξη ${dep.arrive}, ${dep.via ? `αλλαγή στην ${dep.via}` : 'απευθείας'}`);
+      button.addEventListener('click', () => chooseDeparture(dep));
+
+      li.append(times, kind, seatsLine, fares, button);
+      return li;
+    }));
+  }
+
+  function chooseDeparture(dep: Departure) {
+    if (!search) return;
+    // The search is checked against the note only now, when the learner tries to continue.
+    const mismatches = searchMismatches(search);
+    if (mismatches.length) {
+      showProblem(resultsProblem, 'Η αναζήτησή σου δεν ταιριάζει με το σημείωμα ταξιδιού:', mismatches);
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'button secondary';
+      back.textContent = 'Πίσω στην αναζήτηση';
+      back.addEventListener('click', () => showStage(searchForm, $('bus-search-title')));
+      resultsProblem.append(back);
+      return;
+    }
+    const problems = departureProblems(dep);
+    if (problems.length) {
+      showProblem(resultsProblem, 'Αυτό το δρομολόγιο δεν ταιριάζει με το σημείωμα ταξιδιού:', problems);
+      return;
+    }
+    resultsProblem.hidden = true;
+    departure = dep;
+    buildPassengerForms();
+    $('bus-chosen').textContent = tripLine(dep);
+    showStage(passengersForm, $('bus-passengers-title'));
+    paintPassengerTotals();
+  }
+  $('bus-results-back').addEventListener('click', () => showStage(searchForm, $('bus-search-title')));
+
+  // 3 Passengers
+  function buildPassengerForms() {
+    if (!search) return;
+    const categories: Category[] = CATEGORIES.flatMap((c) => Array<Category>(search!.counts[c]).fill(c));
+    passengerList.replaceChildren(...categories.map((category, i) => {
+      const fieldset = document.createElement('fieldset');
+      fieldset.className = 'group passenger';
+      fieldset.dataset.index = String(i);
+      const legend = document.createElement('legend');
+      legend.textContent = `Επιβάτης ${i + 1}`;
+      const fields = document.createElement('div');
+      fields.className = 'fields three';
+
+      const make = (key: string, label: string, control: HTMLElement) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'field';
+        const lab = document.createElement('label');
+        lab.htmlFor = `bus-p${i}-${key}`;
+        lab.textContent = label;
+        control.id = `bus-p${i}-${key}`;
+        control.setAttribute('aria-describedby', `bus-p${i}-error`);
+        wrap.append(lab, control);
+        return wrap;
+      };
+      const first = document.createElement('input');
+      first.type = 'text';
+      first.autocomplete = 'off';
+      const last = document.createElement('input');
+      last.type = 'text';
+      last.autocomplete = 'off';
+      const select = document.createElement('select');
+      for (const c of CATEGORIES) {
+        const option = document.createElement('option');
+        option.value = c;
+        option.textContent = CATEGORY_LABEL[c];
+        option.selected = c === category;
+        select.append(option);
+      }
+      fields.append(make('first', 'Όνομα', first), make('last', 'Επώνυμο', last), make('category', 'Κατηγορία εισιτηρίου', select));
+      const error = document.createElement('p');
+      error.id = `bus-p${i}-error`;
+      error.className = 'field-error';
+      error.setAttribute('aria-live', 'polite');
+      fieldset.append(legend, fields, error);
+      for (const control of [first, last, select]) {
+        control.addEventListener('input', () => { error.textContent = ''; first.removeAttribute('aria-invalid'); last.removeAttribute('aria-invalid'); select.removeAttribute('aria-invalid'); paintPassengerTotals(); });
+      }
+      return fieldset;
+    }));
+  }
+
+  function readPassengers() {
+    return [...passengerList.querySelectorAll<HTMLElement>('.passenger')].map((_, i) => ({
+      first: $<HTMLInputElement>(`bus-p${i}-first`).value,
+      last: $<HTMLInputElement>(`bus-p${i}-last`).value,
+      category: $<HTMLSelectElement>(`bus-p${i}-category`).value as Category,
+    }));
+  }
+  function paintPassengerTotals() {
+    const rows = priceRows(readPassengers(), false);
+    renderTotals($('bus-passenger-totals'), rows.map(([term, value, strong]) => [term === 'Σύνολο' ? 'Σύνολο εισιτηρίων' : term, value, strong]));
+  }
+  emailInput.addEventListener('input', () => showError(emailInput, $('bus-email-error'), ''));
+  mobileInput.addEventListener('input', () => showError(mobileInput, $('bus-mobile-error'), ''));
+  $('bus-passengers-back').addEventListener('click', () => showStage(resultsPanel, $('bus-results-title')));
+
+  passengersForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const entered = readPassengers();
+    const problems = passengerProblems(entered);
+    const contact = checkContact(emailInput.value, mobileInput.value);
+    let first: HTMLElement | null = null;
+    problems.forEach((message, i) => {
+      const nameInput = $<HTMLInputElement>(`bus-p${i}-first`);
+      const lastInput = $<HTMLInputElement>(`bus-p${i}-last`);
+      const select = $<HTMLSelectElement>(`bus-p${i}-category`);
+      showError(null, $(`bus-p${i}-error`), message);
+      for (const el of [nameInput, lastInput, select]) el.removeAttribute('aria-invalid');
+      if (!message) return;
+      const nameKnown = NOTE.passengers.some((n) => sameName(`${entered[i].first} ${entered[i].last}`, `${n.first} ${n.last}`));
+      const bad = nameKnown ? select : nameInput.value.trim() === '' ? nameInput : lastInput.value.trim() === '' ? lastInput : nameInput;
+      bad.setAttribute('aria-invalid', 'true');
+      if (!first) first = bad;
+    });
+    showError(emailInput, $('bus-email-error'), contact.email);
+    showError(mobileInput, $('bus-mobile-error'), contact.mobile);
+    if (!first && contact.email) first = emailInput;
+    if (!first && contact.mobile) first = mobileInput;
+    if (first) { (first as HTMLElement).focus(); return; }
+    passengers = entered;
+    buildSeatMap();
+    updateSeatsUi(false);
+    showStage(seatsForm, $('bus-seats-title'));
+  });
+
+  // 4 Seats
+  const seatButtons = new Map<number, HTMLButtonElement>();
+  function buildSeatMap() {
+    seatButtons.clear();
+    const front = document.createElement('div');
+    front.className = 'bus-front';
+    front.innerHTML = '<span class="driver"><span class="wheel" aria-hidden="true"></span>Οδηγός</span><span class="door">Είσοδος</span>';
+    const makeBlock = (caption: string, rows: number[], cls: string) => {
+      const block = document.createElement('div');
+      block.className = `seat-block ${cls}`;
+      if (caption) {
+        const p = document.createElement('p');
+        p.className = 'block-caption';
+        p.textContent = caption;
+        block.append(p);
+      }
+      for (const row of rows) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'seat-row';
+        for (const col of [0, 1, 2, 3]) {
+          if (col === 2) {
+            const aisle = document.createElement('span');
+            aisle.className = 'aisle';
+            aisle.setAttribute('aria-hidden', 'true');
+            rowEl.append(aisle);
+          }
+          const n = (row - 1) * 4 + col + 1;
+          const info = seatInfo(n);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'seat';
+          button.dataset.seat = String(n);
+          button.innerHTML = '<span class="seat-num"></span><span class="seat-mark" aria-hidden="true"></span>';
+          (button.querySelector('.seat-num') as HTMLElement).textContent = String(n);
+          if (info.taken) button.setAttribute('aria-disabled', 'true');
+          button.addEventListener('click', () => toggleSeat(n));
+          button.addEventListener('keydown', (event) => moveSeatFocus(event, n));
+          seatButtons.set(n, button);
+          rowEl.append(button);
+        }
+        block.append(rowEl);
+      }
+      return block;
+    };
+    const all = Array.from({ length: SEAT_ROWS }, (_, i) => i + 1);
+    seatMap.replaceChildren(
+      front,
+      makeBlock('Μπροστινές σειρές (premium)', all.filter((r) => seatInfo((r - 1) * 4 + 1).front), 'premium-block'),
+      makeBlock('', all.filter((r) => !seatInfo((r - 1) * 4 + 1).front), 'plain-block'),
+    );
+    seats = [];
+    wasFront = false;
+    premiumManual = null;
+    premiumBox.checked = false;
+    insuranceBox.checked = true;
+    seatError.hidden = true;
+    extrasNote.textContent = '';
+    paintSeats();
+  }
+
+  function paintSeats() {
+    let roving = seats[0] ?? 1;
+    if (!seatButtons.has(roving)) roving = 1;
+    for (const [n, button] of seatButtons) {
+      const chosen = seats.includes(n);
+      button.setAttribute('aria-label', `${seatLabel(n)}${chosen ? ', επιλεγμένη' : ''}`.replace('ελεύθερη, επιλεγμένη', 'επιλεγμένη'));
+      button.setAttribute('aria-pressed', String(chosen));
+      button.classList.toggle('chosen', chosen);
+      button.classList.toggle('taken', seatInfo(n).taken);
+      (button.querySelector('.seat-mark') as HTMLElement).textContent = seatInfo(n).taken ? '×' : chosen ? '✓' : '';
+      button.tabIndex = n === roving ? 0 : -1;
+    }
+  }
+
+  function moveSeatFocus(event: KeyboardEvent, n: number) {
+    const info = seatInfo(n);
+    let row = info.row;
+    let col = info.col;
+    if (event.key === 'ArrowLeft') col -= 1;
+    else if (event.key === 'ArrowRight') col += 1;
+    else if (event.key === 'ArrowUp') row -= 1;
+    else if (event.key === 'ArrowDown') row += 1;
+    else return;
+    event.preventDefault();
+    if (col < 0 || col > 3 || row < 1 || row > SEAT_ROWS) return;
+    const next = seatButtons.get((row - 1) * 4 + col + 1);
+    if (!next) return;
+    for (const button of seatButtons.values()) button.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  }
+
+  function toggleSeat(n: number) {
+    seatError.hidden = true;
+    if (seatInfo(n).taken) {
+      seatStatus.textContent = `Η θέση ${n} είναι κατειλημμένη. Διάλεξε άλλη.`;
+      return;
+    }
+    if (seats.includes(n)) seats = seats.filter((s) => s !== n);
+    else if (seats.length >= MAX_SEAT_CLICKS) {
+      seatStatus.textContent = `Μπορείς να διαλέξεις το πολύ ${MAX_SEAT_CLICKS} θέσεις. Πάτησε μια επιλεγμένη θέση για να την αφήσεις.`;
+      return;
+    } else seats = [...seats, n];
+    for (const button of seatButtons.values()) button.tabIndex = -1;
+    seatButtons.get(n)!.tabIndex = 0;
+    updateSeatsUi(true);
+  }
+
+  // The premium box follows the front rows until the learner decides for themselves.
+  function updateSeatsUi(announce: boolean) {
+    const front = hasFrontSeat(seats);
+    if (front !== wasFront) { premiumManual = null; wasFront = front; }
+    if (premiumManual === null) {
+      const before = premiumBox.checked;
+      premiumBox.checked = front;
+      if (announce && front !== before) {
+        extrasNote.textContent = front
+          ? 'Διάλεξες θέση στη μπροστινή σειρά: προστέθηκε αυτόματα η επιλογή θέσης premium. Μπορείς να την ξετσεκάρεις.'
+          : 'Η επιλογή θέσης premium αφαιρέθηκε, γιατί δεν υπάρχει θέση στη μπροστινή σειρά.';
+      }
+    }
+    paintSeats();
+    const text = seats.length === 0 ? 'Δεν έχεις διαλέξει θέση.'
+      : `Επιλεγμένες θέσεις: ${[...seats].sort((a, b) => a - b).map((n) => `${n} (${seatInfo(n).window ? 'παράθυρο' : 'διάδρομος'})`).join(', ')}.`;
+    $('bus-seat-selected').textContent = text;
+    if (announce) seatStatus.textContent = text;
+    paintSeatTotals();
+  }
+  function paintSeatTotals() { renderTotals($('bus-seat-totals'), priceRows(passengers, true)); }
+  insuranceBox.addEventListener('change', () => { extrasNote.textContent = ''; paintSeatTotals(); });
+  premiumBox.addEventListener('change', () => { premiumManual = premiumBox.checked; extrasNote.textContent = ''; paintSeatTotals(); });
+  $('bus-seats-back').addEventListener('click', () => showStage(passengersForm, $('bus-passengers-title')));
+
+  seatsForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const problem = seatProblem(seats);
+    if (problem) { showProblem(seatError, problem); return; }
+    seatError.hidden = true;
+    showStage(paymentForm, $('bus-payment-title'));
+    enterPayment();
+  });
+
+  // 5 Payment
+  function enterPayment() {
+    if (!departure) return;
+    $('bus-pay-trip').textContent = `${tripLine(departure)} · θέσεις ${[...seats].sort((a, b) => a - b).join(' και ')}`;
+    renderTotals($('bus-pay-totals'), priceRows(passengers, true));
+    const total = currentTotal();
+    const blocked = total !== target;
+    mismatch.hidden = !blocked;
+    $('bus-mismatch-text').textContent =
+      `Το σύνολο είναι ${formatEuro(total)}, το σημείωμα λέει ${formatEuro(target)}. Κάτι έχει προστεθεί. Θέλεις να ελέγξεις τις πρόσθετες υπηρεσίες;`;
+    paymentFields.disabled = blocked;
+    payButton.disabled = blocked;
+    payMessage.hidden = true;
+  }
+  $('bus-mismatch-seats').addEventListener('click', () => showStage(seatsForm, $('bus-seats-title')));
+  $('bus-payment-back').addEventListener('click', () => showStage(seatsForm, $('bus-seats-title')));
+
+  cardInput.addEventListener('input', () => {
+    const caret = cardInput.selectionStart ?? cardInput.value.length;
+    const digitsBefore = digitsOnly(cardInput.value.slice(0, caret)).length;
+    cardInput.value = formatCardNumber(cardInput.value);
+    // Keep the caret after the same digit, so editing in the middle works.
+    let pos = 0;
+    let seen = 0;
+    while (pos < cardInput.value.length && seen < digitsBefore) { if (/\d/.test(cardInput.value[pos])) seen += 1; pos += 1; }
+    cardInput.setSelectionRange(pos, pos);
+    showError(cardInput, $('bus-card-error'), '');
+    const digits = digitsOnly(cardInput.value);
+    cardHint.textContent = digits.length === 16
+      ? luhnValid(digits) ? 'Ο αριθμός φαίνεται σωστός.' : 'Ο αριθμός δεν περνά τον έλεγχο ψηφίων: κάποιο ψηφίο είναι λάθος.'
+      : digits.length > 0 ? `${digits.length} από 16 ψηφία.` : '';
+  });
+  expiryInput.addEventListener('input', () => {
+    if (!/[^\d/ ]/.test(expiryInput.value) && !expiryInput.value.includes('/')) expiryInput.value = formatExpiry(expiryInput.value);
+    showError(expiryInput, $('bus-expiry-error'), '');
+  });
+  for (const input of [cvvInput, holderInput]) input.addEventListener('input', () => showError(input, $(`${input.id}-error`), ''));
+
+  paymentForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (currentTotal() !== target) { enterPayment(); mismatch.focus(); return; }
+    payMessage.hidden = true;
+    const digits = digitsOnly(cardInput.value);
+    const messages = ['', '', '', ''];
+    if (digits.length !== 16) messages[0] = digits.length === 0 ? 'Γράψε τον αριθμό της κάρτας.' : `Ο αριθμός έχει ${digits.length} ψηφία. Χρειάζονται 16.`;
+    else if (!luhnValid(digits)) messages[0] = 'Ο αριθμός της κάρτας δεν είναι έγκυρος: κάποιο ψηφίο είναι λάθος. Έλεγξέ τον ψηφίο προς ψηφίο.';
+    else if (digits !== NOTE.card.number) messages[0] = 'Ο αριθμός είναι έγκυρος, αλλά δεν είναι της κάρτας εξάσκησης. Έλεγξε το σημείωμα ταξιδιού.';
+    if (parseExpiry(expiryInput.value) === null) messages[1] = 'Γράψε τον μήνα και το έτος λήξης, π.χ. 12/29.';
+    else if (!sameExpiry(expiryInput.value, NOTE.card.expiry)) messages[1] = 'Η λήξη δεν είναι αυτή της κάρτας εξάσκησης.';
+    if (!/^\d{3}$/.test(cvvInput.value)) messages[2] = 'Το CVV έχει 3 ψηφία.';
+    else if (cvvInput.value !== NOTE.card.cvv) messages[2] = 'Αυτό το CVV δεν είναι της κάρτας εξάσκησης.';
+    if (holderInput.value.trim() === '') messages[3] = 'Γράψε το όνομα που φαίνεται στην κάρτα.';
+    else if (!sameName(holderInput.value, NOTE.card.holder)) messages[3] = 'Το όνομα δεν είναι της κάρτας εξάσκησης. Γράψε το με λατινικά γράμματα, όπως στο σημείωμα.';
+    const pairs: [HTMLInputElement, string][] = [[cardInput, 'card'], [expiryInput, 'expiry'], [cvvInput, 'cvv'], [holderInput, 'holder']];
+    let first: HTMLInputElement | null = null;
+    pairs.forEach(([input, key], index) => {
+      showError(input, $(`bus-${key}-error`), messages[index]);
+      if (messages[index] && !first) first = input;
+    });
+    if (first) { (first as HTMLInputElement).focus(); return; }
+    showStage(approval, $('bus-approval-title'));
+    startApproval();
+  });
+
+  // Approval (a simulated bank app)
+  function stopApproval() {
+    window.clearTimeout(approvalTimer);
+    approvalTimer = undefined;
+  }
+  function startApproval() {
+    stopApproval();
+    approvalCard.hidden = true;
+    approvalWait.hidden = false;
+    approvalStatus.textContent = '';
+    approvalTimer = window.setTimeout(() => {
+      $('bus-approval-amount').textContent = formatEuro(currentTotal());
+      approvalWait.hidden = true;
+      approvalCard.hidden = false;
+      approvalStatus.textContent = `Έφτασε αίτημα έγκρισης από την εφαρμογή της τράπεζας για ${formatEuro(currentTotal())}.`;
+      $('bus-approve').focus();
+    }, approvalDelayMs);
+  }
+  $('bus-reject').addEventListener('click', () => {
+    stopApproval();
+    showStage(paymentForm, null);
+    enterPayment();
+    showProblem(payMessage, 'Απέρριψες την πληρωμή. Δεν χρεώθηκες. Μπορείς να ελέγξεις τα στοιχεία και να δοκιμάσεις ξανά.');
+  });
+
+  // 6 Tickets
+  function patternElement(seed: string) {
+    const grid = document.createElement('div');
+    grid.className = 'pattern';
+    grid.setAttribute('aria-hidden', 'true');
+    for (const row of patternCells(seed)) {
+      for (const on of row) {
+        const cell = document.createElement('span');
+        if (on) cell.className = 'on';
+        grid.append(cell);
+      }
+    }
+    return grid;
+  }
+
+  function renderTickets() {
+    if (!departure || !booking) return;
+    const dep = departure;
+    const { code } = booking;
+    const dd = (term: string, value: string) => {
+      const row = document.createElement('div');
+      const dt = document.createElement('dt');
+      dt.textContent = term;
+      const d = document.createElement('dd');
+      d.textContent = value;
+      row.append(dt, d);
+      return row;
+    };
+    $('bus-tickets-intro').textContent = `Κωδικός κράτησης ${code}. Συνολικό ποσό ${formatEuro(currentTotal())}, με κάρτα •••• 4242.`;
+    $('bus-ticket-list').replaceChildren(...booking.tickets.map((ticket, index) => {
+      const article = document.createElement('article');
+      article.className = 'ticket';
+      article.setAttribute('aria-label', `Εισιτήριο ${index + 1}: ${ticket.name}`);
+      const head = document.createElement('p');
+      head.className = 'ticket-head';
+      head.innerHTML = '<strong></strong><span></span>';
+      (head.querySelector('strong') as HTMLElement).textContent = COMPANY.name;
+      (head.querySelector('span') as HTMLElement).textContent = 'Εκπαιδευτικό δείγμα';
+      const body = document.createElement('div');
+      body.className = 'ticket-body';
+      const list = document.createElement('dl');
+      list.append(
+        dd('Επιβάτης', ticket.name), dd('Κατηγορία', CATEGORY_LABEL[ticket.category]), dd('Διαδρομή', `${dep.from} → ${dep.to}`),
+        dd('Ημερομηνία', formatLongDate(dep.date)), dd('Αναχώρηση', dep.depart), dd('Άφιξη', dep.arrive),
+        dd('Θέση', String(ticket.seat)), dd('Κωδικός κράτησης', code),
+      );
+      const stamp = document.createElement('div');
+      stamp.className = 'ticket-code';
+      const caption = document.createElement('p');
+      caption.textContent = 'Δείγμα κωδικού — όχι πραγματικός κωδικός QR';
+      stamp.append(patternElement(`${code}-${ticket.seat}`), caption);
+      body.append(list, stamp);
+      article.append(head, body);
+      return article;
+    }));
+  }
+
+  $('bus-approve').addEventListener('click', () => {
+    stopApproval();
+    if (!departure) return;
+    const sorted = [...seats].sort((a, b) => a - b);
+    booking = {
+      code: bookingCode(),
+      tickets: passengers.map((p, i) => {
+        const known = NOTE.passengers.find((n) => sameName(`${p.first} ${p.last}`, `${n.first} ${n.last}`));
+        return { name: known ? `${known.first} ${known.last}` : passengerName(p, i), category: p.category, seat: sorted[i] };
+      }),
+    };
+    renderTickets();
+    showStage(ticketsPanel, $('bus-tickets-title'));
+  });
+
+  $('bus-quiz-check').addEventListener('click', () => {
+    const chosen = root.querySelector<HTMLInputElement>('input[name="bus-quiz"]:checked');
+    quizFeedback.className = 'feedback';
+    if (!chosen) { quizFeedback.textContent = 'Διάλεξε μια απάντηση.'; return; }
+    if (chosen.value === 'id') {
+      quizFeedback.classList.add('good');
+      quizFeedback.textContent = 'Σωστά. Η έκπτωση 65+ ισχύει μόνο με απόδειξη ηλικίας και ο ελεγκτής μπορεί να ζητήσει ταυτότητα. Χωρίς αυτήν μπορεί να χρειαστεί να πληρώσει τη διαφορά.';
+    } else {
+      quizFeedback.classList.add('bad');
+      quizFeedback.textContent = 'Όχι ακριβώς. Σκέψου πώς αποδεικνύει η Μαρία ότι δικαιούται το μειωμένο εισιτήριο 65+. Δοκίμασε ξανά.';
+    }
+  });
+  for (const radio of root.querySelectorAll('input[name="bus-quiz"]')) {
+    radio.addEventListener('change', () => { quizFeedback.textContent = ''; quizFeedback.className = 'feedback'; });
+  }
+  $('bus-print').addEventListener('click', () => window.print());
+
+  $('bus-ics').addEventListener('click', () => {
+    if (!departure || !booking) return;
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const ics = buildBusIcs({
+      uid: `${booking.code}@${COMPANY.host}`,
+      date: departure.date,
+      depart: departure.depart,
+      arrive: departure.arrive,
+      summary: `Λεωφορείο ${departure.from} → ${departure.to} (προσομοίωση)`,
+      location: `Σταθμός ${departure.from} (φανταστικός)`,
+      description: `Εκπαιδευτική προσομοίωση. Κωδικός κράτησης ${booking.code}. Θέσεις ${[...seats].sort((a, b) => a - b).join(' και ')}. Έλα νωρίτερα και έχε μαζί σου ταυτότητα για το μειωμένο εισιτήριο.`,
+      stamp,
+    });
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = 'taxidi-leoforeio.ics';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    icsStatus.textContent = 'Το αρχείο «taxidi-leoforeio.ics» αποθηκεύτηκε στον υπολογιστή σου. Άνοιξέ το για να μπει το ταξίδι στο ημερολόγιό σου.';
+  });
+
+  function resetSearchFields() {
+    fromSelect.value = 'Αθήνα';
+    toSelect.value = 'Θεσσαλονίκη';
+    $<HTMLInputElement>('bus-return').checked = true;
+    const today = todayIso();
+    dateInput.value = today;
+    returnDateInput.value = addDaysIso(today, 1);
+    for (const category of CATEGORIES) counts[category] = category === 'adult' ? 1 : 0;
+    syncReturn();
+    paintCounts();
+  }
+
+  $('bus-reset').addEventListener('click', () => {
+    stopApproval();
+    search = null;
+    departure = null;
+    passengers = [];
+    seats = [];
+    booking = null;
+    premiumManual = null;
+    wasFront = false;
+    passengersForm.reset();
+    paymentForm.reset();
+    seatsForm.reset();
+    resetSearchFields();
+    passengerList.replaceChildren();
+    departuresList.replaceChildren();
+    seatMap.replaceChildren();
+    seatButtons.clear();
+    $('bus-ticket-list').replaceChildren();
+    for (const radio of root.querySelectorAll<HTMLInputElement>('input[name="bus-quiz"]')) radio.checked = false;
+    for (const input of root.querySelectorAll<HTMLElement>('[aria-invalid]')) input.removeAttribute('aria-invalid');
+    for (const el of root.querySelectorAll<HTMLElement>('.field-error, .hint-text:not(#bus-pax-hint):not(#bus-seat-hint), #bus-quiz-feedback, #bus-seat-status, #bus-seat-selected')) el.textContent = '';
+    $('bus-seat-selected').textContent = 'Δεν έχεις διαλέξει θέση.';
+    quizFeedback.className = 'feedback';
+    for (const box of [searchError, resultsProblem, seatError, mismatch, payMessage]) box.hidden = true;
+    approvalCard.hidden = true;
+    approvalWait.hidden = false;
+    approvalStatus.textContent = '';
+    $('bus-approval-amount').textContent = '';
+    paymentFields.disabled = false;
+    payButton.disabled = false;
+    showStage(searchForm, $('bus-search-title'));
+  });
+
+  resetSearchFields();
+  $<HTMLFieldSetElement>('bus-search-fields').disabled = false;
+  $('bus-unavailable').hidden = true;
+</script>
+
+<style is:global>
+  #bus-practice {
+    min-width: 0;
+    border: 1px solid var(--bus-border);
+    border-radius: 16px;
+    background: var(--bus-surface);
+    color: var(--bus-text);
+  }
+  #bus-practice [hidden] { display: none !important; }
+
+  #bus-practice .steps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--bus-border);
+    border-radius: 15px 15px 0 0;
+    background: var(--bus-subtle);
+    list-style: none;
+  }
+  #bus-practice .steps li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .3rem;
+    margin: 0;
+    padding: .7rem .2rem;
+    border-bottom: 3px solid transparent;
+    color: var(--bus-muted);
+    font-size: .8rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  #bus-practice .steps li[aria-current="step"] { border-bottom-color: var(--bus-accent); background: var(--bus-accent-soft); color: var(--bus-text); }
+  #bus-practice .steps li:first-child { border-top-left-radius: inherit; }
+  #bus-practice .steps li:last-child { border-top-right-radius: inherit; }
+  #bus-practice .step-number {
+    display: grid; flex: none; width: 1.55rem; height: 1.55rem; place-items: center;
+    border: 1px solid var(--bus-input-border); border-radius: 50%;
+  }
+  #bus-practice [aria-current="step"] .step-number { border-color: var(--bus-accent); background: var(--bus-accent); color: var(--bus-on-accent); }
+  #bus-practice .step-now { display: none; margin: 0; padding: .55rem 1rem 0; color: var(--bus-muted); font-size: .9rem; font-weight: 650; }
+
+  #bus-practice .practice-body { padding: clamp(1rem, 3.5vw, 2rem); }
+  #bus-practice h2 { margin: 0 0 .6rem; font-size: clamp(1.15rem, 3.3vw, 1.4rem); line-height: 1.3; }
+  #bus-practice h2:focus { outline: 2px solid var(--bus-focus); outline-offset: 3px; }
+  #bus-practice .lead { margin: 0 0 1.2rem; color: var(--bus-muted); }
+  #bus-practice .lead.center { text-align: center; }
+  #bus-practice .unavailable { padding: .65rem .85rem; border-radius: 8px; background: var(--bus-subtle); }
+  #bus-practice .chosen { margin: 0 0 1rem; padding: .6rem .85rem; border-radius: 8px; background: var(--bus-subtle); font-weight: 650; overflow-wrap: anywhere; }
+  #bus-practice .seat-side .chosen { margin: .8rem 0 0; }
+  #bus-practice .id-note { margin: 0 0 1rem; padding: .6rem .85rem; border: 1px solid var(--bus-border); border-left: 5px solid var(--bus-accent); border-radius: 8px; }
+  #bus-practice .tip { margin: 1rem 0 0; color: var(--bus-muted); font-size: .95rem; }
+  #bus-practice .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  #bus-practice fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+  #bus-practice fieldset:disabled .button, #bus-practice .button:disabled { cursor: default; opacity: .55; }
+  #bus-practice fieldset:disabled input { opacity: .6; }
+  #bus-practice fieldset.group { margin: 1.25rem 0 0; padding: .9rem 1rem; border: 1px solid var(--bus-border); border-radius: 10px; }
+  #bus-practice legend { padding-inline: .35rem; font-weight: 700; }
+
+  #bus-practice .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  #bus-practice .fields.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #bus-practice .field.wide { grid-column: 1 / -1; }
+  #bus-practice .route-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .75rem; align-items: end; }
+  #bus-practice label { display: block; margin-bottom: .35rem; font-weight: 650; }
+  #bus-practice label.check, #bus-practice label.radio { display: flex; align-items: flex-start; gap: .55rem; margin: .45rem 0 0; font-weight: 500; }
+  #bus-practice label.check input, #bus-practice label.radio input { flex: none; width: 1.15rem; height: 1.15rem; margin: .25rem 0 0; accent-color: var(--bus-accent); }
+
+  #bus-practice input[type="text"], #bus-practice input[type="password"], #bus-practice input[type="date"], #bus-practice select {
+    width: 100%; min-height: 2.85rem; box-sizing: border-box; padding: .55rem .7rem;
+    border: 1px solid var(--bus-input-border); border-radius: 8px; background: var(--bus-surface); color: var(--bus-text);
+    font: inherit; color-scheme: light dark;
+  }
+  #bus-practice input[aria-invalid="true"], #bus-practice select[aria-invalid="true"] { border-color: var(--bus-error); box-shadow: 0 0 0 1px var(--bus-error); }
+  #bus-practice :focus-visible { outline: 2px solid var(--bus-focus); outline-offset: 3px; }
+  #bus-practice .hint-text { margin: .35rem 0 0; color: var(--bus-muted); font-size: .9rem; }
+  #bus-practice .field-error { margin: .35rem 0 0; color: var(--bus-error); font-size: .9rem; }
+  #bus-practice .field-error:empty, #bus-practice .hint-text:empty { margin: 0; }
+
+  #bus-practice .swap {
+    display: grid; place-items: center; width: 2.85rem; height: 2.85rem; padding: 0;
+    border: 1px solid var(--bus-input-border); border-radius: 50%; background: var(--bus-surface); color: var(--bus-text);
+    font: inherit; font-size: 1.25rem; cursor: pointer;
+  }
+  #bus-practice .swap:hover { background: var(--bus-accent-soft); }
+
+  #bus-practice .pax-row { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; border-top: 1px solid var(--bus-border); }
+  #bus-practice .pax-row:first-of-type { border-top: 0; }
+  #bus-practice .pax-label { flex: 1 1 auto; font-weight: 650; }
+  #bus-practice .pax-count { min-width: 1.6rem; text-align: center; font-size: 1.15rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+  #bus-practice .step-button {
+    display: grid; place-items: center; flex: none; width: 2.85rem; height: 2.85rem; padding: 0;
+    border: 1px solid var(--bus-input-border); border-radius: 8px; background: var(--bus-surface); color: var(--bus-text);
+    font: inherit; font-size: 1.35rem; font-weight: 700; cursor: pointer;
+  }
+  #bus-practice .step-button:disabled { cursor: default; opacity: .45; }
+
+  #bus-practice .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.25rem; padding-top: 1.15rem; border-top: 1px solid var(--bus-border); }
+  #bus-practice .button {
+    min-height: 2.85rem; padding: .55rem .9rem; border: 1px solid var(--bus-accent); border-radius: 8px;
+    background: var(--bus-accent); color: var(--bus-on-accent); font: inherit; font-weight: 700; text-align: center; cursor: pointer;
+  }
+  #bus-practice .button.secondary { border-color: var(--bus-input-border); background: var(--bus-surface); color: var(--bus-text); }
+  #bus-practice .button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
+
+  #bus-practice .problem {
+    margin: 1rem 0 0; padding: .75rem 1rem; border: 1px solid var(--bus-error); border-left-width: 5px; border-radius: 8px;
+    background: var(--bus-surface); color: var(--bus-text);
+  }
+  #bus-practice .problem p { margin: 0 0 .5rem; }
+  #bus-practice .problem p:last-child { margin: 0; }
+  #bus-practice .problem ul { margin: 0 0 .5rem; padding-left: 1.2rem; }
+  #bus-practice .problem .button { margin-top: .25rem; }
+  #bus-practice #bus-results-problem { margin-bottom: 1rem; }
+  #bus-practice .problem:focus { outline: 2px solid var(--bus-focus); outline-offset: 2px; }
+
+  /* Departures */
+  #bus-practice .departures { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+  #bus-practice .dep {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; align-items: center;
+    margin: 0; padding: .9rem 1rem; border: 1px solid var(--bus-border); border-radius: 12px; background: var(--bus-surface);
+  }
+  #bus-practice .dep > p, #bus-practice .dep > dl { margin: 0; grid-column: 1; }
+  #bus-practice .dep .choose { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  #bus-practice .dep-times { font-size: 1.15rem; }
+  #bus-practice .dep-times strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+  #bus-practice .dep-duration { margin-left: .4rem; color: var(--bus-muted); font-size: .9rem; }
+  #bus-practice .dep-kind { font-weight: 650; color: var(--bus-success); }
+  #bus-practice .dep-kind.change { color: var(--bus-warn-text); }
+  #bus-practice .dep-seats { color: var(--bus-muted); font-size: .95rem; }
+  #bus-practice .dep.sold-out .dep-seats { color: var(--bus-error); font-weight: 700; }
+  #bus-practice .dep.sold-out .choose { border-color: var(--bus-input-border); background: var(--bus-subtle); color: var(--bus-muted); }
+  #bus-practice .dep-fares { display: flex; flex-wrap: wrap; gap: .15rem .9rem; font-size: .9rem; }
+  #bus-practice .dep-fares div { display: flex; gap: .35rem; }
+  #bus-practice .dep-fares dt { color: var(--bus-muted); font-size: .9rem; }
+  #bus-practice dd { margin: 0; font-weight: 650; }
+  #bus-practice dt { color: var(--bus-muted); font-size: .85rem; }
+
+  /* Totals */
+  #bus-practice .totals { margin: 1.2rem 0 0; border: 1px solid var(--bus-border); border-radius: 10px; background: var(--bus-surface); }
+  #bus-practice .totals div { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 1rem; }
+  #bus-practice .totals div + div { border-top: 1px solid var(--bus-border); }
+  #bus-practice .totals dt { color: var(--bus-text); font-size: 1rem; }
+  #bus-practice .totals dd { text-align: right; white-space: nowrap; }
+  #bus-practice .totals .grand { background: var(--bus-subtle); font-size: 1.15rem; font-weight: 750; }
+  #bus-practice .totals .grand dt { font-size: inherit; }
+
+  /* Seat map */
+  #bus-practice .seat-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  #bus-practice .seatmap {
+    width: max-content; max-width: 100%; padding: .8rem .9rem 1rem; border: 2px solid var(--bus-input-border);
+    border-radius: 28px 28px 14px 14px; background: var(--bus-subtle);
+  }
+  #bus-practice .bus-front { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 0 .7rem; padding-bottom: .6rem; border-bottom: 1px dashed var(--bus-input-border); font-size: .85rem; font-weight: 650; }
+  #bus-practice .driver { display: inline-flex; align-items: center; gap: .4rem; }
+  #bus-practice .wheel { width: 1.2rem; height: 1.2rem; border: 3px solid var(--bus-text); border-radius: 50%; box-sizing: border-box; }
+  #bus-practice .door { padding: .1rem .5rem; border: 1px solid var(--bus-input-border); border-radius: 6px; background: var(--bus-surface); }
+  #bus-practice .seat-block { display: grid; gap: .4rem; }
+  #bus-practice .premium-block { margin-bottom: .7rem; padding: .4rem .5rem .5rem; border: 2px dashed var(--bus-accent); border-radius: 12px; }
+  #bus-practice .block-caption { margin: 0 0 .1rem; color: var(--bus-text); font-size: .8rem; font-weight: 700; text-align: center; }
+  #bus-practice .seat-row { display: flex; justify-content: center; gap: .35rem; }
+  #bus-practice .aisle { flex: none; width: 1.6rem; }
+  #bus-practice .seat {
+    position: relative; display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center;
+    width: 2.75rem; height: 2.9rem; padding: 0; border: 2px solid var(--bus-input-border); border-radius: 8px 8px 5px 5px;
+    background: var(--bus-surface); color: var(--bus-text); font: inherit; font-size: .95rem; font-weight: 700; line-height: 1.05; cursor: pointer;
+  }
+  #bus-practice .seat-mark { height: .95rem; font-size: .8rem; line-height: 1; }
+  #bus-practice .seat.taken {
+    border-style: dashed; border-color: var(--bus-border); color: var(--bus-muted); cursor: not-allowed;
+    background: repeating-linear-gradient(135deg, var(--bus-subtle) 0 5px, var(--bus-border) 5px 6px);
+  }
+  #bus-practice .seat.chosen { border-color: var(--bus-accent); background: var(--bus-accent); color: var(--bus-on-accent); box-shadow: 0 0 0 2px var(--bus-surface), 0 0 0 4px var(--bus-accent); }
+  #bus-practice .seat:not(.taken):not(.chosen):hover { background: var(--bus-accent-soft); }
+  #bus-practice .legend { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+  #bus-practice .legend li { display: flex; align-items: center; gap: .55rem; margin: 0; }
+  #bus-practice .swatch { display: grid; flex: none; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid var(--bus-input-border); border-radius: 6px; font-size: .85rem; font-weight: 700; line-height: 1; }
+  #bus-practice .swatch.taken { border-style: dashed; border-color: var(--bus-border); color: var(--bus-muted); background: repeating-linear-gradient(135deg, var(--bus-subtle) 0 5px, var(--bus-border) 5px 6px); }
+  #bus-practice .swatch.chosen { border-color: var(--bus-accent); background: var(--bus-accent); color: var(--bus-on-accent); }
+  #bus-practice .extras .hint-text { margin-top: .6rem; }
+
+  /* Bank app */
+  #bus-practice .wait { margin: 0 0 1rem; padding: .65rem .85rem; border-radius: 8px; background: var(--bus-subtle); }
+  #bus-practice .bank-app { max-width: 26rem; margin: 0 0 1rem; animation: bus-bank-in .35s ease-out; }
+  #bus-practice .bank-label { margin: 0 0 .5rem; color: var(--bus-muted); font-size: .8rem; font-weight: 650; }
+  #bus-practice .bank-card { padding: 1rem 1.1rem 1.1rem; border-radius: 18px; background: #102c3c; color: #fff; box-shadow: 0 8px 22px rgb(0 0 0 / .22); }
+  #bus-practice .bank-from { display: flex; justify-content: space-between; margin: 0 0 .5rem; color: #a8e8d8; font-size: .85rem; }
+  #bus-practice .bank-from strong { color: #a8e8d8; letter-spacing: .04em; }
+  #bus-practice .bank-card h3 { margin: 0 0 .6rem; font-size: 1.2rem; }
+  #bus-practice .bank-card dl { margin: 0 0 .8rem; }
+  #bus-practice .bank-card dl div { padding: .3rem 0; border-top: 1px solid #38566a; }
+  #bus-practice .bank-card dt { color: #c4d8e2; }
+  #bus-practice .bank-card dd { color: #fff; }
+  #bus-practice .bank-amount { font-size: 1.5rem; }
+  #bus-practice .bank-note { margin: 0 0 .9rem; color: #d3e3ea; font-size: .9rem; }
+  #bus-practice .bank-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+  #bus-practice .bank-actions .button { flex: 1 1 8rem; }
+  #bus-practice .bank-yes { border-color: #a8e8d8; background: #a8e8d8; color: #0d2230; }
+  #bus-practice .bank-no { border-color: #c4d8e2; background: transparent; color: #fff; }
+  #bus-practice .bank-card :focus-visible { outline-color: #ffd28a; }
+  @keyframes bus-bank-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+
+  /* Tickets: the paper always looks like paper, in light and dark mode. */
+  #bus-practice .success-result { padding: 1rem .75rem 1rem; text-align: center; }
+  #bus-practice .success-result h2 { margin: .7rem auto 0; }
+  #bus-practice .success-mark {
+    display: inline-grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid var(--bus-success);
+    border-radius: 50%; color: var(--bus-success); font-size: 1.25rem; font-weight: 750;
+  }
+  #bus-practice .ticket-list { display: grid; gap: 1rem; }
+  #bus-practice .ticket { border: 1px solid #b9c3d6; border-radius: 10px; background: #fff; color: #17202e; box-shadow: 0 2px 10px rgb(0 0 0 / .12); overflow: hidden; }
+  #bus-practice .ticket-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin: 0; padding: .6rem 1rem; background: #0f2a5c; color: #fff; }
+  #bus-practice .ticket-head span { color: #c8e66a; font-size: .85rem; font-weight: 650; }
+  #bus-practice .ticket-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: start; padding: 1rem; }
+  #bus-practice .ticket dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem; margin: 0; }
+  #bus-practice .ticket dt { color: #4a5668; }
+  #bus-practice .ticket dd { overflow-wrap: anywhere; }
+  #bus-practice .ticket-code { display: grid; justify-items: center; gap: .4rem; max-width: 9.5rem; text-align: center; }
+  #bus-practice .ticket-code p { margin: 0; color: #4a5668; font-size: .75rem; line-height: 1.3; }
+  #bus-practice .pattern { display: grid; grid-template-columns: repeat(7, 1fr); width: 7rem; height: 7rem; padding: .35rem; border: 1px solid #4a5668; background: #fff; }
+  #bus-practice .pattern span.on { background: #17202e; }
+
+  #bus-practice fieldset.quiz { margin-top: 1.25rem; }
+  #bus-practice .quiz-actions { margin-top: .8rem; padding-top: 0; border: 0; }
+  #bus-practice .feedback { margin: .7rem 0 0; font-weight: 650; }
+  #bus-practice .feedback:empty { margin: 0; }
+  #bus-practice .feedback.good { color: var(--bus-success); }
+  #bus-practice .feedback.bad { color: var(--bus-error); }
+  #bus-practice #bus-payment-fields { margin-top: 1.25rem; }
+
+  @media (prefers-reduced-motion: reduce) { #bus-practice .bank-app { animation: none; } }
+
+  @media (max-width: 720px) {
+    #bus-practice .seat-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    #bus-practice .seat-side { width: 100%; }
+    #bus-practice .fields.three { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    #bus-practice .fields { grid-template-columns: minmax(0, 1fr); }
+    #bus-practice .steps li { padding-inline: 0; }
+    #bus-practice .step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #bus-practice .step-now { display: block; }
+    #bus-practice .dep { grid-template-columns: minmax(0, 1fr); }
+    #bus-practice .dep .choose { grid-column: 1; grid-row: auto; width: 100%; margin-top: .3rem; }
+    #bus-practice .ticket-body { grid-template-columns: minmax(0, 1fr); }
+    #bus-practice .ticket-code { max-width: none; }
+    #bus-practice .route-row { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+    #bus-practice .swap { justify-self: center; transform: rotate(90deg); }
+  }
+  @media (max-width: 420px) {
+    #bus-practice .actions .button { width: 100%; }
+    #bus-practice .ticket dl { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media print {
+    #bus-practice .steps, #bus-practice .step-now, #bus-practice .success-result, #bus-practice .lead, #bus-practice .tip,
+    #bus-practice .quiz, #bus-practice .actions, #bus-practice .hint-text { display: none !important; }
+    #bus-practice { border: 0; background: #fff; }
+    #bus-practice .practice-body { padding: 0; }
+    #bus-practice .ticket { break-inside: avoid; box-shadow: none; border-color: #777; }
+    #bus-practice .ticket-head { background: #fff; color: #000; border-bottom: 2px solid #000; }
+    #bus-practice .ticket-head span { color: #000; }
+    #bus-practice #bus-tickets-intro { display: block !important; color: #000; }
+  }
+</style>

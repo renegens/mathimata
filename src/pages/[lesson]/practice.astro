@@ -13,6 +13,8 @@ import EPrescriptionPractice from '../../components/EPrescriptionPractice.astro'
 import MeetingShell from '../../components/MeetingShell.astro';
 import VideoCallPractice from '../../components/VideoCallPractice.astro';
 import RfPaymentPractice from '../../components/RfPaymentPractice.astro';
+import BusShell from '../../components/BusShell.astro';
+import BusTicketPractice from '../../components/BusTicketPractice.astro';
 import { adultLessons, SIM_EXERCISES } from '../../lib/content';
 import { url } from '../../lib/url';
 
@@ -96,4 +98,11 @@ const accounts = [
     lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Πρόσκληση σε συνάντηση">
     <VideoCallPractice />
   </MeetingShell>
+)}
+{exercise === 'bus-ticket' && (
+  <BusShell title="Οδοιπόρος Λεωφορεία · Εισιτήριο λεωφορείου" description="Εκπαιδευτική προσομοίωση: βγάλε εισιτήρια λεωφορείου online, με παγίδες που πρέπει να προσέξεις."
+    heading="Εισιτήριο λεωφορείου" intro="Βγάλε τα εισιτήρια του σημειώματος ταξιδιού και πρόσεξε ημερομηνία, κατεύθυνση, κατηγορία και πρόσθετες χρεώσεις."
+    lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Σημείωμα ταξιδιού">
+    <BusTicketPractice />
+  </BusShell>
 )}
