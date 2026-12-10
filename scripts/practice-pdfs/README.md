@@ -12,3 +12,6 @@ chromium --headless --no-pdf-header-footer \
 ```
 
 Open the result and check that it has one page and the text is correct.
+
+The lesson 28 card (`karta-exaskisis-dilosis`) is printed the same way. Its user name, password, phone number
+(`6900000…`), names and school are fictional practice data.

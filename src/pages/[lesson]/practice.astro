@@ -3,6 +3,8 @@ import BankShell from '../../components/BankShell.astro';
 import PhoneShell from '../../components/PhoneShell.astro';
 import ScamCheckPractice from '../../components/ScamCheckPractice.astro';
 import IbanTransferPractice from '../../components/IbanTransferPractice.astro';
+import PortalShell from '../../components/PortalShell.astro';
+import DeclarationPractice from '../../components/DeclarationPractice.astro';
 import RfPaymentPractice from '../../components/RfPaymentPractice.astro';
 import { adultLessons, SIM_EXERCISES } from '../../lib/content';
 import { url } from '../../lib/url';
@@ -52,4 +54,11 @@ const accounts = [
     heading="Αληθινό ή απάτη;" intro="Άνοιξε κάθε μήνυμα και διάλεξε αν είναι ασφαλές ή απάτη." lessonHref={lessonHref}>
     <ScamCheckPractice />
   </PhoneShell>
+)}
+{exercise === 'gov-declaration' && (
+  <PortalShell title="Ψηφιακή Πύλη Πολιτών · Υπεύθυνη δήλωση" description="Εκπαιδευτική προσομοίωση έκδοσης υπεύθυνης δήλωσης σε φανταστική πύλη πολιτών."
+    heading="Υπεύθυνη δήλωση" intro="Συνδέσου με τα στοιχεία της κάρτας εξάσκησης και βγάλε μια υπεύθυνη δήλωση."
+    lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Κάρτα εξάσκησης">
+    <DeclarationPractice />
+  </PortalShell>
 )}

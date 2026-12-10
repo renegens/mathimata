@@ -1,0 +1,659 @@
+---
+// Fictional person in the fictional registry of the practice portal.
+// The ID number is an obvious placeholder.
+const person = [
+  ['Ονοματεπώνυμο', 'Δήμητρα Δοκιμάκη'],
+  ['Πατρώνυμο', 'Νικόλαος'],
+  ['Μητρώνυμο', 'Μαρία'],
+  ['Ημερομηνία γέννησης', '14 Μαρτίου 1985'],
+  ['Αριθμός ταυτότητας', 'ΑΖ 000000'],
+];
+// Practice phone numbers all start with 6900000 (a block that is not used for real subscribers).
+// The registry still has the OLD number; the card has the new one. The learner must notice.
+const oldPhone = '6900000042';
+---
+
+<section id="declaration-practice" class="practice" aria-label="Έκδοση υπεύθυνης δήλωσης">
+  <ol class="steps" role="list" aria-label="Βήματα έκδοσης">
+    <li data-stage="decl-login" aria-current="step"><span class="step-number">1</span><span class="step-label">Σύνδεση</span></li>
+    <li data-stage="decl-details"><span class="step-number">2</span><span class="step-label">Στοιχεία</span></li>
+    <li data-stage="decl-text"><span class="step-number">3</span><span class="step-label">Κείμενο</span></li>
+    <li data-stage="decl-preview"><span class="step-number">4</span><span class="step-label">Προεπισκόπηση</span></li>
+    <li data-stage="decl-sms"><span class="step-number">5</span><span class="step-label">Κωδικός SMS</span></li>
+    <li data-stage="decl-done"><span class="step-number">6</span><span class="step-label">Έγγραφο</span></li>
+  </ol>
+  <p id="decl-step-now" class="step-now" aria-hidden="true">Βήμα 1 από 6 · Σύνδεση</p>
+
+  <div class="practice-body">
+    <p id="decl-unavailable" class="unavailable">
+      Η άσκηση χρειάζεται ενεργή JavaScript στο πρόγραμμα περιήγησης.
+    </p>
+
+    <form id="decl-login" autocomplete="off" novalidate>
+      <h2 id="decl-login-title" tabindex="-1">Σύνδεση</h2>
+      <p class="lead">Γράψε το όνομα χρήστη και τον κωδικό από την κάρτα εξάσκησης.</p>
+      <fieldset id="decl-login-fields" disabled>
+        <div class="fields">
+          <div class="field">
+            <label for="decl-user">Όνομα χρήστη</label>
+            <input id="decl-user" type="text" autocapitalize="none" spellcheck="false" aria-describedby="decl-login-error" />
+          </div>
+          <div class="field">
+            <label for="decl-pass">Κωδικός</label>
+            <input id="decl-pass" type="password" autocapitalize="none" spellcheck="false" aria-describedby="decl-login-error" />
+            <label class="check"><input id="decl-show" type="checkbox" /> Εμφάνιση κωδικού</label>
+          </div>
+        </div>
+        <p id="decl-login-error" class="field-error" aria-live="polite"></p>
+        <div class="actions">
+          <button class="button" type="submit">Σύνδεση</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <form id="decl-details" autocomplete="off" novalidate hidden>
+      <h2 id="decl-details-title" tabindex="-1">Τα στοιχεία σου</h2>
+      <p class="lead">Τα στοιχεία προέρχονται από το μητρώο και δεν αλλάζουν. Το κινητό μπορείς να το διορθώσεις.</p>
+      <dl class="details">
+        {person.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <div class="field phone-field">
+        <label for="decl-phone">Κινητό για τον κωδικό SMS</label>
+        <input id="decl-phone" type="text" inputmode="tel" value={oldPhone} aria-describedby="decl-phone-help decl-phone-error" />
+        <p id="decl-phone-help" class="hint-text">Ο κωδικός θα σταλεί σε αυτό το κινητό. Δες ποιο είναι στην κάρτα εξάσκησης.</p>
+        <p id="decl-phone-error" class="field-error" aria-live="polite"></p>
+      </div>
+      <div class="actions">
+        <button class="button" type="submit">Συνέχεια</button>
+      </div>
+    </form>
+
+    <form id="decl-text" autocomplete="off" novalidate hidden>
+      <h2 id="decl-text-title" tabindex="-1">Κείμενο της δήλωσης</h2>
+      <p class="lead">Γράψε σε ποιον απευθύνεται και την πρόταση που δηλώνεις, όπως είναι στην κάρτα.</p>
+      <div class="fields single">
+        <div class="field">
+          <label for="decl-to">Προς</label>
+          <input id="decl-to" type="text" aria-describedby="decl-to-error" />
+          <p id="decl-to-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="decl-body">Κείμενο δήλωσης</label>
+          <textarea id="decl-body" rows="6" maxlength="500" aria-describedby="decl-body-count decl-body-error"></textarea>
+          <p id="decl-body-count" class="hint-text">Απομένουν 500 χαρακτήρες.</p>
+          <p id="decl-body-error" class="field-error" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="button" type="submit">Προεπισκόπηση</button>
+        <button id="decl-text-back" class="button secondary" type="button">Πίσω στα στοιχεία</button>
+      </div>
+    </form>
+
+    <div id="decl-preview" hidden>
+      <h2 id="decl-preview-title" tabindex="-1">Προεπισκόπηση</h2>
+      <p class="lead">Έλεγξε τη δήλωση. Αν κάτι δεν είναι σωστό, πάτησε «Επεξεργασία».</p>
+      <article class="paper" aria-label="Προεπισκόπηση δήλωσης">
+        <p class="paper-sim">Εκπαιδευτικό δείγμα</p>
+        <h3>ΥΠΕΥΘΥΝΗ ΔΗΛΩΣΗ</h3>
+        <dl class="paper-person">
+          {person.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+          <div><dt>Κινητό</dt><dd id="decl-prev-phone"></dd></div>
+        </dl>
+        <p class="paper-to"><strong>Προς:</strong> <span id="decl-prev-to"></span></p>
+        <p id="decl-prev-body" class="paper-body"></p>
+        <p class="paper-date"><strong>Ημερομηνία:</strong> <span id="decl-prev-date"></span></p>
+      </article>
+      <div class="actions">
+        <button id="decl-prev-continue" class="button" type="button">Συνέχεια</button>
+        <button id="decl-prev-edit" class="button secondary" type="button">Επεξεργασία</button>
+      </div>
+    </div>
+
+    <div id="decl-sms" hidden>
+      <h2 id="decl-sms-title" tabindex="-1">Κωδικός SMS</h2>
+      <p id="decl-sms-wait" class="sms-wait">Στέλνουμε κωδικό SMS στο κινητό σου…</p>
+      <p id="decl-sms-status" class="visually-hidden" role="status" aria-live="polite"></p>
+
+      <div id="decl-phone-card" class="phone" hidden>
+        <p class="phone-label">Προσομοίωση SMS στο κινητό σου</p>
+        <div class="sms-bubble">
+          <p class="sms-from"><strong>Πύλη</strong><span>τώρα</span></p>
+          <p id="decl-sms-text"></p>
+        </div>
+      </div>
+
+      <form id="decl-sms-form" autocomplete="off" novalidate>
+        <fieldset id="decl-sms-fields" disabled>
+          <div class="field">
+            <label for="decl-sms-code">Κωδικός SMS (6 ψηφία)</label>
+            <input id="decl-sms-code" class="code sms-code" type="text" inputmode="numeric" maxlength="6"
+              aria-describedby="decl-sms-error" />
+            <p id="decl-sms-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <p id="decl-countdown" class="countdown"></p>
+          <div class="actions">
+            <button id="decl-sms-submit" class="button" type="submit">Επιβεβαίωση κωδικού</button>
+            <button id="decl-resend" class="button secondary" type="button">Αποστολή νέου κωδικού</button>
+            <button id="decl-sms-back" class="button secondary" type="button">Πίσω στην προεπισκόπηση</button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+
+    <div id="decl-done" hidden>
+      <div class="success-result">
+        <span class="success-mark" aria-hidden="true">✓</span>
+        <h2 id="decl-done-title" tabindex="-1">Η δήλωση εκδόθηκε (προσομοίωση)</h2>
+      </div>
+      <article id="decl-document" class="paper" aria-label="Εκδοθείσα δήλωση">
+        <p class="paper-sim">Εκπαιδευτικό δείγμα · χωρίς νομική ισχύ</p>
+        <h3>ΥΠΕΥΘΥΝΗ ΔΗΛΩΣΗ</h3>
+        <dl class="paper-person">
+          {person.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+          <div><dt>Κινητό</dt><dd id="decl-doc-phone"></dd></div>
+        </dl>
+        <p class="paper-to"><strong>Προς:</strong> <span id="decl-doc-to"></span></p>
+        <p id="decl-doc-body" class="paper-body"></p>
+        <p class="paper-date"><strong>Ημερομηνία:</strong> <span id="decl-doc-date"></span></p>
+        <div class="paper-code">
+          <p><strong>Κωδικός επαλήθευσης:</strong> <span id="decl-doc-code" class="code"></span></p>
+          <p><strong>Εκδόθηκε:</strong> <span id="decl-doc-issued"></span></p>
+        </div>
+      </article>
+      <p class="print-help">Πάτησε «Αποθήκευση ως PDF». Στο παράθυρο εκτύπωσης διάλεξε «Αποθήκευση ως PDF» (δες το μάθημα «Εκτυπώνω και αποθηκεύω ως PDF»).</p>
+      <div class="actions">
+        <button id="decl-print" class="button" type="button">Αποθήκευση ως PDF</button>
+        <button id="decl-reset" class="button secondary" type="button">Νέα δήλωση</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { checkCredentials, containsSentence, maskPhone, normalisePhone, samePhone, verificationCode } from '../lib/declaration';
+  import { randomCode } from '../lib/practice';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const loginForm = $<HTMLFormElement>('decl-login');
+  const loginFields = $<HTMLFieldSetElement>('decl-login-fields');
+  const userInput = $<HTMLInputElement>('decl-user');
+  const passInput = $<HTMLInputElement>('decl-pass');
+  const showPass = $<HTMLInputElement>('decl-show');
+  const loginError = $('decl-login-error');
+  const detailsForm = $<HTMLFormElement>('decl-details');
+  const phoneInput = $<HTMLInputElement>('decl-phone');
+  const phoneError = $('decl-phone-error');
+  const textForm = $<HTMLFormElement>('decl-text');
+  const toInput = $<HTMLInputElement>('decl-to');
+  const toError = $('decl-to-error');
+  const bodyInput = $<HTMLTextAreaElement>('decl-body');
+  const bodyError = $('decl-body-error');
+  const bodyCount = $('decl-body-count');
+  const preview = $('decl-preview');
+  const sms = $('decl-sms');
+  const smsWait = $('decl-sms-wait');
+  const smsStatus = $('decl-sms-status');
+  const phoneCard = $('decl-phone-card');
+  const smsText = $('decl-sms-text');
+  const smsForm = $<HTMLFormElement>('decl-sms-form');
+  const smsFields = $<HTMLFieldSetElement>('decl-sms-fields');
+  const smsInput = $<HTMLInputElement>('decl-sms-code');
+  const smsSubmit = $<HTMLButtonElement>('decl-sms-submit');
+  const smsError = $('decl-sms-error');
+  const countdown = $('decl-countdown');
+  const done = $('decl-done');
+  const stepNow = $('decl-step-now');
+  const steps = [...document.querySelectorAll<HTMLElement>('#declaration-practice [data-stage]')];
+
+  // Practice data from the card. 6900000… is a block of obviously fake numbers.
+  const credentials = { user: 'mathitis28', password: 'Askisi-2027' };
+  const cardPhone = '6900000115';
+  const expectedTo = 'Δημοτικό Σχολείο Αγίου Νικολάου';
+  const expectedSentence =
+    'Δηλώνω ότι το παιδί μου θα το παραλαμβάνει από το σχολείο η γιαγιά του, Αικατερίνη Δοκιμάκη, από 7 Ιανουαρίου 2027.';
+  const maxChars = 500;
+  const smsDelayMs = 2000;
+  const codeLifetimeSeconds = 120;
+  const maxAttempts = 3;
+
+  let failures = 0;
+  let confirmedPhone = '';
+  let currentCode = '';
+  let deadline = 0;
+  let attemptsLeft = maxAttempts;
+  let codeActive = false;
+  let arrivalTimer: number | undefined;
+  let tickTimer: number | undefined;
+
+  function showError(input: HTMLElement, error: HTMLElement, message: string) {
+    error.textContent = message;
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  const panels = [loginForm, detailsForm, textForm, preview, sms, done];
+  function showStage(stage: HTMLElement, focusTarget: HTMLElement | null) {
+    panels.forEach((panel) => { panel.hidden = panel !== stage; });
+    steps.forEach((step, index) => {
+      if (step.dataset.stage === stage.id) {
+        step.setAttribute('aria-current', 'step');
+        stepNow.textContent = `Βήμα ${index + 1} από ${steps.length} · ${step.querySelector('.step-label')?.textContent ?? ''}`;
+      } else {
+        step.removeAttribute('aria-current');
+      }
+    });
+    focusTarget?.focus();
+  }
+
+  function stopTimers() {
+    window.clearTimeout(arrivalTimer);
+    window.clearInterval(tickTimer);
+    arrivalTimer = undefined;
+    tickTimer = undefined;
+    codeActive = false;
+  }
+
+  // Login
+  showPass.addEventListener('change', () => { passInput.type = showPass.checked ? 'text' : 'password'; });
+  for (const input of [userInput, passInput]) input.addEventListener('input', () => showError(input, loginError, ''));
+  loginForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const result = checkCredentials(userInput.value, passInput.value, credentials);
+    if (result === 'ok') {
+      failures = 0;
+      showError(userInput, loginError, '');
+      passInput.removeAttribute('aria-invalid');
+      showStage(detailsForm, $('decl-details-title'));
+      return;
+    }
+    failures += 1;
+    let message = 'Λάθος όνομα χρήστη ή κωδικός.';
+    if (result === 'caps') message += ' Ο κωδικός μοιάζει σωστός, αλλά με λάθος κεφαλαία και πεζά. Έλεγξε αν είναι πατημένο το Caps Lock.';
+    if (failures >= 3) message += ' Κοίτα ξανά την κάρτα εξάσκησης και αντίγραψε προσεκτικά τα στοιχεία.';
+    showError(userInput, loginError, message);
+    passInput.setAttribute('aria-invalid', 'true');
+    passInput.select();
+    passInput.focus();
+  });
+
+  // Personal details
+  phoneInput.addEventListener('input', () => showError(phoneInput, phoneError, ''));
+  detailsForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = phoneInput.value.trim();
+    let message = '';
+    if (!value) message = 'Γράψε το κινητό σου.';
+    else if (!samePhone(value, cardPhone)) {
+      message = 'Αυτό το κινητό δεν είναι της κάρτας εξάσκησης. Αν ο κωδικός σταλεί σε λάθος αριθμό, δεν θα τον λάβεις. Διόρθωσέ το.';
+    }
+    showError(phoneInput, phoneError, message);
+    if (message) { phoneInput.focus(); return; }
+    confirmedPhone = normalisePhone(value);
+    showStage(textForm, $('decl-text-title'));
+  });
+
+  // Text
+  function updateCount() {
+    const left = maxChars - bodyInput.value.length;
+    bodyCount.textContent = `Απομένουν ${left} χαρακτήρες.`;
+  }
+  bodyInput.addEventListener('input', () => { updateCount(); showError(bodyInput, bodyError, ''); });
+  toInput.addEventListener('input', () => showError(toInput, toError, ''));
+  $('decl-text-back').addEventListener('click', () => showStage(detailsForm, $('decl-details-title')));
+  textForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const to = toInput.value.trim().replace(/\s+/g, ' ');
+    const body = bodyInput.value.trim();
+    const toMessage = !to ? 'Γράψε σε ποιον απευθύνεται η δήλωση.'
+      : containsSentence(to, expectedTo) ? '' : 'Το «Προς» πρέπει να είναι αυτό της κάρτας εξάσκησης.';
+    const bodyMessage = !body ? 'Γράψε το κείμενο της δήλωσης.'
+      : containsSentence(body, expectedSentence) ? ''
+      : 'Το κείμενο δεν έχει την πρόταση της κάρτας. Γράψε την όπως είναι, με το όνομα και την ημερομηνία.';
+    showError(toInput, toError, toMessage);
+    showError(bodyInput, bodyError, bodyMessage);
+    const firstInvalid = toMessage ? toInput : bodyMessage ? bodyInput : null;
+    if (firstInvalid) { firstInvalid.focus(); return; }
+    $('decl-prev-phone').textContent = confirmedPhone;
+    $('decl-prev-to').textContent = to;
+    $('decl-prev-body').textContent = body;
+    $('decl-prev-date').textContent = new Date().toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' });
+    showStage(preview, $('decl-preview-title'));
+  });
+
+  // Preview
+  $('decl-prev-edit').addEventListener('click', () => showStage(textForm, $('decl-text-title')));
+  $('decl-prev-continue').addEventListener('click', () => {
+    showStage(sms, $('decl-sms-title'));
+    sendCode();
+  });
+
+  // SMS code (same behaviour as the bank practice in lesson 26)
+  function formatTime(seconds: number) {
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+
+  function updateCountdown() {
+    const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    if (left > 0) {
+      countdown.textContent = `Ο κωδικός λήγει σε ${formatTime(left)}`;
+      return;
+    }
+    window.clearInterval(tickTimer);
+    tickTimer = undefined;
+    if (codeActive) {
+      codeActive = false;
+      countdown.textContent = 'Ο κωδικός έληξε.';
+      showError(smsInput, smsError, 'Ο κωδικός έληξε. Πάτησε «Αποστολή νέου κωδικού».');
+      smsInput.disabled = true;
+      smsSubmit.disabled = true;
+    }
+  }
+
+  function sendCode() {
+    stopTimers();
+    currentCode = randomCode();
+    attemptsLeft = maxAttempts;
+    smsInput.value = '';
+    showError(smsInput, smsError, '');
+    phoneCard.hidden = true;
+    smsStatus.textContent = '';
+    smsWait.hidden = false;
+    countdown.textContent = '';
+    smsFields.disabled = true;
+    arrivalTimer = window.setTimeout(() => {
+      smsText.textContent =
+        `Πύλη: Κωδικός ${currentCode} για έκδοση υπεύθυνης δήλωσης. Κινητό ${maskPhone(confirmedPhone)}. ` +
+        'Μην τον δώσεις σε κανέναν.';
+      smsWait.hidden = true;
+      phoneCard.hidden = false;
+      smsStatus.textContent = 'Έφτασε νέο μήνυμα SMS με τον κωδικό.';
+      codeActive = true;
+      deadline = Date.now() + codeLifetimeSeconds * 1000;
+      smsFields.disabled = false;
+      smsInput.disabled = false;
+      smsSubmit.disabled = false;
+      updateCountdown();
+      tickTimer = window.setInterval(updateCountdown, 1000);
+      smsInput.focus();
+    }, smsDelayMs);
+  }
+
+  $('decl-resend').addEventListener('click', () => {
+    $('decl-sms-title').focus();
+    sendCode();
+  });
+  $('decl-sms-back').addEventListener('click', () => {
+    stopTimers();
+    showStage(preview, $('decl-preview-title'));
+  });
+
+  smsForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!codeActive) return;
+    if (smsInput.value.trim() === currentCode) {
+      finish();
+      return;
+    }
+    attemptsLeft -= 1;
+    if (attemptsLeft <= 0) {
+      codeActive = false;
+      showError(smsInput, smsError, 'Τρεις λάθος προσπάθειες. Ο κωδικός ακυρώθηκε. Πάτησε «Αποστολή νέου κωδικού».');
+      smsInput.disabled = true;
+      smsSubmit.disabled = true;
+      $('decl-resend').focus();
+      return;
+    }
+    const word = attemptsLeft === 1 ? 'απομένει 1 προσπάθεια' : `απομένουν ${attemptsLeft} προσπάθειες`;
+    showError(smsInput, smsError, `Λάθος κωδικός, ${word}. Έλεγξε το SMS και δοκίμασε ξανά.`);
+    smsInput.select();
+  });
+  smsInput.addEventListener('input', () => showError(smsInput, smsError, ''));
+
+  // Issued document
+  function finish() {
+    stopTimers();
+    $('decl-doc-phone').textContent = confirmedPhone;
+    $('decl-doc-to').textContent = $('decl-prev-to').textContent;
+    $('decl-doc-body').textContent = $('decl-prev-body').textContent;
+    $('decl-doc-date').textContent = $('decl-prev-date').textContent;
+    $('decl-doc-code').textContent = verificationCode();
+    $('decl-doc-issued').textContent = new Date().toLocaleString('el-GR', { dateStyle: 'long', timeStyle: 'short' });
+    showStage(done, $('decl-done-title'));
+  }
+
+  $('decl-print').addEventListener('click', () => window.print());
+  $('decl-reset').addEventListener('click', () => {
+    stopTimers();
+    failures = 0;
+    confirmedPhone = '';
+    currentCode = '';
+    for (const form of [loginForm, detailsForm, textForm, smsForm]) form.reset();
+    passInput.type = 'password';
+    for (const [input, error] of [
+      [userInput, loginError], [phoneInput, phoneError], [toInput, toError], [bodyInput, bodyError], [smsInput, smsError],
+    ] as const) showError(input, error, '');
+    passInput.removeAttribute('aria-invalid');
+    updateCount();
+    phoneCard.hidden = true;
+    smsWait.hidden = false;
+    smsText.textContent = '';
+    smsStatus.textContent = '';
+    countdown.textContent = '';
+    smsFields.disabled = true;
+    for (const id of ['decl-prev-phone', 'decl-prev-to', 'decl-prev-body', 'decl-prev-date', 'decl-doc-phone', 'decl-doc-to',
+      'decl-doc-body', 'decl-doc-date', 'decl-doc-code', 'decl-doc-issued']) $(id).textContent = '';
+    showStage(loginForm, $('decl-login-title'));
+  });
+
+  loginFields.disabled = false;
+  $('decl-unavailable').hidden = true;
+</script>
+
+<style>
+  .practice {
+    min-width: 0;
+    border: 1px solid var(--portal-border);
+    border-radius: 16px;
+    background: var(--portal-surface);
+    color: var(--portal-text);
+  }
+  .practice [hidden] { display: none; }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--portal-border);
+    border-radius: 15px 15px 0 0;
+    background: var(--portal-subtle);
+    list-style: none;
+  }
+  .steps li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .3rem;
+    margin: 0;
+    padding: .7rem .2rem;
+    border-bottom: 3px solid transparent;
+    color: var(--portal-muted);
+    font-size: .8rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .steps li[aria-current="step"] {
+    border-bottom-color: var(--portal-accent);
+    background: var(--portal-accent-soft);
+    color: var(--portal-text);
+  }
+  .steps li:first-child { border-top-left-radius: inherit; }
+  .steps li:last-child { border-top-right-radius: inherit; }
+  .step-number {
+    display: grid;
+    flex: none;
+    width: 1.55rem;
+    height: 1.55rem;
+    place-items: center;
+    border: 1px solid var(--portal-input-border);
+    border-radius: 50%;
+  }
+  [aria-current="step"] .step-number {
+    border-color: var(--portal-accent);
+    background: var(--portal-accent);
+    color: var(--portal-on-accent);
+  }
+  .step-now { display: none; margin: 0; padding: .55rem 1rem 0; color: var(--portal-muted); font-size: .9rem; font-weight: 650; }
+
+  .practice-body { padding: clamp(1rem, 3.5vw, 2rem); }
+  .practice h2 { margin: 0 0 .6rem; font-size: clamp(1.15rem, 3.3vw, 1.4rem); line-height: 1.3; }
+  .lead { margin: 0 0 1.2rem; color: var(--portal-muted); }
+  .unavailable { padding: .65rem .85rem; border-radius: 8px; background: var(--portal-subtle); }
+
+  fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+  fieldset:disabled .button { cursor: default; opacity: .65; }
+
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .fields.single { grid-template-columns: minmax(0, 1fr); }
+  .phone-field { margin-top: 1.25rem; max-width: 26rem; }
+
+  label { display: block; margin-bottom: .35rem; font-weight: 650; }
+  label.check { display: flex; align-items: center; gap: .5rem; margin: .55rem 0 0; font-weight: 500; }
+  label.check input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--portal-accent); }
+
+  input[type="text"], input[type="password"], textarea {
+    width: 100%;
+    min-height: 2.85rem;
+    box-sizing: border-box;
+    padding: .55rem .7rem;
+    border: 1px solid var(--portal-input-border);
+    border-radius: 8px;
+    background: var(--portal-surface);
+    color: var(--portal-text);
+    font: inherit;
+  }
+  textarea { resize: vertical; }
+  .practice :focus-visible, .practice h2:focus { outline: 2px solid var(--portal-focus); outline-offset: 3px; }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--portal-error); }
+
+  .hint-text { margin: .35rem 0 0; color: var(--portal-muted); font-size: .9rem; }
+  .field-error { margin: .35rem 0 0; color: var(--portal-error); font-size: .9rem; }
+  .field-error:empty { margin: 0; }
+  fieldset > .field-error { margin-top: .8rem; }
+
+  .details { margin: 0; border: 1px solid var(--portal-border); border-radius: 10px; background: var(--portal-subtle); }
+  .details > div { padding: .6rem 1rem; }
+  .details > div + div { border-top: 1px solid var(--portal-border); }
+  dt { color: var(--portal-muted); font-size: .85rem; }
+  dd { margin: 0; font-weight: 650; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-top: 1.25rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--portal-border);
+  }
+  .button {
+    min-height: 2.85rem;
+    padding: .55rem .9rem;
+    border: 1px solid var(--portal-accent);
+    border-radius: 8px;
+    background: var(--portal-accent);
+    color: var(--portal-on-accent);
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+  .button.secondary { border-color: var(--portal-input-border); background: var(--portal-surface); color: var(--portal-text); }
+  .button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
+
+  /* The paper always looks like paper, in light and dark mode. */
+  .paper {
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid #c9c4d8;
+    border-radius: 6px;
+    background: #fff;
+    color: #1b1b24;
+    box-shadow: 0 2px 10px rgb(0 0 0 / .12);
+  }
+  .paper h3 { margin: .3rem 0 1rem; font-size: 1.25rem; letter-spacing: .06em; text-align: center; }
+  .paper-sim { margin: 0; color: #5a5568; font-size: .8rem; font-weight: 650; text-align: center; }
+  .paper-person { margin: 0 0 1rem; }
+  .paper-person div { display: flex; flex-wrap: wrap; gap: 0 .5rem; padding: .15rem 0; }
+  .paper-person dt { min-width: 11rem; color: #4a4558; }
+  .paper-person dd { font-weight: 600; }
+  .paper-to { margin: 0 0 .8rem; }
+  .paper-body { margin: 0 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .paper-date { margin: 0; }
+  .paper-code { margin-top: 1.25rem; padding-top: .8rem; border-top: 1px solid #c9c4d8; font-size: .95rem; }
+  .paper-code p { margin: 0 0 .2rem; }
+  .code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+
+  .success-result { padding: 1rem .75rem 1.25rem; text-align: center; }
+  .success-result h2 { margin: .7rem auto 0; }
+  .success-mark {
+    display: inline-grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid var(--portal-success);
+    border-radius: 50%;
+    color: var(--portal-success);
+    font-size: 1.25rem;
+    font-weight: 750;
+  }
+  .print-help { margin: 1rem 0 0; color: var(--portal-muted); font-size: .95rem; }
+
+  .sms-wait { margin: 0 0 1rem; padding: .65rem .85rem; border-radius: 8px; background: var(--portal-subtle); }
+  .phone {
+    max-width: 24rem;
+    margin: 0 0 1.25rem;
+    padding: .9rem 1rem 1rem;
+    border: 3px solid #5d6b73;
+    border-radius: 22px;
+    background: #17232b;
+    color: #fff;
+    box-shadow: 0 8px 22px rgb(0 0 0 / .22);
+    animation: sms-in .35s ease-out;
+  }
+  .phone-label { margin: 0 0 .55rem; color: #c4d3d9; font-size: .75rem; font-weight: 650; }
+  .sms-bubble { padding: .7rem .8rem; border-radius: 14px; background: #2b3d47; }
+  .sms-from { display: flex; justify-content: space-between; gap: .5rem; margin: 0 0 .3rem; color: #c4d3d9; font-size: .8rem; }
+  .sms-from strong { color: #fff; }
+  #decl-sms-text { margin: 0; overflow-wrap: anywhere; }
+  @keyframes sms-in {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .phone { animation: none; } }
+  .countdown { margin: 0 0 1rem; color: var(--portal-muted); font-weight: 650; }
+  .sms-code { max-width: 14rem; letter-spacing: .25em; }
+
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 640px) {
+    .fields { grid-template-columns: minmax(0, 1fr); }
+    .steps li { padding-inline: 0; }
+    .step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .step-now { display: block; }
+    .paper-person dt { min-width: 0; flex-basis: 100%; }
+    .paper-person div { padding-block: .25rem; }
+  }
+  @media (max-width: 420px) {
+    .button { width: 100%; }
+  }
+
+  @media print {
+    .steps, .step-now, .success-result, .print-help, .actions { display: none !important; }
+    .practice { border: 0; background: #fff; }
+    .practice-body { padding: 0; }
+    .paper { border: 1px solid #999; box-shadow: none; }
+  }
+</style>
