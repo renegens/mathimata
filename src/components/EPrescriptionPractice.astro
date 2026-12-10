@@ -1,0 +1,606 @@
+---
+import { MEDICINES, PARTICIPATION_PERCENT, REPEAT_LABELS, QUESTIONS } from '../lib/eprescription';
+---
+
+<section id="ep" aria-label="Ηλεκτρονική συνταγή στο κινητό">
+  <ol class="ep-steps" role="list" aria-label="Βήματα">
+    <li data-ep-step="1" aria-current="step"><span class="ep-step-number">1</span><span class="ep-step-label">Μηνύματα</span></li>
+    <li data-ep-step="2"><span class="ep-step-number">2</span><span class="ep-step-label">Συνταγή</span></li>
+    <li data-ep-step="3"><span class="ep-step-number">3</span><span class="ep-step-label">Φαρμακείο</span></li>
+    <li data-ep-step="4"><span class="ep-step-number">4</span><span class="ep-step-label">Υπενθύμιση</span></li>
+  </ol>
+  <p id="ep-step-now" class="ep-step-now" aria-hidden="true">Βήμα 1 από 4 · Μηνύματα</p>
+
+  <p id="ep-unavailable" class="ep-unavailable">Η άσκηση χρειάζεται ενεργή JavaScript στο πρόγραμμα περιήγησης.</p>
+
+  <div id="ep-app" hidden>
+    <!-- 1. Messages -->
+    <div id="ep-s1" class="ep-panel">
+      <div id="ep-inbox">
+        <h2 id="ep-inbox-title" tabindex="-1">Μηνύματα</h2>
+        <p class="ep-hint">Βρες το μήνυμα με τη συνταγή που σου έδωσε η γιατρός στις 13/01/2027. Πάτα ένα μήνυμα για να το ανοίξεις.</p>
+        <ul id="ep-list" class="ep-list" role="list"></ul>
+      </div>
+      <div id="ep-message" hidden>
+        <button id="ep-back" class="ep-link-button" type="button"><span aria-hidden="true">←</span> Μηνύματα</button>
+        <article class="ep-message" aria-labelledby="ep-message-title">
+          <h2 id="ep-message-title" tabindex="-1"></h2>
+          <p class="ep-meta"><span id="ep-from"></span> · <span id="ep-when"></span></p>
+          <div id="ep-body" class="ep-body"></div>
+          <div id="ep-links" class="ep-links"></div>
+          <p id="ep-link-notice" class="ep-notice" role="status" aria-live="polite"></p>
+        </article>
+        <div class="ep-pick">
+          <h3>Είναι αυτή η συνταγή σου;</h3>
+          <button id="ep-pick" class="ep-button" type="button">Αυτή είναι η συνταγή μου</button>
+        </div>
+        <div id="ep-pick-feedback" class="ep-feedback" role="status" aria-live="polite" tabindex="-1" hidden></div>
+      </div>
+    </div>
+
+    <!-- 2. Prescription -->
+    <div id="ep-s2" class="ep-panel" hidden>
+      <h2 id="ep-s2-title" tabindex="-1">Η συνταγή σου</h2>
+      <div class="ep-portal">
+        <p class="ep-portal-name">Συνταγή Online <span>φανταστική υπηρεσία</span></p>
+        <dl class="ep-facts">
+          <div><dt>Ασθενής</dt><dd id="ep-patient"></dd></div>
+          <div><dt>Γιατρός</dt><dd id="ep-doctor"></dd></div>
+          <div><dt>Ημερομηνία</dt><dd id="ep-issued"></dd></div>
+          <div><dt>Κωδικός συνταγής</dt><dd id="ep-code" class="ep-mono"></dd></div>
+          <div><dt>Ισχύει έως</dt><dd id="ep-valid"></dd></div>
+          <div><dt>Συμμετοχή ασθενούς</dt><dd>{PARTICIPATION_PERCENT}%</dd></div>
+        </dl>
+        <ul class="ep-meds" role="list">
+          {MEDICINES.map((m) => (
+            <li>
+              <strong>{m.name}</strong>
+              <span>{m.dosage}</span>
+              <span class="ep-boxes">Κουτιά: {m.boxes}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <form id="ep-quiz" novalidate>
+        <h3>Τρεις ερωτήσεις</h3>
+        {QUESTIONS.map((q) => (
+          <fieldset class="ep-q" data-q={q.id}>
+            <legend>{q.text}</legend>
+            {q.options.map((o) => (
+              <label class="ep-option"><input type="radio" name={q.id} value={o.value} /><span>{o.label}</span></label>
+            ))}
+            <p class="ep-q-feedback" data-for={q.id} role="status" aria-live="polite"></p>
+          </fieldset>
+        ))}
+        <p id="ep-quiz-summary" class="ep-summary" role="status" aria-live="polite"></p>
+        <div class="ep-actions">
+          <button id="ep-quiz-check" class="ep-button" type="submit">Έλεγχος απαντήσεων</button>
+          <button id="ep-quiz-next" class="ep-button" type="button" hidden>Συνέχεια στο φαρμακείο</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 3. Pharmacy -->
+    <div id="ep-s3" class="ep-panel" hidden>
+      <h2 id="ep-s3-title" tabindex="-1">Στο φαρμακείο</h2>
+      <p class="ep-bubble"><span class="ep-who">Φαρμακοποιός</span>Καλημέρα! Μου δίνετε τον αριθμό της συνταγής ή τον ΑΜΚΑ σας;</p>
+      <button id="ep-sms-toggle" class="ep-link-button" type="button" aria-expanded="false" aria-controls="ep-sms">Δες το SMS</button>
+      <div id="ep-sms" class="ep-body ep-sms" hidden></div>
+      <form id="ep-entry-form" novalidate>
+        <label for="ep-entry">Αριθμός συνταγής ή ΑΜΚΑ</label>
+        <input id="ep-entry" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="ep-entry-error" />
+        <p id="ep-entry-error" class="ep-error" role="status" aria-live="polite"></p>
+        <div class="ep-actions"><button class="ep-button" type="submit">Δίνω τον αριθμό</button></div>
+      </form>
+
+      <div id="ep-receipt" hidden>
+        <p id="ep-found" class="ep-bubble"><span class="ep-who">Φαρμακοποιός</span></p>
+        <table class="ep-table">
+          <caption>Απόδειξη</caption>
+          <thead><tr><th scope="col">Φάρμακο</th><th scope="col">Κουτιά</th><th scope="col">Τιμή κουτιού</th><th scope="col">Ποσό</th></tr></thead>
+          <tbody id="ep-receipt-rows"></tbody>
+          <tfoot>
+            <tr><th scope="row" colspan="3">Σύνολο</th><td id="ep-total"></td></tr>
+            <tr><th scope="row" colspan="3">Συμμετοχή ασθενούς</th><td>{PARTICIPATION_PERCENT}%</td></tr>
+          </tfoot>
+        </table>
+        <form id="ep-paid-form" novalidate>
+          <label for="ep-paid">Πόσα πληρώνετε εσείς; (σε ευρώ)</label>
+          <input id="ep-paid" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="ep-paid-error" />
+          <p id="ep-paid-error" class="ep-error" role="status" aria-live="polite"></p>
+          <div class="ep-actions"><button id="ep-paid-check" class="ep-button" type="submit">Έλεγχος ποσού</button></div>
+        </form>
+        <div id="ep-paid-ok" hidden>
+          <p id="ep-paid-ok-text" class="ep-bubble ok"><span class="ep-who">Φαρμακοποιός</span></p>
+          <div class="ep-actions"><button id="ep-pharmacy-next" class="ep-button" type="button">Συνέχεια στην υπενθύμιση</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Reminder -->
+    <div id="ep-s4" class="ep-panel" hidden>
+      <h2 id="ep-s4-title" tabindex="-1">Υπενθυμίσεις</h2>
+      <p class="ep-hint">Φτιάξε υπενθύμιση για το πρωινό φάρμακο, όπως λέει το σημείωμα.</p>
+      <form id="ep-reminder-form" novalidate>
+        <div class="ep-field">
+          <label for="ep-title">Τίτλος</label>
+          <input id="ep-title" type="text" autocomplete="off" />
+        </div>
+        <div class="ep-field">
+          <label for="ep-time">Ώρα</label>
+          <input id="ep-time" type="time" />
+        </div>
+        <div class="ep-field">
+          <label for="ep-repeat">Επανάληψη</label>
+          <select id="ep-repeat">
+            {Object.entries(REPEAT_LABELS).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+        </div>
+        <div class="ep-field">
+          <label for="ep-start">Ημερομηνία έναρξης</label>
+          <input id="ep-start" type="date" />
+        </div>
+        <div class="ep-field">
+          <label for="ep-end">Ημερομηνία λήξης</label>
+          <input id="ep-end" type="date" />
+        </div>
+        <div class="ep-preview">
+          <h3>Οι επόμενες υπενθυμίσεις</h3>
+          <ul id="ep-preview-list" role="list"></ul>
+        </div>
+        <div id="ep-reminder-problems" class="ep-feedback bad" role="status" aria-live="polite" tabindex="-1" hidden></div>
+        <div class="ep-actions"><button class="ep-button" type="submit">Αποθήκευση υπενθύμισης</button></div>
+      </form>
+    </div>
+
+    <!-- Done -->
+    <div id="ep-done" class="ep-panel" hidden>
+      <h2 id="ep-done-title" tabindex="-1">Η άσκηση ολοκληρώθηκε</h2>
+      <p class="ep-summary ok" role="status">✓ Βρήκες τη σωστή συνταγή, διάβασες τη δοσολογία, πλήρωσες το σωστό ποσό και έβαλες την υπενθύμιση.</p>
+      <dl id="ep-done-list" class="ep-facts"></dl>
+      <p class="ep-hint">Στην πραγματικότητα, για τη δοσολογία ρωτάς πάντα τον γιατρό ή τον φαρμακοποιό. Η άσκηση δεν είναι ιατρική συμβουλή.</p>
+      <div class="ep-actions"><button id="ep-reset" class="ep-button" type="button">Νέα προσπάθεια</button></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    MESSAGES, CORRECT_MESSAGE_ID, MEDICINES, QUESTIONS, PRACTICE_PATIENT, PRACTICE_DOCTOR, PRESCRIPTION_CODE, ISSUED, VALID_UNTIL,
+    PARTICIPATION_PERCENT, REPEAT_LABELS, pickVerdict, linkNotice, checkAnswer, checkEntry, boxesTotalCents, patientPaysCents,
+    formatEuro, checkPaid, checkReminder, nextReminders, formatDate, weekdayName,
+  } from '../lib/eprescription';
+  import type { InboxMessage, Repeat } from '../lib/eprescription';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  const panels = ['ep-s1', 'ep-s2', 'ep-s3', 'ep-s4', 'ep-done'].map((id) => $(id));
+  const stepItems = [...document.querySelectorAll<HTMLElement>('#ep [data-ep-step]')];
+  const stepNow = $('ep-step-now');
+  const stepTitles = ['ep-inbox-title', 'ep-s2-title', 'ep-s3-title', 'ep-s4-title', 'ep-done-title'];
+  const stepNames = ['Μηνύματα', 'Συνταγή', 'Φαρμακείο', 'Υπενθύμιση'];
+
+  function goStep(index: number) {
+    panels.forEach((panel, i) => { panel.hidden = i !== index; });
+    stepItems.forEach((item, i) => {
+      if (i === index) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+      item.classList.toggle('done', i < index);
+    });
+    stepNow.textContent = index > 3 ? 'Τέλος' : `Βήμα ${index + 1} από 4 · ${stepNames[index]}`;
+    window.scrollTo(0, 0);
+    $(stepTitles[index]).focus({ preventScroll: true });
+  }
+
+  // ---- 1. Messages ----
+  let picked = false;
+  let current: InboxMessage = MESSAGES[0];
+  const inbox = $('ep-inbox');
+  const messageView = $('ep-message');
+  const pickFeedback = $('ep-pick-feedback');
+  const pickButton = $<HTMLButtonElement>('ep-pick');
+
+  function renderList() {
+    const list = $('ep-list');
+    list.replaceChildren(...MESSAGES.map((m) => {
+      const button = el('button', 'ep-row');
+      button.type = 'button';
+      const top = el('span', 'ep-row-top');
+      top.append(el('strong', 'ep-row-sender', m.sender), el('span', 'ep-row-time', `${m.date.slice(0, 5)} ${m.time}`));
+      button.append(top, el('span', 'ep-row-preview', m.preview));
+      button.addEventListener('click', () => openMessage(m));
+      const item = el('li');
+      item.append(button);
+      return item;
+    }));
+  }
+
+  function openMessage(m: InboxMessage) {
+    current = m;
+    inbox.hidden = true;
+    messageView.hidden = false;
+    pickFeedback.hidden = true;
+    pickFeedback.replaceChildren();
+    pickFeedback.className = 'ep-feedback';
+    pickButton.disabled = picked;
+    $('ep-link-notice').replaceChildren();
+    $('ep-message-title').textContent = m.sender;
+    $('ep-from').textContent = m.from;
+    $('ep-when').textContent = `${m.date}, ${m.time}`;
+    $('ep-body').replaceChildren(...m.body.map((line) => el('p', undefined, line)));
+    $('ep-links').replaceChildren(...m.links.map((link) => {
+      const b = el('button', 'ep-fake-link', link.label);
+      b.type = 'button';
+      b.addEventListener('click', () => onLink(m, link.domain));
+      return b;
+    }));
+    window.scrollTo(0, 0);
+    $('ep-message-title').focus({ preventScroll: true });
+  }
+
+  function onLink(m: InboxMessage, domain: string) {
+    const notice = $('ep-link-notice');
+    if (m.id === CORRECT_MESSAGE_ID && picked) {
+      showPrescription();
+      return;
+    }
+    if (m.id === CORRECT_MESSAGE_ID) {
+      notice.textContent = 'Πριν πατήσεις έναν σύνδεσμο, έλεγξε ότι το μήνυμα είναι δικό σου. Αν είναι, πάτα «Αυτή είναι η συνταγή μου».';
+      return;
+    }
+    const text = linkNotice(domain);
+    const span = el('span', 'ep-domain', domain);
+    const [before, after] = text.split(domain);
+    notice.replaceChildren(document.createTextNode(before), span, document.createTextNode(after));
+  }
+
+  pickButton.addEventListener('click', () => {
+    const verdict = pickVerdict(current.id);
+    pickFeedback.hidden = false;
+    pickFeedback.className = `ep-feedback ${verdict.correct ? 'ok' : 'bad'}`;
+    pickFeedback.replaceChildren(el('p', 'ep-verdict', verdict.correct ? '✓ Σωστά!' : '✗ Όχι αυτό.'), el('p', undefined, verdict.text.replace(/^Σωστά! /, '')));
+    if (verdict.correct) {
+      $('ep-link-notice').replaceChildren();
+      picked = true;
+      pickButton.disabled = true;
+    }
+    pickFeedback.focus();
+  });
+
+  $('ep-back').addEventListener('click', () => {
+    messageView.hidden = true;
+    inbox.hidden = false;
+    window.scrollTo(0, 0);
+    $('ep-inbox-title').focus({ preventScroll: true });
+  });
+
+  // ---- 2. Prescription ----
+  function showPrescription() {
+    $('ep-patient').textContent = PRACTICE_PATIENT;
+    $('ep-doctor').textContent = PRACTICE_DOCTOR;
+    $('ep-issued').textContent = formatDate(ISSUED);
+    $('ep-code').textContent = PRESCRIPTION_CODE;
+    $('ep-valid').textContent = formatDate(VALID_UNTIL);
+    goStep(1);
+  }
+
+  const quiz = $<HTMLFormElement>('ep-quiz');
+  const quizSummary = $('ep-quiz-summary');
+  quiz.addEventListener('change', () => {
+    quizSummary.textContent = '';
+  });
+  quiz.addEventListener('submit', (event) => {
+    event.preventDefault();
+    let right = 0;
+    let firstProblem: HTMLElement | null = null;
+    for (const q of QUESTIONS) {
+      const chosen = quiz.querySelector<HTMLInputElement>(`input[name="${q.id}"]:checked`);
+      const out = quiz.querySelector<HTMLElement>(`[data-for="${q.id}"]`)!;
+      out.className = 'ep-q-feedback';
+      if (!chosen) {
+        out.textContent = 'Διάλεξε μια απάντηση.';
+        out.classList.add('bad');
+        firstProblem ??= quiz.querySelector<HTMLElement>(`input[name="${q.id}"]`);
+      } else if (checkAnswer(q.id, chosen.value)) {
+        out.textContent = `✓ ${q.right}`;
+        out.classList.add('ok');
+        right++;
+      } else {
+        out.textContent = `✗ ${q.wrong}`;
+        out.classList.add('bad');
+        firstProblem ??= chosen;
+      }
+    }
+    const all = right === QUESTIONS.length;
+    quizSummary.className = `ep-summary ${all ? 'ok' : 'bad'}`;
+    quizSummary.textContent = all ? '✓ Τις βρήκες όλες σωστές.' : `Σωστές: ${right} από ${QUESTIONS.length}. Διόρθωσε τις υπόλοιπες και έλεγξε ξανά.`;
+    $('ep-quiz-next').hidden = !all;
+    $('ep-quiz-check').hidden = all;
+    if (all) $('ep-quiz-next').focus();
+    else firstProblem?.focus();
+  });
+  $('ep-quiz-next').addEventListener('click', () => goStep(2));
+
+  // ---- 3. Pharmacy ----
+  const sms = $('ep-sms');
+  const smsToggle = $('ep-sms-toggle');
+  const mine = MESSAGES.find((m) => m.id === CORRECT_MESSAGE_ID)!;
+  sms.replaceChildren(el('p', 'ep-sms-head', `${mine.sender} · ${mine.date}, ${mine.time}`), ...mine.body.map((line) => el('p', undefined, line)));
+  smsToggle.addEventListener('click', () => {
+    const open = sms.hidden;
+    sms.hidden = !open;
+    smsToggle.setAttribute('aria-expanded', String(open));
+    smsToggle.textContent = open ? 'Κρύψε το SMS' : 'Δες το SMS';
+  });
+
+  const entryInput = $<HTMLInputElement>('ep-entry');
+  const entryError = $('ep-entry-error');
+  entryInput.addEventListener('input', () => { entryError.textContent = ''; entryInput.removeAttribute('aria-invalid'); });
+  $('ep-entry-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const result = checkEntry(entryInput.value);
+    if (!result.ok) {
+      entryError.textContent = result.message;
+      entryInput.setAttribute('aria-invalid', 'true');
+      entryInput.focus();
+      return;
+    }
+    entryError.textContent = '';
+    entryInput.removeAttribute('aria-invalid');
+    entryInput.disabled = true;
+    ($('ep-entry-form').querySelector('button') as HTMLButtonElement).disabled = true;
+    const found = $('ep-found');
+    found.replaceChildren(
+      el('span', 'ep-who', 'Φαρμακοποιός'),
+      document.createTextNode(`Ευχαριστώ, βρήκα τη συνταγή (${result.via === 'code' ? 'με τον αριθμό της' : 'με τον ΑΜΚΑ σας'}). Ορίστε τα δύο φάρμακα και η απόδειξη.`),
+    );
+    $('ep-receipt-rows').replaceChildren(...MEDICINES.map((m) => {
+      const row = el('tr');
+      const name = el('th', undefined, m.name);
+      name.scope = 'row';
+      row.append(name, el('td', undefined, String(m.boxes)), el('td', undefined, formatEuro(m.boxCents)), el('td', undefined, formatEuro(m.boxes * m.boxCents)));
+      return row;
+    }));
+    $('ep-total').textContent = formatEuro(boxesTotalCents());
+    $('ep-receipt').hidden = false;
+    $('ep-paid').focus();
+  });
+
+  const paidInput = $<HTMLInputElement>('ep-paid');
+  const paidError = $('ep-paid-error');
+  paidInput.addEventListener('input', () => { paidError.textContent = ''; paidError.classList.remove('ok'); paidInput.removeAttribute('aria-invalid'); });
+  $('ep-paid-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const result = checkPaid(paidInput.value);
+    if (!result.ok) {
+      paidError.textContent = result.message;
+      paidInput.setAttribute('aria-invalid', 'true');
+      paidInput.focus();
+      return;
+    }
+    paidError.textContent = '';
+    paidInput.disabled = true;
+    $<HTMLButtonElement>('ep-paid-check').disabled = true;
+    $('ep-paid-ok-text').replaceChildren(el('span', 'ep-who', 'Φαρμακοποιός'), document.createTextNode(`${result.message} Πληρώνετε: ${formatEuro(patientPaysCents())}. Καλή ανάρρωση!`));
+    $('ep-paid-ok').hidden = false;
+    $('ep-pharmacy-next').focus();
+  });
+  $('ep-pharmacy-next').addEventListener('click', () => goStep(3));
+
+  // ---- 4. Reminder ----
+  const titleInput = $<HTMLInputElement>('ep-title');
+  const timeInput = $<HTMLInputElement>('ep-time');
+  const repeatSelect = $<HTMLSelectElement>('ep-repeat');
+  const startInput = $<HTMLInputElement>('ep-start');
+  const endInput = $<HTMLInputElement>('ep-end');
+  const problemsBox = $('ep-reminder-problems');
+  const settings = () => ({
+    title: titleInput.value, time: timeInput.value, repeat: repeatSelect.value as Repeat, start: startInput.value, end: endInput.value,
+  });
+
+  function renderPreview() {
+    const list = $('ep-preview-list');
+    const next = nextReminders(settings());
+    if (next.length === 0) {
+      list.replaceChildren(el('li', 'ep-empty', 'Συμπλήρωσε ώρα και ημερομηνία έναρξης για να δεις πότε θα χτυπήσει.'));
+      return;
+    }
+    list.replaceChildren(...next.map((n) => el('li', undefined, `${weekdayName(n.date)} ${formatDate(n.date)}, ${n.time}`)));
+  }
+  for (const input of [titleInput, timeInput, repeatSelect, startInput, endInput]) {
+    input.addEventListener('input', () => { renderPreview(); problemsBox.hidden = true; });
+    input.addEventListener('change', () => { renderPreview(); problemsBox.hidden = true; });
+  }
+
+  $('ep-reminder-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const s = settings();
+    const result = checkReminder(s);
+    if (!result.ok) {
+      const list = el('ul');
+      list.setAttribute('role', 'list');
+      list.append(...result.problems.map((p) => el('li', undefined, p)));
+      problemsBox.replaceChildren(el('p', 'ep-verdict', '✗ Κάτι δεν ταιριάζει με το σημείωμα.'), list);
+      problemsBox.hidden = false;
+      problemsBox.focus();
+      return;
+    }
+    const rows: [string, string][] = [
+      ['Συνταγή', `${formatDate(ISSUED)} · ${PRESCRIPTION_CODE}`],
+      ['Φάρμακα', MEDICINES.map((m) => m.name).join(', ')],
+      ['Πληρώνεις', formatEuro(patientPaysCents()) + ` (συμμετοχή ${PARTICIPATION_PERCENT}%)`],
+      ['Υπενθύμιση', s.title.trim()],
+      ['Πότε', `${s.time}, ${REPEAT_LABELS[s.repeat as Repeat].toLowerCase()}`],
+      ['Από - έως', `${formatDate(s.start)} - ${formatDate(s.end)}`],
+    ];
+    $('ep-done-list').replaceChildren(...rows.map(([k, v]) => {
+      const row = el('div');
+      row.append(el('dt', undefined, k), el('dd', undefined, v));
+      return row;
+    }));
+    goStep(4);
+  });
+
+  // ---- Reset ----
+  function reset() {
+    picked = false;
+    inbox.hidden = false;
+    messageView.hidden = true;
+    quiz.reset();
+    quiz.querySelectorAll<HTMLElement>('.ep-q-feedback').forEach((o) => { o.textContent = ''; o.className = 'ep-q-feedback'; });
+    quizSummary.textContent = '';
+    quizSummary.className = 'ep-summary';
+    $('ep-quiz-next').hidden = true;
+    $('ep-quiz-check').hidden = false;
+    sms.hidden = true;
+    smsToggle.setAttribute('aria-expanded', 'false');
+    smsToggle.textContent = 'Δες το SMS';
+    entryInput.value = '';
+    entryInput.disabled = false;
+    entryInput.removeAttribute('aria-invalid');
+    entryError.textContent = '';
+    ($('ep-entry-form').querySelector('button') as HTMLButtonElement).disabled = false;
+    $('ep-receipt').hidden = true;
+    paidInput.value = '';
+    paidInput.disabled = false;
+    paidInput.removeAttribute('aria-invalid');
+    paidError.textContent = '';
+    $<HTMLButtonElement>('ep-paid-check').disabled = false;
+    $('ep-paid-ok').hidden = true;
+    $<HTMLFormElement>('ep-reminder-form').reset();
+    problemsBox.hidden = true;
+    renderPreview();
+    goStep(0);
+  }
+  $('ep-reset').addEventListener('click', reset);
+
+  renderList();
+  renderPreview();
+  $('ep-app').hidden = false;
+  $('ep-unavailable').hidden = true;
+</script>
+
+<style is:global>
+  #ep { color: var(--phone-text); color-scheme: light; }
+  #ep [hidden] { display: none !important; }
+  #ep .ep-unavailable { margin: 0; padding: 1rem; }
+  #ep .ep-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--phone-border); background: var(--phone-subtle); }
+  #ep .ep-steps li { display: flex; flex-direction: column; align-items: center; gap: .25rem; margin: 0; padding: .6rem .15rem; border-bottom: 3px solid transparent; color: var(--phone-muted); font-size: .78rem; font-weight: 650; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+  #ep .ep-steps li[aria-current="step"] { border-bottom-color: var(--phone-accent); background: var(--phone-accent-soft); color: var(--phone-text); }
+  #ep .ep-step-number { display: grid; width: 1.5rem; height: 1.5rem; place-items: center; border: 1px solid var(--phone-muted); border-radius: 50%; }
+  #ep .ep-steps li[aria-current="step"] .ep-step-number { border-color: var(--phone-accent); background: var(--phone-accent); color: var(--phone-on-accent); }
+  #ep .ep-steps li.done .ep-step-number { border-color: var(--phone-success); color: var(--phone-success); }
+  #ep .ep-steps li.done .ep-step-number::after { content: '✓'; }
+  #ep .ep-steps li.done .ep-step-number { font-size: 0; }
+  #ep .ep-steps li.done .ep-step-number::after { font-size: .85rem; }
+  #ep .ep-step-now { display: none; margin: 0; padding: .5rem 1rem 0; color: var(--phone-muted); font-size: .9rem; font-weight: 650; }
+  #ep .ep-panel { padding: 1rem; }
+  #ep #ep-receipt, #ep #ep-paid-ok { margin-top: 1rem; }
+  #ep h2 { margin: 0 0 .5rem; font-size: 1.3rem; font-weight: 740; letter-spacing: 0; line-height: 1.3; }
+  #ep h3 { margin: .2rem 0 .5rem; font-size: 1.05rem; font-weight: 720; letter-spacing: 0; }
+  #ep .ep-hint { margin: 0 0 .8rem; color: var(--phone-muted); font-size: .95rem; }
+  #ep #ep-inbox, #ep #ep-message { margin: 0; }
+  #ep .ep-list { list-style: none; margin: 0 -1rem; padding: 0; border-top: 1px solid var(--phone-border); }
+  #ep .ep-list li { border-bottom: 1px solid var(--phone-border); }
+  #ep .ep-row { display: grid; gap: .15rem; width: 100%; min-height: 44px; padding: .75rem 1rem; text-align: left; background: transparent; color: inherit; border: 0; border-radius: 0; font: inherit; cursor: pointer; }
+  #ep .ep-row:hover { background: var(--phone-accent-soft); }
+  #ep .ep-row-top { display: flex; justify-content: space-between; gap: .5rem; }
+  #ep .ep-row-sender { overflow-wrap: anywhere; }
+  #ep .ep-row-time { color: var(--phone-muted); font-size: .85rem; white-space: nowrap; }
+  #ep .ep-row-preview { color: var(--phone-muted); font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #ep .ep-message { margin-top: .3rem; }
+  #ep .ep-meta { margin: 0 0 .7rem; color: var(--phone-muted); font-size: .9rem; overflow-wrap: anywhere; }
+  #ep .ep-body { padding: .8rem .9rem; border-radius: 14px; background: var(--phone-subtle); border: 1px solid var(--phone-border); overflow-wrap: anywhere; }
+  #ep .ep-body p { margin: 0 0 .5rem; }
+  #ep .ep-body p:last-child { margin: 0; }
+  #ep .ep-sms { margin: .3rem 0 1rem; }
+  #ep .ep-sms .ep-sms-head { color: var(--phone-muted); font-size: .85rem; font-weight: 700; }
+  #ep .ep-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+  #ep .ep-fake-link { min-height: 44px; padding: .5rem .8rem; border: 0; background: none; color: var(--phone-accent); font: inherit; text-decoration: underline; cursor: pointer; text-align: left; border-radius: 8px; }
+  #ep .ep-notice { margin: .5rem 0 0; padding: .55rem .75rem; border-left: 4px solid var(--phone-accent); background: var(--phone-accent-soft); font-weight: 700; overflow-wrap: anywhere; }
+  #ep .ep-notice:empty { display: none; }
+  #ep .ep-domain { white-space: nowrap; }
+  #ep .ep-pick { margin-top: 1rem; }
+  #ep .ep-button { min-height: 48px; padding: .6rem 1rem; border: 2px solid var(--phone-accent); border-radius: 12px; background: var(--phone-accent); color: var(--phone-on-accent); font: inherit; font-weight: 720; cursor: pointer; }
+  #ep .ep-button:disabled { opacity: .6; cursor: default; }
+  #ep .ep-link-button { min-height: 44px; padding: .3rem .5rem; border: 0; background: none; color: var(--phone-accent); font: inherit; font-weight: 700; cursor: pointer; border-radius: 8px; }
+  #ep .ep-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+  #ep .ep-feedback { margin-top: .9rem; padding: .85rem 1rem; border: 2px solid var(--phone-border); border-radius: 14px; }
+  #ep .ep-feedback.ok, #ep .ep-summary.ok { border-color: var(--phone-success); background: var(--phone-success-soft); }
+  #ep .ep-feedback.bad, #ep .ep-summary.bad { border-color: var(--phone-danger); background: var(--phone-danger-soft); }
+  #ep .ep-feedback p { margin: 0 0 .5rem; }
+  #ep .ep-feedback p:last-child { margin: 0; }
+  #ep .ep-feedback ul { margin: 0; padding-left: 1.2rem; }
+  #ep .ep-verdict { font-size: 1.1rem; font-weight: 760; }
+  #ep .ep-feedback.ok .ep-verdict { color: var(--phone-success); }
+  #ep .ep-feedback.bad .ep-verdict { color: var(--phone-danger); }
+  #ep .ep-summary { margin: .8rem 0 0; font-weight: 700; }
+  #ep .ep-summary.ok, #ep .ep-summary.bad { padding: .6rem .8rem; border: 2px solid; border-radius: 12px; }
+  #ep .ep-summary:empty { display: none; }
+  #ep .ep-portal { border: 1px solid var(--phone-border); border-radius: 14px; overflow: hidden; margin-bottom: 1rem; }
+  #ep .ep-portal-name { margin: 0; padding: .55rem .9rem; background: var(--phone-top); color: var(--phone-top-text); font-weight: 740; }
+  #ep .ep-portal-name span { margin-left: .4rem; color: #d6e6f5; font-size: .8rem; font-weight: 500; }
+  #ep .ep-facts { margin: 0; padding: .3rem .9rem; }
+  #ep .ep-facts > div { display: flex; flex-wrap: wrap; gap: .1rem .8rem; padding: .35rem 0; border-bottom: 1px solid var(--phone-border); }
+  #ep .ep-facts > div:last-child { border-bottom: 0; }
+  #ep .ep-facts dt { flex: 0 0 9.5rem; color: var(--phone-muted); font-size: .9rem; }
+  #ep .ep-facts dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+  #ep .ep-mono { font-family: Menlo, 'Courier New', monospace; letter-spacing: .02em; }
+  #ep .ep-meds { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--phone-border); }
+  #ep .ep-meds li { display: grid; gap: .1rem; padding: .7rem .9rem; border-bottom: 1px solid var(--phone-border); background: var(--phone-subtle); }
+  #ep .ep-meds li:last-child { border-bottom: 0; }
+  #ep .ep-boxes { color: var(--phone-muted); font-size: .9rem; }
+  #ep fieldset { min-inline-size: 0; margin: 0 0 .8rem; padding: .6rem .8rem; border: 1px solid var(--phone-border); border-radius: 12px; }
+  #ep legend { padding-inline: .3rem; font-weight: 700; }
+  #ep .ep-option { display: flex; gap: .6rem; align-items: center; min-height: 44px; cursor: pointer; }
+  #ep .ep-option input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--phone-accent); }
+  #ep .ep-q-feedback { margin: .2rem 0 0; font-weight: 650; }
+  #ep .ep-q-feedback:empty { display: none; }
+  #ep .ep-q-feedback.ok { color: var(--phone-success); }
+  #ep .ep-q-feedback.bad, #ep .ep-error { color: var(--phone-danger); }
+  #ep .ep-error { margin: .3rem 0 0; font-weight: 650; }
+  #ep .ep-error:empty { display: none; }
+  #ep .ep-bubble { margin: 0 0 .8rem; padding: .7rem .9rem; border-radius: 14px 14px 14px 4px; background: var(--phone-accent-soft); border: 1px solid var(--phone-border); }
+  #ep .ep-bubble.ok { background: var(--phone-success-soft); }
+  #ep .ep-who { display: block; color: var(--phone-muted); font-size: .8rem; font-weight: 700; }
+  #ep label { display: block; margin-bottom: .3rem; font-weight: 700; }
+  #ep input[type="text"], #ep input[type="time"], #ep input[type="date"], #ep select {
+    box-sizing: border-box; width: 100%; min-height: 48px; padding: .5rem .7rem; border: 2px solid var(--phone-border); border-radius: 10px;
+    background: var(--phone-surface); color: var(--phone-text); font: inherit;
+  }
+  #ep input[aria-invalid="true"] { border-color: var(--phone-danger); }
+  #ep .ep-field { margin-bottom: .9rem; }
+  #ep .ep-table { width: 100%; margin: 0 0 1rem; border-collapse: collapse; font-size: .92rem; }
+  #ep .ep-table caption { padding: .3rem 0; text-align: left; font-weight: 740; }
+  #ep .ep-table th, #ep .ep-table td { padding: .4rem .35rem; border-bottom: 1px solid var(--phone-border); text-align: left; vertical-align: top; }
+  #ep .ep-table thead th { color: var(--phone-muted); font-size: .8rem; }
+  #ep .ep-table td { text-align: right; white-space: nowrap; }
+  #ep .ep-table tfoot th { text-align: left; }
+  #ep .ep-preview { margin: 0 0 .9rem; padding: .7rem .9rem; border: 1px dashed var(--phone-border); border-radius: 12px; }
+  #ep .ep-preview ul { margin: 0; padding-left: 1.2rem; }
+  #ep .ep-empty { list-style: none; margin-left: -1.2rem; color: var(--phone-muted); }
+  #ep :focus-visible, #ep h2:focus, #ep .ep-feedback:focus { outline: 3px solid var(--phone-focus); outline-offset: 2px; }
+  #ep h2:focus:not(:focus-visible), #ep .ep-feedback:focus:not(:focus-visible) { outline: none; }
+  @media (max-width: 420px) {
+    #ep .ep-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #ep .ep-step-now { display: block; }
+    #ep .ep-panel { padding: .9rem .8rem; }
+    #ep .ep-list { margin-inline: -.8rem; }
+    #ep .ep-button { width: 100%; }
+    #ep .ep-facts dt { flex-basis: 100%; }
+  }
+  @media (prefers-color-scheme: dark) { #ep { color-scheme: dark; } }
+  @media (prefers-reduced-motion: no-preference) {
+    #ep .ep-row, #ep .ep-button { transition: background-color .15s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #ep * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>

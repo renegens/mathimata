@@ -23,3 +23,8 @@ total on it (26,91 €) is computed in `src/lib/shop.ts` (`targetCents()`), so c
 The lesson 30 note (`rantevou-giatrou`) is printed the same way. The patient, the practice AMKA (11 digits with a
 deliberately wrong check digit) and the phone number (`6900000…`) are fictional. The correct slots for its two tasks come
 from the slot data in `src/lib/doctor.ts` (`taskOneSlots()`, `firstAfterFive()`), so change the note and the data together.
+
+The lesson 31 sheet (`syntagi-odigies`) is printed the same way. The patient, the practice AMKA and the phone number are the
+same fictional data as lesson 30. The medicines, the prescription code, the prices and the amounts in the lesson come from
+`src/lib/eprescription.ts` (`MEDICINES`, `patientPaysCents()`, `MORNING_END`); the sheet itself only gives the tasks, the start
+date and the 08:00 time, so change both together if the start date or time changes.

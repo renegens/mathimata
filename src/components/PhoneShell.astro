@@ -8,8 +8,10 @@ interface Props {
   heading: string;
   intro: string;
   lessonHref: string;
+  pdfHref?: string;
+  pdfTitle?: string;
 }
-const { title, description, heading, intro, lessonHref } = Astro.props;
+const { title, description, heading, intro, lessonHref, pdfHref, pdfTitle = 'Οδηγίες άσκησης' } = Astro.props;
 ---
 <Base title={title} description={description} theme="adults" bodyClass="phone-page" footer={false} siteBar={false}>
   <div class="phone-app">
@@ -24,6 +26,13 @@ const { title, description, heading, intro, lessonHref } = Astro.props;
       <header class="page-heading">
         <h1>{heading}</h1>
         <p>{intro}</p>
+        {pdfHref && (
+          <p class="phone-pdf">
+            {pdfTitle}:
+            <a href={pdfHref} target="_blank" rel="noopener">Άνοιγμα PDF <span aria-hidden="true">↗</span><span class="visually-hidden"> (νέα καρτέλα)</span></a>
+            <a href={pdfHref} download>Λήψη PDF</a>
+          </p>
+        )}
       </header>
 
       <div class="phone-frame">
@@ -113,6 +122,9 @@ const { title, description, heading, intro, lessonHref } = Astro.props;
     border-radius: 1.2rem;
     overflow: hidden;
   }
+  .phone-pdf { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin: .7rem 0 0; font-size: .95rem; font-weight: 650; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .phone-pdf a { color: var(--phone-accent); padding-block: .3rem; }
   .phone-note { margin: 1.1rem 0 0; color: var(--phone-muted); font-size: .875rem; }
 
   @media (max-width: 480px) {

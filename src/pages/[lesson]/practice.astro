@@ -9,6 +9,7 @@ import ShopShell from '../../components/ShopShell.astro';
 import OnlineShopPractice from '../../components/OnlineShopPractice.astro';
 import HealthShell from '../../components/HealthShell.astro';
 import DoctorBookingPractice from '../../components/DoctorBookingPractice.astro';
+import EPrescriptionPractice from '../../components/EPrescriptionPractice.astro';
 import RfPaymentPractice from '../../components/RfPaymentPractice.astro';
 import { adultLessons, SIM_EXERCISES } from '../../lib/content';
 import { url } from '../../lib/url';
@@ -79,4 +80,11 @@ const accounts = [
     lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Σημείωμα ραντεβού">
     <DoctorBookingPractice />
   </HealthShell>
+)}
+{exercise === 'e-prescription' && (
+  <PhoneShell title="Η ηλεκτρονική συνταγή στο κινητό · Εκπαιδευτικό κινητό" description="Εκπαιδευτική προσομοίωση: βρες τη σωστή ηλεκτρονική συνταγή στα μηνύματα, διάβασε τη δοσολογία, πήγαινε στο φαρμακείο και βάλε υπενθύμιση."
+    heading="Η ηλεκτρονική συνταγή στο κινητό" intro="Βρες τη σωστή συνταγή, διάβασε πώς παίρνεις τα φάρμακα, πήγαινε στο φαρμακείο και βάλε υπενθύμιση."
+    lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Οδηγίες άσκησης">
+    <EPrescriptionPractice />
+  </PhoneShell>
 )}
