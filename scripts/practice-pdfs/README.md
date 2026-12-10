@@ -15,3 +15,7 @@ Open the result and check that it has one page and the text is correct.
 
 The lesson 28 card (`karta-exaskisis-dilosis`) is printed the same way. Its user name, password, phone number
 (`6900000…`), names and school are fictional practice data.
+
+The lesson 29 list (`lista-agoras`) is printed the same way. The shop, the people, the practice card
+(`4242 4242 4242 4242`, a well-known test number) and the phone number (`6900000…`) are fictional. The target
+total on it (26,91 €) is computed in `src/lib/shop.ts` (`targetCents()`), so change both together.

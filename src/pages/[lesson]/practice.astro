@@ -5,6 +5,8 @@ import ScamCheckPractice from '../../components/ScamCheckPractice.astro';
 import IbanTransferPractice from '../../components/IbanTransferPractice.astro';
 import PortalShell from '../../components/PortalShell.astro';
 import DeclarationPractice from '../../components/DeclarationPractice.astro';
+import ShopShell from '../../components/ShopShell.astro';
+import OnlineShopPractice from '../../components/OnlineShopPractice.astro';
 import RfPaymentPractice from '../../components/RfPaymentPractice.astro';
 import { adultLessons, SIM_EXERCISES } from '../../lib/content';
 import { url } from '../../lib/url';
@@ -61,4 +63,11 @@ const accounts = [
     lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Κάρτα εξάσκησης">
     <DeclarationPractice />
   </PortalShell>
+)}
+{exercise === 'online-shop' && (
+  <ShopShell title="Πλατεία · Αγορά βραστήρα" description="Εκπαιδευτική προσομοίωση αγοράς από ηλεκτρονικό κατάστημα, με παγίδες που πρέπει να προσέξεις."
+    heading="Αγορά βραστήρα" intro="Αγόρασε τον βραστήρα της λίστας αγοράς και πρόσεξε τι προστίθεται στο καλάθι."
+    lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Λίστα αγοράς">
+    <OnlineShopPractice />
+  </ShopShell>
 )}

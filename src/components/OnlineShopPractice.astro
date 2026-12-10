@@ -1,0 +1,880 @@
+---
+import { PRODUCTS, formatEuro, formatLiters, LIST } from '../lib/shop';
+// Fictional kettles from fictional brands. Only one fits the shopping list in the PDF.
+---
+
+<section id="shop-practice" class="practice" aria-label="Αγορά από ηλεκτρονικό κατάστημα">
+  <ol class="steps" role="list" aria-label="Βήματα αγοράς">
+    <li data-stage="shop-products" aria-current="step"><span class="step-number">1</span><span class="step-label">Προϊόντα</span></li>
+    <li data-stage="shop-cart"><span class="step-number">2</span><span class="step-label">Καλάθι</span></li>
+    <li data-stage="shop-shipping"><span class="step-number">3</span><span class="step-label">Αποστολή</span></li>
+    <li data-stage="shop-payment"><span class="step-number">4</span><span class="step-label">Πληρωμή</span></li>
+    <li data-stage="shop-approval"><span class="step-number">5</span><span class="step-label">Έγκριση</span></li>
+    <li data-stage="shop-order"><span class="step-number">6</span><span class="step-label">Παραγγελία</span></li>
+  </ol>
+  <p id="shop-step-now" class="step-now" aria-hidden="true">Βήμα 1 από 6 · Προϊόντα</p>
+
+  <div class="practice-body">
+    <p id="shop-unavailable" class="unavailable">
+      Η άσκηση χρειάζεται ενεργή JavaScript στο πρόγραμμα περιήγησης.
+    </p>
+
+    <div id="shop-products">
+      <h2 id="shop-products-title" tabindex="-1">Βραστήρες νερού</h2>
+      <p class="lead">Διάλεξε το προϊόν που ταιριάζει με όλα όσα γράφει η λίστα αγοράς. Διάβασε προσεκτικά τα στοιχεία κάθε προϊόντος.</p>
+      <p class="urgency" aria-hidden="true">Μόνο 2 τεμάχια! Η προσφορά λήγει σε <strong id="shop-urgency-time">04:59</strong></p>
+      <p class="visually-hidden">Μήνυμα του καταστήματος: «Μόνο 2 τεμάχια! Η προσφορά λήγει σύντομα».</p>
+      <fieldset id="shop-products-fields" disabled>
+        <ul class="products" role="list">
+          {PRODUCTS.map((p) => (
+            <li class="product">
+              <h3>{p.name}</h3>
+              <dl class="facts">
+                <div><dt>Χωρητικότητα</dt><dd>{formatLiters(p.litersTenths)}</dd></div>
+                <div><dt>Τιμή</dt><dd class="price">{formatEuro(p.priceCents)}</dd></div>
+                <div><dt>Αυτόματο σβήσιμο</dt><dd>{p.autoOff ? 'Ναι' : 'Όχι'}</dd></div>
+                <div><dt>Αξιολόγηση</dt><dd>{p.rating} / 5 ({p.reviews} κριτικές)</dd></div>
+              </dl>
+              <button class="button add-product" type="button" data-product={p.id} aria-label={`Προσθήκη στο καλάθι: ${p.name}`}>Προσθήκη στο καλάθι</button>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+    </div>
+
+    <form id="shop-cart" autocomplete="off" novalidate hidden>
+      <h2 id="shop-cart-title" tabindex="-1">Καλάθι</h2>
+      <p class="lead">Έλεγξε το προϊόν, την ποσότητα και ό,τι έχει προστεθεί. Διάβασε τα τετραγωνάκια πριν συνεχίσεις.</p>
+      <div class="cart-line">
+        <div>
+          <p class="cart-name" id="shop-cart-name"></p>
+          <p class="cart-facts" id="shop-cart-facts"></p>
+        </div>
+        <div class="field qty">
+          <label for="shop-qty">Ποσότητα</label>
+          <input id="shop-qty" type="number" min="1" max="9" value="1" inputmode="numeric" aria-describedby="shop-cart-error" />
+        </div>
+      </div>
+
+      <div class="options">
+        <label class="check"><input id="shop-warranty" type="checkbox" checked /> <span>Επέκταση εγγύησης 2 ετών <strong>+{formatEuro(LIST.warrantyCents)}</strong></span></label>
+        <label class="check"><input id="shop-newsletter" type="checkbox" checked /> <span>Θέλω να λαμβάνω προσφορές στο email μου</span></label>
+      </div>
+
+      <div class="field coupon">
+        <label for="shop-coupon">Κωδικός κουπονιού</label>
+        <div class="inline">
+          <input id="shop-coupon" type="text" autocapitalize="characters" spellcheck="false" aria-describedby="shop-coupon-msg" />
+          <button id="shop-coupon-apply" class="button secondary" type="button">Εφαρμογή</button>
+        </div>
+        <p id="shop-coupon-msg" class="field-note" aria-live="polite"></p>
+      </div>
+
+      <dl class="totals" data-totals aria-live="polite" aria-label="Σύνολα"></dl>
+      <div id="shop-cart-error" class="problem" role="alert" tabindex="-1" hidden></div>
+      <div class="actions">
+        <button class="button" type="submit">Συνέχεια</button>
+        <button id="shop-cart-back" class="button secondary" type="button">Αλλαγή προϊόντος</button>
+      </div>
+    </form>
+
+    <form id="shop-shipping" autocomplete="off" novalidate hidden>
+      <h2 id="shop-shipping-title" tabindex="-1">Αποστολή</h2>
+      <p class="lead">Γράψε τη διεύθυνση παράδοσης από τη λίστα αγοράς και διάλεξε τον τρόπο αποστολής.</p>
+      <div class="fields">
+        <div class="field">
+          <label for="shop-name">Ονοματεπώνυμο</label>
+          <input id="shop-name" type="text" autocomplete="off" aria-describedby="shop-name-error" />
+          <p id="shop-name-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="shop-street">Οδός και αριθμός</label>
+          <input id="shop-street" type="text" autocomplete="off" aria-describedby="shop-street-error" />
+          <p id="shop-street-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="shop-postcode">Ταχυδρομικός κώδικας</label>
+          <input id="shop-postcode" type="text" inputmode="numeric" autocomplete="off" aria-describedby="shop-postcode-error" />
+          <p id="shop-postcode-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="shop-city">Πόλη</label>
+          <input id="shop-city" type="text" autocomplete="off" aria-describedby="shop-city-error" />
+          <p id="shop-city-error" class="field-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="shop-phone">Κινητό</label>
+          <input id="shop-phone" type="text" inputmode="tel" autocomplete="off" aria-describedby="shop-phone-error" />
+          <p id="shop-phone-error" class="field-error" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <fieldset class="delivery">
+        <legend>Τρόπος αποστολής</legend>
+        <label class="radio"><input type="radio" name="shop-delivery" id="shop-express" value="express" checked /> <span>Express αύριο <strong>+{formatEuro(LIST.expressCents)}</strong></span></label>
+        <label class="radio"><input type="radio" name="shop-delivery" id="shop-standard" value="standard" /> <span>Κανονική, 2–4 ημέρες, <strong>δωρεάν</strong></span></label>
+      </fieldset>
+
+      <dl class="totals" data-totals aria-live="polite" aria-label="Σύνολα"></dl>
+      <div class="actions">
+        <button class="button" type="submit">Συνέχεια στην πληρωμή</button>
+        <button id="shop-shipping-back" class="button secondary" type="button">Πίσω στο καλάθι</button>
+      </div>
+    </form>
+
+    <form id="shop-payment" autocomplete="off" novalidate hidden>
+      <h2 id="shop-payment-title" tabindex="-1">Πληρωμή με κάρτα</h2>
+      <p class="lead">Χρησιμοποίησε την κάρτα εξάσκησης από τη λίστα. Είναι δοκιμαστική κάρτα, όχι πραγματική.</p>
+      <dl class="totals" data-totals aria-live="polite" aria-label="Σύνολα"></dl>
+      <div id="shop-mismatch" class="problem" role="alert" tabindex="-1" hidden>
+        <p id="shop-mismatch-text"></p>
+        <button id="shop-mismatch-cart" class="button secondary" type="button">Πίσω στο καλάθι</button>
+      </div>
+      <p id="shop-pay-message" class="problem" role="alert" tabindex="-1" hidden></p>
+      <fieldset id="shop-payment-fields">
+        <div class="fields">
+          <div class="field wide">
+            <label for="shop-card">Αριθμός κάρτας</label>
+            <input id="shop-card" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="0000 0000 0000 0000" aria-describedby="shop-card-hint shop-card-error" />
+            <p id="shop-card-hint" class="hint-text" aria-live="polite"></p>
+            <p id="shop-card-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="shop-expiry">Λήξη (ΜΜ/ΕΕ)</label>
+            <input id="shop-expiry" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="ΜΜ/ΕΕ" aria-describedby="shop-expiry-error" />
+            <p id="shop-expiry-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="shop-cvv">CVV (3 ψηφία πίσω από την κάρτα)</label>
+            <input id="shop-cvv" type="password" inputmode="numeric" autocomplete="off" maxlength="3" aria-describedby="shop-cvv-error" />
+            <p id="shop-cvv-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="field wide">
+            <label for="shop-holder">Όνομα στην κάρτα</label>
+            <input id="shop-holder" type="text" autocomplete="off" aria-describedby="shop-holder-error" />
+            <p id="shop-holder-error" class="field-error" aria-live="polite"></p>
+          </div>
+        </div>
+      </fieldset>
+      <div class="actions">
+        <button id="shop-pay" class="button" type="submit">Συνέχεια στην έγκριση</button>
+        <button id="shop-payment-back" class="button secondary" type="button">Πίσω στην αποστολή</button>
+      </div>
+    </form>
+
+    <div id="shop-approval" hidden>
+      <h2 id="shop-approval-title" tabindex="-1">Έγκριση από την τράπεζα</h2>
+      <p id="shop-approval-wait" class="wait">Η τράπεζα στέλνει αίτημα έγκρισης στην εφαρμογή σου…</p>
+      <p id="shop-approval-status" class="visually-hidden" role="status" aria-live="polite"></p>
+      <div id="shop-approval-card" class="bank-app" hidden>
+        <p class="bank-label">Προσομοίωση εφαρμογής τράπεζας στο κινητό σου</p>
+        <div class="bank-card">
+          <p class="bank-from"><strong>Ακτή</strong><span>τώρα</span></p>
+          <h3>Έγκριση πληρωμής</h3>
+          <dl>
+            <div><dt>Κατάστημα</dt><dd>Πλατεία (plateia.example)</dd></div>
+            <div><dt>Ποσό</dt><dd id="shop-approval-amount" class="bank-amount"></dd></div>
+            <div><dt>Κάρτα</dt><dd>•••• 4242</dd></div>
+          </dl>
+          <p class="bank-note">Έλεγξε ότι το κατάστημα και το ποσό είναι αυτά που περιμένεις. Αλλιώς πάτησε «Απόρριψη».</p>
+          <div class="bank-actions">
+            <button id="shop-approve" class="button bank-yes" type="button">Έγκριση</button>
+            <button id="shop-reject" class="button bank-no" type="button">Απόρριψη</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="shop-order" hidden>
+      <div class="success-result">
+        <span class="success-mark" aria-hidden="true">✓</span>
+        <h2 id="shop-order-title" tabindex="-1">Η παραγγελία καταχωρήθηκε (προσομοίωση)</h2>
+      </div>
+      <article id="shop-summary" class="paper" aria-label="Σύνοψη παραγγελίας">
+        <p class="paper-sim">Εκπαιδευτικό δείγμα · καμία πραγματική παραγγελία</p>
+        <h3>Σύνοψη παραγγελίας</h3>
+        <dl class="paper-person">
+          <div><dt>Κατάστημα</dt><dd>Πλατεία (plateia.example)</dd></div>
+          <div><dt>Αριθμός παραγγελίας</dt><dd id="shop-order-number"></dd></div>
+          <div><dt>Προϊόν</dt><dd id="shop-order-product"></dd></div>
+          <div><dt>Παράδοση σε</dt><dd id="shop-order-address"></dd></div>
+          <div><dt>Εκτιμώμενη παράδοση</dt><dd id="shop-order-delivery"></dd></div>
+          <div><dt>Πληρωμή</dt><dd>Κάρτα •••• 4242</dd></div>
+        </dl>
+        <dl class="totals paper-totals" id="shop-order-totals" data-totals aria-label="Σύνολα παραγγελίας"></dl>
+      </article>
+
+      <fieldset id="shop-quiz" class="quiz">
+        <legend>Μέχρι πότε μπορείς να επιστρέψεις το προϊόν χωρίς λόγο;</legend>
+        <label class="radio"><input type="radio" name="shop-return" value="7" /> <span>7 ημέρες</span></label>
+        <label class="radio"><input type="radio" name="shop-return" value="14" /> <span>14 ημέρες</span></label>
+        <label class="radio"><input type="radio" name="shop-return" value="30" /> <span>30 ημέρες</span></label>
+        <div class="actions quiz-actions"><button id="shop-quiz-check" class="button secondary" type="button">Έλεγχος απάντησης</button></div>
+        <p id="shop-quiz-feedback" class="feedback" role="status" aria-live="polite"></p>
+      </fieldset>
+
+      <div class="actions">
+        <button id="shop-print" class="button" type="button">Εκτύπωση</button>
+        <button id="shop-reset" class="button secondary" type="button">Νέα αγορά</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    PRODUCTS, LIST, addressMismatches, computeTotals, couponPercent, digitsOnly, failedRequirements, formatCardNumber,
+    formatEuro, formatExpiry, formatLiters, luhnValid, parseExpiry, sameExpiry, sameName, targetCents,
+  } from '../lib/shop';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = $('shop-practice');
+  const steps = [...root.querySelectorAll<HTMLElement>('[data-stage]')];
+  const stepNow = $('shop-step-now');
+  const productsPanel = $('shop-products');
+  const cartForm = $<HTMLFormElement>('shop-cart');
+  const shippingForm = $<HTMLFormElement>('shop-shipping');
+  const paymentForm = $<HTMLFormElement>('shop-payment');
+  const approval = $('shop-approval');
+  const order = $('shop-order');
+  const panels = [productsPanel, cartForm, shippingForm, paymentForm, approval, order];
+
+  const qtyInput = $<HTMLInputElement>('shop-qty');
+  const warrantyBox = $<HTMLInputElement>('shop-warranty');
+  const couponInput = $<HTMLInputElement>('shop-coupon');
+  const couponMsg = $('shop-coupon-msg');
+  const cartError = $('shop-cart-error');
+  const expressRadio = $<HTMLInputElement>('shop-express');
+  const mismatch = $('shop-mismatch');
+  const payMessage = $('shop-pay-message');
+  const paymentFields = $<HTMLFieldSetElement>('shop-payment-fields');
+  const payButton = $<HTMLButtonElement>('shop-pay');
+  const cardInput = $<HTMLInputElement>('shop-card');
+  const cardHint = $('shop-card-hint');
+  const expiryInput = $<HTMLInputElement>('shop-expiry');
+  const cvvInput = $<HTMLInputElement>('shop-cvv');
+  const holderInput = $<HTMLInputElement>('shop-holder');
+  const approvalWait = $('shop-approval-wait');
+  const approvalCard = $('shop-approval-card');
+  const approvalStatus = $('shop-approval-status');
+  const urgencyTime = $('shop-urgency-time');
+  const quizFeedback = $('shop-quiz-feedback');
+
+  const target = targetCents();
+  const approvalDelayMs = 1500;
+  const urgencySeconds = 299;
+
+  let productId: string | null = null;
+  let shippingKnown = false; // the cart does not show delivery costs until the shipping step has been reached
+  let percentOff = 0;
+  let approvalTimer: number | undefined;
+  let urgencyTimer: number | undefined;
+  let urgencyLeft = urgencySeconds;
+
+  const fieldPairs: Record<string, [HTMLInputElement, HTMLElement]> = {};
+  for (const name of ['name', 'phone', 'street', 'postcode', 'city']) {
+    fieldPairs[name] = [$<HTMLInputElement>(`shop-${name}`), $(`shop-${name}-error`)];
+  }
+  const payPairs: [HTMLInputElement, HTMLElement][] = [
+    [cardInput, $('shop-card-error')], [expiryInput, $('shop-expiry-error')], [cvvInput, $('shop-cvv-error')], [holderInput, $('shop-holder-error')],
+  ];
+
+  function showError(input: HTMLElement, error: HTMLElement, message: string) {
+    error.textContent = message;
+    if (message) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  const product = () => PRODUCTS.find((p) => p.id === productId) ?? null;
+  function quantity() {
+    const n = Number(qtyInput.value);
+    return Number.isInteger(n) && n >= 1 ? n : 1;
+  }
+  function totals() {
+    const p = product();
+    return computeTotals({ unitCents: p?.priceCents ?? 0, quantity: quantity(), percentOff, warranty: warrantyBox.checked, express: shippingKnown && expressRadio.checked });
+  }
+
+  function renderTotals() {
+    const t = totals();
+    const rows: [string, string, boolean?][] = [['Προϊόντα', formatEuro(t.subtotal)]];
+    if (t.discount > 0) rows.push([`Έκπτωση κουπονιού (${percentOff}%)`, `−${formatEuro(t.discount)}`]);
+    if (t.warranty > 0) rows.push(['Επέκταση εγγύησης 2 ετών', formatEuro(t.warranty)]);
+    rows.push(['Αποστολή', !shippingKnown ? 'Στο επόμενο βήμα' : t.shipping > 0 ? `${formatEuro(t.shipping)} (Express)` : 'Δωρεάν']);
+    rows.push(['Σύνολο', formatEuro(t.total), true]);
+    for (const dl of root.querySelectorAll<HTMLElement>('[data-totals]')) {
+      dl.replaceChildren(...rows.map(([term, value, strong]) => {
+        const row = document.createElement('div');
+        if (strong) row.className = 'grand';
+        const dt = document.createElement('dt');
+        dt.textContent = term;
+        const dd = document.createElement('dd');
+        dd.textContent = value;
+        row.append(dt, dd);
+        return row;
+      }));
+    }
+  }
+
+  function showStage(stage: HTMLElement, focusTarget: HTMLElement | null) {
+    panels.forEach((panel) => { panel.hidden = panel !== stage; });
+    steps.forEach((step, index) => {
+      if (step.dataset.stage === stage.id) {
+        step.setAttribute('aria-current', 'step');
+        stepNow.textContent = `Βήμα ${index + 1} από ${steps.length} · ${step.querySelector('.step-label')?.textContent ?? ''}`;
+      } else {
+        step.removeAttribute('aria-current');
+      }
+    });
+    renderTotals();
+    focusTarget?.focus();
+  }
+
+  function stopApproval() {
+    window.clearTimeout(approvalTimer);
+    approvalTimer = undefined;
+  }
+
+  // The urgency banner is a pure decoration: its countdown just starts again from the top.
+  function startUrgency() {
+    window.clearInterval(urgencyTimer);
+    urgencyLeft = urgencySeconds;
+    const paint = () => {
+      urgencyTime.textContent = `${String(Math.floor(urgencyLeft / 60)).padStart(2, '0')}:${String(urgencyLeft % 60).padStart(2, '0')}`;
+    };
+    paint();
+    urgencyTimer = window.setInterval(() => {
+      urgencyLeft = urgencyLeft <= 0 ? urgencySeconds : urgencyLeft - 1;
+      paint();
+    }, 1000);
+  }
+
+  // 1 Products
+  for (const button of root.querySelectorAll<HTMLButtonElement>('.add-product')) {
+    button.addEventListener('click', () => {
+      productId = button.dataset.product ?? null;
+      const p = product();
+      if (!p) return;
+      $('shop-cart-name').textContent = p.name;
+      $('shop-cart-facts').textContent =
+        `${formatLiters(p.litersTenths)} · ${formatEuro(p.priceCents)} · Αυτόματο σβήσιμο: ${p.autoOff ? 'Ναι' : 'Όχι'}`;
+      cartError.hidden = true;
+      showStage(cartForm, $('shop-cart-title'));
+    });
+  }
+
+  // 2 Cart
+  function applyCoupon() {
+    const value = couponInput.value;
+    if (value.trim() === '') {
+      percentOff = 0;
+      showError(couponInput, couponMsg, 'Γράψε πρώτα τον κωδικό του κουπονιού.');
+    } else {
+      percentOff = couponPercent(value);
+      showError(couponInput, couponMsg, percentOff > 0 ? '' : 'Ο κωδικός δεν ισχύει. Έλεγξε τα γράμματα και τους αριθμούς.');
+      if (percentOff > 0) couponMsg.textContent = `Ο κωδικός εφαρμόστηκε: έκπτωση ${percentOff}% στα προϊόντα.`;
+    }
+    couponMsg.classList.toggle('ok', percentOff > 0);
+    renderTotals();
+  }
+  $('shop-coupon-apply').addEventListener('click', applyCoupon);
+  couponInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); applyCoupon(); }
+  });
+  couponInput.addEventListener('input', () => {
+    percentOff = 0;
+    couponMsg.textContent = '';
+    couponMsg.classList.remove('ok');
+    couponInput.removeAttribute('aria-invalid');
+    renderTotals();
+  });
+  qtyInput.addEventListener('input', () => { cartError.hidden = true; renderTotals(); });
+  warrantyBox.addEventListener('change', renderTotals);
+  $('shop-cart-back').addEventListener('click', () => showStage(productsPanel, $('shop-products-title')));
+
+  function showProblem(box: HTMLElement, intro: string, items: string[] = []) {
+    box.replaceChildren();
+    const p = document.createElement('p');
+    p.textContent = intro;
+    box.append(p);
+    if (items.length) {
+      const ul = document.createElement('ul');
+      for (const item of items) {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ul.append(li);
+      }
+      box.append(ul);
+    }
+    box.hidden = false;
+    box.focus();
+  }
+
+  cartForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const p = product();
+    if (!p) return;
+    const raw = Number(qtyInput.value);
+    if (!Number.isInteger(raw) || raw !== 1) {
+      qtyInput.setAttribute('aria-invalid', 'true');
+      showProblem(cartError, 'Η λίστα αγοράς ζητά ένα τεμάχιο. Άλλαξε την ποσότητα σε 1.');
+      qtyInput.focus();
+      return;
+    }
+    qtyInput.removeAttribute('aria-invalid');
+    const problems = failedRequirements(p);
+    if (problems.length) {
+      showProblem(cartError, `Το προϊόν «${p.name}» δεν ταιριάζει με τη λίστα αγοράς:`, problems);
+      return;
+    }
+    cartError.hidden = true;
+    shippingKnown = true;
+    showStage(shippingForm, $('shop-shipping-title'));
+  });
+
+  // 3 Shipping
+  for (const [input, error] of Object.values(fieldPairs)) input.addEventListener('input', () => showError(input, error, ''));
+  for (const radio of root.querySelectorAll<HTMLInputElement>('input[name="shop-delivery"]')) radio.addEventListener('change', renderTotals);
+  $('shop-shipping-back').addEventListener('click', () => showStage(cartForm, $('shop-cart-title')));
+  shippingForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const entered = {
+      name: fieldPairs.name[0].value, street: fieldPairs.street[0].value, postcode: fieldPairs.postcode[0].value,
+      city: fieldPairs.city[0].value, phone: fieldPairs.phone[0].value,
+    };
+    const messages: Record<string, string> = {
+      name: 'Το όνομα δεν είναι αυτό της λίστας αγοράς.',
+      street: 'Η οδός και ο αριθμός δεν είναι αυτά της λίστας αγοράς.',
+      postcode: 'Ο ταχυδρομικός κώδικας δεν είναι αυτός της λίστας αγοράς.',
+      city: 'Η πόλη δεν είναι αυτή της λίστας αγοράς.',
+      phone: 'Το κινητό δεν είναι αυτό της λίστας αγοράς.',
+    };
+    const bad = addressMismatches(entered);
+    let first: HTMLInputElement | null = null;
+    for (const [name, [input, error]] of Object.entries(fieldPairs)) {
+      const empty = input.value.trim() === '';
+      const isBad = bad.includes(name as keyof typeof entered);
+      showError(input, error, empty ? 'Συμπλήρωσε αυτό το πεδίο.' : isBad ? messages[name] : '');
+      if (isBad && !first) first = input;
+    }
+    if (first) { first.focus(); return; }
+    showStage(paymentForm, $('shop-payment-title'));
+    enterPayment();
+  });
+
+  // 4 Payment
+  function enterPayment() {
+    const t = totals();
+    const blocked = t.total !== target;
+    mismatch.hidden = !blocked;
+    $('shop-mismatch-text').textContent =
+      `Το σύνολο είναι ${formatEuro(t.total)}, η λίστα λέει ${formatEuro(target)}. Θέλεις να ελέγξεις το καλάθι;`;
+    paymentFields.disabled = blocked;
+    payButton.disabled = blocked;
+    payMessage.hidden = true;
+  }
+  $('shop-mismatch-cart').addEventListener('click', () => showStage(cartForm, $('shop-cart-title')));
+  $('shop-payment-back').addEventListener('click', () => showStage(shippingForm, $('shop-shipping-title')));
+
+  cardInput.addEventListener('input', () => {
+    const caret = cardInput.selectionStart ?? cardInput.value.length;
+    const digitsBefore = digitsOnly(cardInput.value.slice(0, caret)).length;
+    cardInput.value = formatCardNumber(cardInput.value);
+    // Keep the caret after the same digit, so editing in the middle works.
+    let pos = 0;
+    let seen = 0;
+    while (pos < cardInput.value.length && seen < digitsBefore) { if (/\d/.test(cardInput.value[pos])) seen += 1; pos += 1; }
+    cardInput.setSelectionRange(pos, pos);
+    showError(cardInput, $('shop-card-error'), '');
+    const digits = digitsOnly(cardInput.value);
+    cardHint.textContent = digits.length === 16
+      ? luhnValid(digits) ? 'Ο αριθμός φαίνεται σωστός.' : 'Ο αριθμός δεν περνά τον έλεγχο ψηφίων: κάποιο ψηφίο είναι λάθος.'
+      : digits.length > 0 ? `${digits.length} από 16 ψηφία.` : '';
+  });
+  expiryInput.addEventListener('input', () => {
+    if (!/[^\d/ ]/.test(expiryInput.value) && !expiryInput.value.includes('/')) expiryInput.value = formatExpiry(expiryInput.value);
+    showError(expiryInput, $('shop-expiry-error'), '');
+  });
+  for (const input of [cvvInput, holderInput]) {
+    input.addEventListener('input', () => showError(input, $(`${input.id}-error`), ''));
+  }
+
+  paymentForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (totals().total !== target) { enterPayment(); mismatch.focus(); return; }
+    payMessage.hidden = true;
+    const digits = digitsOnly(cardInput.value);
+    const messages = ['', '', '', ''];
+    if (digits.length !== 16) messages[0] = digits.length === 0 ? 'Γράψε τον αριθμό της κάρτας.' : `Ο αριθμός έχει ${digits.length} ψηφία. Χρειάζονται 16.`;
+    else if (!luhnValid(digits)) messages[0] = 'Ο αριθμός της κάρτας δεν είναι έγκυρος: κάποιο ψηφίο είναι λάθος. Έλεγξέ τον ψηφίο προς ψηφίο.';
+    else if (digits !== LIST.card.number) messages[0] = 'Ο αριθμός είναι έγκυρος, αλλά δεν είναι της κάρτας εξάσκησης. Έλεγξε τη λίστα αγοράς.';
+    if (parseExpiry(expiryInput.value) === null) messages[1] = 'Γράψε τον μήνα και το έτος λήξης, π.χ. 12/29.';
+    else if (!sameExpiry(expiryInput.value, LIST.card.expiry)) messages[1] = 'Η λήξη δεν είναι αυτή της κάρτας εξάσκησης.';
+    if (!/^\d{3}$/.test(cvvInput.value)) messages[2] = 'Το CVV έχει 3 ψηφία.';
+    else if (cvvInput.value !== LIST.card.cvv) messages[2] = 'Αυτό το CVV δεν είναι της κάρτας εξάσκησης.';
+    if (holderInput.value.trim() === '') messages[3] = 'Γράψε το όνομα που φαίνεται στην κάρτα.';
+    else if (!sameName(holderInput.value, LIST.card.holder)) messages[3] = 'Το όνομα δεν είναι της κάρτας εξάσκησης. Γράψε το με λατινικά γράμματα, όπως στη λίστα.';
+    let first: HTMLInputElement | null = null;
+    payPairs.forEach(([input, error], index) => {
+      showError(input, error, messages[index]);
+      if (messages[index] && !first) first = input;
+    });
+    if (first) { (first as HTMLInputElement).focus(); return; }
+    showStage(approval, $('shop-approval-title'));
+    startApproval();
+  });
+
+  // 5 Approval (a simulated bank app)
+  function startApproval() {
+    stopApproval();
+    approvalCard.hidden = true;
+    approvalWait.hidden = false;
+    approvalStatus.textContent = '';
+    approvalTimer = window.setTimeout(() => {
+      $('shop-approval-amount').textContent = formatEuro(totals().total);
+      approvalWait.hidden = true;
+      approvalCard.hidden = false;
+      approvalStatus.textContent = `Έφτασε αίτημα έγκρισης από την εφαρμογή της τράπεζας για ${formatEuro(totals().total)}.`;
+      $('shop-approve').focus();
+    }, approvalDelayMs);
+  }
+  $('shop-reject').addEventListener('click', () => {
+    stopApproval();
+    showStage(paymentForm, null);
+    enterPayment();
+    showProblem(payMessage, 'Απέρριψες την πληρωμή. Δεν χρεώθηκες. Μπορείς να ελέγξεις τα στοιχεία και να δοκιμάσεις ξανά.');
+  });
+  $('shop-approve').addEventListener('click', () => {
+    stopApproval();
+    const p = product();
+    if (!p) return;
+    const t = totals();
+    $('shop-order-number').textContent = `ΠΛ-${String(100000 + Math.floor(Math.random() * 900000))}`;
+    $('shop-order-product').textContent = `${p.name} × ${quantity()}`;
+    $('shop-order-address').textContent =
+      `${LIST.address.name}, ${LIST.address.street}, ${LIST.address.postcode} ${LIST.address.city}`;
+    const day = (offset: number) => {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      return date.toLocaleDateString('el-GR', { weekday: 'long', day: 'numeric', month: 'long' });
+    };
+    $('shop-order-delivery').textContent = t.shipping > 0 ? `Αύριο, ${day(1)} (Express)` : `Από ${day(2)} έως ${day(4)}`;
+    showStage(order, $('shop-order-title'));
+  });
+
+  // 6 Order
+  $('shop-quiz-check').addEventListener('click', () => {
+    const chosen = root.querySelector<HTMLInputElement>('input[name="shop-return"]:checked');
+    quizFeedback.className = 'feedback';
+    if (!chosen) { quizFeedback.textContent = 'Διάλεξε μια απάντηση.'; return; }
+    if (chosen.value === '14') {
+      quizFeedback.classList.add('good');
+      quizFeedback.textContent = 'Σωστά. Σε αγορές από απόσταση στην ΕΕ έχεις 14 ημέρες από την παραλαβή για να υπαναχωρήσεις χωρίς να δώσεις λόγο, με ορισμένες εξαιρέσεις.';
+    } else {
+      quizFeedback.classList.add('bad');
+      quizFeedback.textContent = 'Όχι ακριβώς. Δοκίμασε ξανά και σκέψου πόσες ημέρες δίνει ο νόμος για αγορές από απόσταση.';
+    }
+  });
+  for (const radio of root.querySelectorAll('input[name="shop-return"]')) {
+    radio.addEventListener('change', () => { quizFeedback.textContent = ''; quizFeedback.className = 'feedback'; });
+  }
+  $('shop-print').addEventListener('click', () => window.print());
+  $('shop-reset').addEventListener('click', () => {
+    stopApproval();
+    productId = null;
+    percentOff = 0;
+    shippingKnown = false;
+    for (const form of [cartForm, shippingForm, paymentForm]) form.reset();
+    for (const radio of root.querySelectorAll<HTMLInputElement>('input[name="shop-return"]')) radio.checked = false;
+    for (const input of root.querySelectorAll<HTMLElement>('[aria-invalid]')) input.removeAttribute('aria-invalid');
+    for (const el of root.querySelectorAll<HTMLElement>('.field-error, .field-note, .hint-text, #shop-quiz-feedback')) el.textContent = '';
+    couponMsg.classList.remove('ok');
+    quizFeedback.className = 'feedback';
+    cartError.hidden = true;
+    mismatch.hidden = true;
+    payMessage.hidden = true;
+    approvalCard.hidden = true;
+    approvalWait.hidden = false;
+    approvalStatus.textContent = '';
+    for (const id of ['shop-order-number', 'shop-order-product', 'shop-order-address', 'shop-order-delivery', 'shop-approval-amount']) $(id).textContent = '';
+    paymentFields.disabled = false;
+    payButton.disabled = false;
+    startUrgency();
+    showStage(productsPanel, $('shop-products-title'));
+  });
+
+  $<HTMLFieldSetElement>('shop-products-fields').disabled = false;
+  $('shop-unavailable').hidden = true;
+  startUrgency();
+  renderTotals();
+</script>
+
+<style>
+  .practice {
+    min-width: 0;
+    border: 1px solid var(--shop-border);
+    border-radius: 16px;
+    background: var(--shop-surface);
+    color: var(--shop-text);
+  }
+  .practice [hidden] { display: none; }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--shop-border);
+    border-radius: 15px 15px 0 0;
+    background: var(--shop-subtle);
+    list-style: none;
+  }
+  .steps li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .3rem;
+    margin: 0;
+    padding: .7rem .2rem;
+    border-bottom: 3px solid transparent;
+    color: var(--shop-muted);
+    font-size: .8rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .steps li[aria-current="step"] {
+    border-bottom-color: var(--shop-accent);
+    background: var(--shop-accent-soft);
+    color: var(--shop-text);
+  }
+  .steps li:first-child { border-top-left-radius: inherit; }
+  .steps li:last-child { border-top-right-radius: inherit; }
+  .step-number {
+    display: grid;
+    flex: none;
+    width: 1.55rem;
+    height: 1.55rem;
+    place-items: center;
+    border: 1px solid var(--shop-input-border);
+    border-radius: 50%;
+  }
+  [aria-current="step"] .step-number {
+    border-color: var(--shop-accent);
+    background: var(--shop-accent);
+    color: var(--shop-on-accent);
+  }
+  .step-now { display: none; margin: 0; padding: .55rem 1rem 0; color: var(--shop-muted); font-size: .9rem; font-weight: 650; }
+
+  .practice-body { padding: clamp(1rem, 3.5vw, 2rem); }
+  .practice h2 { margin: 0 0 .6rem; font-size: clamp(1.15rem, 3.3vw, 1.4rem); line-height: 1.3; }
+  .lead { margin: 0 0 1.2rem; color: var(--shop-muted); }
+  .unavailable { padding: .65rem .85rem; border-radius: 8px; background: var(--shop-subtle); }
+
+  fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+  fieldset:disabled .button { cursor: default; opacity: .65; }
+
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .fields.single { grid-template-columns: minmax(0, 1fr); }
+
+  label { display: block; margin-bottom: .35rem; font-weight: 650; }
+  label.check { display: flex; align-items: center; gap: .5rem; margin: .55rem 0 0; font-weight: 500; }
+  label.check input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--shop-accent); }
+
+  input[type="text"], input[type="password"], textarea {
+    width: 100%;
+    min-height: 2.85rem;
+    box-sizing: border-box;
+    padding: .55rem .7rem;
+    border: 1px solid var(--shop-input-border);
+    border-radius: 8px;
+    background: var(--shop-surface);
+    color: var(--shop-text);
+    font: inherit;
+  }
+  textarea { resize: vertical; }
+  .practice :focus-visible, .practice h2:focus { outline: 2px solid var(--shop-focus); outline-offset: 3px; }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--shop-error); }
+
+  .hint-text { margin: .35rem 0 0; color: var(--shop-muted); font-size: .9rem; }
+  .field-error { margin: .35rem 0 0; color: var(--shop-error); font-size: .9rem; }
+  .field-error:empty { margin: 0; }
+  fieldset > .field-error { margin-top: .8rem; }
+
+  dt { color: var(--shop-muted); font-size: .85rem; }
+  dd { margin: 0; font-weight: 650; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+    margin-top: 1.25rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--shop-border);
+  }
+  .button {
+    min-height: 2.85rem;
+    padding: .55rem .9rem;
+    border: 1px solid var(--shop-accent);
+    border-radius: 8px;
+    background: var(--shop-accent);
+    color: var(--shop-on-accent);
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+  .button.secondary { border-color: var(--shop-input-border); background: var(--shop-surface); color: var(--shop-text); }
+  .button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; }
+
+  /* The paper always looks like paper, in light and dark mode. */
+  .paper {
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid #c9c4d8;
+    border-radius: 6px;
+    background: #fff;
+    color: #1b1b24;
+    box-shadow: 0 2px 10px rgb(0 0 0 / .12);
+  }
+  .paper h3 { margin: .3rem 0 1rem; font-size: 1.25rem; letter-spacing: .06em; text-align: center; }
+  .paper-sim { margin: 0; color: #5a5568; font-size: .8rem; font-weight: 650; text-align: center; }
+  .paper-person { margin: 0 0 1rem; }
+  .paper-person div { display: flex; flex-wrap: wrap; gap: 0 .5rem; padding: .15rem 0; }
+  .paper-person dt { min-width: 11rem; color: #4a4558; }
+  .paper-person dd { font-weight: 600; }
+  .paper-to { margin: 0 0 .8rem; }
+  .paper-body { margin: 0 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .paper-date { margin: 0; }
+  .code { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+
+  .success-result { padding: 1rem .75rem 1.25rem; text-align: center; }
+  .success-result h2 { margin: .7rem auto 0; }
+  .success-mark {
+    display: inline-grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid var(--shop-success);
+    border-radius: 50%;
+    color: var(--shop-success);
+    font-size: 1.25rem;
+    font-weight: 750;
+  }
+  .print-help { margin: 1rem 0 0; color: var(--shop-muted); font-size: .95rem; }
+
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .field.wide { grid-column: 1 / -1; }
+  .field .inline { display: flex; gap: .5rem; }
+  .field .inline input { flex: 1 1 auto; min-width: 0; }
+  .field-note { margin: .35rem 0 0; color: var(--shop-error); font-size: .9rem; }
+  .field-note:empty { margin: 0; }
+  .field-note.ok { color: var(--shop-success); font-weight: 650; }
+  input[type="number"] {
+    width: 100%; min-height: 2.85rem; box-sizing: border-box; padding: .55rem .7rem;
+    border: 1px solid var(--shop-input-border); border-radius: 8px; background: var(--shop-surface); color: var(--shop-text); font: inherit;
+  }
+  input[aria-invalid="true"] { border-color: var(--shop-error); }
+
+  .urgency {
+    margin: 0 0 1.1rem; padding: .6rem .85rem; border: 1px solid var(--shop-warn-text); border-radius: 8px;
+    background: var(--shop-warn-bg); color: var(--shop-warn-text); font-weight: 650;
+  }
+  .urgency strong { font-variant-numeric: tabular-nums; }
+
+  .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .product { display: flex; flex-direction: column; gap: .7rem; margin: 0; padding: 1rem; border: 1px solid var(--shop-border); border-radius: 12px; background: var(--shop-surface); }
+  .product h3 { margin: 0; font-size: 1.1rem; }
+  .facts { flex: 1; margin: 0; }
+  .facts div { display: flex; justify-content: space-between; gap: .75rem; padding: .25rem 0; border-top: 1px solid var(--shop-border); }
+  .facts dt { margin: 0; font-size: .9rem; }
+  .facts dd { text-align: right; }
+  .facts .price { font-size: 1.1rem; }
+
+  .cart-line { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--shop-border); border-radius: 10px; background: var(--shop-subtle); }
+  .cart-name { margin: 0; font-size: 1.1rem; font-weight: 700; }
+  .cart-facts { margin: .15rem 0 0; color: var(--shop-muted); font-size: .9rem; }
+  .qty { width: 6rem; }
+  .options { display: grid; gap: .2rem; margin: 1rem 0; }
+  label.check { align-items: flex-start; }
+  label.check input { flex: none; margin-top: .2rem; }
+  .coupon { max-width: 28rem; }
+
+  .totals { margin: 1.2rem 0 0; border: 1px solid var(--shop-border); border-radius: 10px; background: var(--shop-surface); }
+  .totals :global(div) { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 1rem; }
+  .totals :global(div + div) { border-top: 1px solid var(--shop-border); }
+  .totals :global(dt) { color: var(--shop-text); font-size: 1rem; }
+  .totals :global(dd) { margin: 0; text-align: right; white-space: nowrap; }
+  .totals :global(.grand) { background: var(--shop-subtle); font-size: 1.15rem; font-weight: 750; }
+  .paper .totals { background: #fff; border-color: #c9c4d8; }
+  .paper .totals :global(div + div) { border-color: #c9c4d8; }
+  .paper .totals :global(dt) { color: #1b1b24; }
+  .paper .totals :global(.grand) { background: #f1efe9; }
+
+  .problem { margin: 1rem 0 0; padding: .75rem 1rem; border: 1px solid var(--shop-error); border-left-width: 5px; border-radius: 8px; background: var(--shop-surface); color: var(--shop-text); }
+  .problem :global(p) { margin: 0 0 .5rem; }
+  .problem :global(p:last-child) { margin: 0; }
+  .problem :global(ul) { margin: 0 0 .25rem; padding-left: 1.2rem; }
+  .problem .button { margin-top: .25rem; }
+  #shop-payment-fields { margin-top: 1.25rem; }
+  fieldset:disabled input { opacity: .6; }
+  .button:disabled { cursor: default; opacity: .55; }
+  .totals :global(.grand dt) { font-size: inherit; }
+  .practice .problem:focus { outline: 2px solid var(--shop-focus); outline-offset: 2px; }
+
+  fieldset.delivery, fieldset.quiz { margin: 1.25rem 0 0; padding: .9rem 1rem; border: 1px solid var(--shop-border); border-radius: 10px; }
+  legend { padding-inline: .35rem; font-weight: 700; }
+  label.radio { display: flex; align-items: flex-start; gap: .55rem; margin: .35rem 0; font-weight: 500; }
+  label.radio input { flex: none; width: 1.15rem; height: 1.15rem; margin: .25rem 0 0; accent-color: var(--shop-accent); }
+  .quiz-actions { margin-top: .8rem; padding-top: 0; border: 0; }
+  .feedback { margin: .7rem 0 0; font-weight: 650; }
+  .feedback:empty { margin: 0; }
+  .feedback.good { color: var(--shop-success); }
+  .feedback.bad { color: var(--shop-error); }
+  .quiz { margin-bottom: 1rem; }
+
+  .wait { margin: 0 0 1rem; padding: .65rem .85rem; border-radius: 8px; background: var(--shop-subtle); }
+  .bank-app { max-width: 26rem; margin: 0 0 1rem; animation: bank-in .35s ease-out; }
+  .bank-label { margin: 0 0 .5rem; color: var(--shop-muted); font-size: .8rem; font-weight: 650; }
+  .bank-card { padding: 1rem 1.1rem 1.1rem; border-radius: 18px; background: #102c3c; color: #fff; box-shadow: 0 8px 22px rgb(0 0 0 / .22); }
+  .bank-from { display: flex; justify-content: space-between; margin: 0 0 .5rem; color: #a8e8d8; font-size: .85rem; }
+  .bank-from strong { color: #a8e8d8; letter-spacing: .04em; }
+  .bank-card h3 { margin: 0 0 .6rem; font-size: 1.2rem; }
+  .bank-card dl { margin: 0 0 .8rem; }
+  .bank-card dl div { padding: .3rem 0; border-top: 1px solid #38566a; }
+  .bank-card dt { color: #c4d8e2; }
+  .bank-card dd { color: #fff; }
+  .bank-amount { font-size: 1.5rem; }
+  .bank-note { margin: 0 0 .9rem; color: #d3e3ea; font-size: .9rem; }
+  .bank-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .bank-actions .button { flex: 1 1 8rem; }
+  .bank-yes { border-color: #a8e8d8; background: #a8e8d8; color: #0d2230; }
+  .bank-no { border-color: #c4d8e2; background: transparent; color: #fff; }
+  .practice .bank-card :focus-visible { outline-color: #ffd28a; }
+  @keyframes bank-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .bank-app { animation: none; } }
+
+  @media (max-width: 640px) {
+    .fields { grid-template-columns: minmax(0, 1fr); }
+    .steps li { padding-inline: 0; }
+    .step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .step-now { display: block; }
+    .paper-person dt { min-width: 0; flex-basis: 100%; }
+    .field .inline { flex-wrap: wrap; }
+    .field .inline .button { width: 100%; }
+    .paper-person div { padding-block: .25rem; }
+  }
+  @media (max-width: 420px) {
+    .button { width: 100%; }
+  }
+
+  @media print {
+    .steps, .step-now, .success-result, .quiz, .actions { display: none !important; }
+    .practice { border: 0; background: #fff; }
+    .practice-body { padding: 0; }
+    .paper { border: 1px solid #999; box-shadow: none; }
+    .paper .totals { border-color: #999; }
+  }
+</style>

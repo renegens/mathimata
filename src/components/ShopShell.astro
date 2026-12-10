@@ -1,0 +1,229 @@
+---
+import '@fontsource-variable/noto-sans/wght.css';
+import Base from '../layouts/Base.astro';
+
+// Shell of the fictional web shop «Πλατεία» (address plateia.example).
+// It deliberately looks like no real shop: own name, own palette. The address bar with a padlock
+// is there so learners practise reading where they are before they pay.
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+  lessonHref: string;
+  pdfHref?: string;
+  pdfTitle?: string;
+}
+const { title, description, heading, intro, lessonHref, pdfHref, pdfTitle = 'Κάρτα εξάσκησης' } = Astro.props;
+---
+<Base title={title} description={description} theme="adults" bodyClass="shop-page" footer={false} siteBar={false}>
+  <div class="shop-app">
+    <header class="shop-header">
+      <div class="shop-width masthead">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Πλατεία</span>
+        </div>
+        <p class="simulation">Προσομοίωση</p>
+      </div>
+      <div class="shop-width toolbar">
+        <p class="address" aria-label="Διεύθυνση του καταστήματος: plateia.example, ασφαλής σύνδεση">
+          <span class="lock" aria-hidden="true"></span><span class="scheme" aria-hidden="true">https://</span><span class="host">plateia.example</span>
+        </p>
+        <a href={lessonHref}><span aria-hidden="true">←</span> Επιστροφή στο μάθημα</a>
+      </div>
+    </header>
+
+    <main id="main" class="shop-width workspace">
+      <header class="page-heading">
+        <h1>{heading}</h1>
+        <p>{intro}</p>
+      </header>
+
+      <div class={pdfHref ? 'shop-grid' : 'shop-grid no-card'}>
+        {pdfHref && (
+          <aside class="pdf-card" aria-labelledby="pdf-title">
+            <h2 id="pdf-title">{pdfTitle}</h2>
+            <a class="pdf-open" href={pdfHref} target="_blank" rel="noopener">
+              Άνοιγμα PDF <span aria-hidden="true">↗</span><span class="visually-hidden"> (νέα καρτέλα)</span>
+            </a>
+            <a class="pdf-download" href={pdfHref} download>Λήψη PDF</a>
+          </aside>
+        )}
+
+        <slot />
+      </div>
+
+      <footer class="shop-contact">
+        <p><strong>Στοιχεία καταστήματος (φανταστικά):</strong> Πλατεία Ηλεκτρικά Ε.Π.Ε. · epikoinonia@plateia.example · Επιστροφές εντός 14 ημερών.</p>
+      </footer>
+      <p class="shop-note">Εκπαιδευτική προσομοίωση. Δεν είναι πραγματικό κατάστημα, δεν γίνεται πραγματική πληρωμή και δεν στέλνεται τίποτα.</p>
+    </main>
+  </div>
+</Base>
+
+<style>
+  :global(body.shop-page) {
+    --shop-page: #f6f2ea;
+    --shop-text: #1f2a2e;
+    --shop-muted: #525e62;
+    --shop-surface: #fff;
+    --shop-subtle: #f4efe5;
+    --shop-border: #ded6c6;
+    --shop-input-border: #7a817f;
+    --shop-accent: #b4410b;
+    --shop-on-accent: #fff;
+    --shop-accent-soft: #fbe6d6;
+    --shop-focus: #0b5ea8;
+    --shop-error: #b02a37;
+    --shop-success: #1a6b43;
+    --shop-warn-bg: #fff0c2;
+    --shop-warn-text: #5a3a00;
+    --shop-header: #12454f;
+    --shop-header-text: #fff;
+    --shop-gold: #f4b36b;
+    --shop-bar: #fff;
+    --shop-bar-text: #1f2a2e;
+    --shop-lock: #1a6b43;
+    --accent: var(--shop-accent);
+    --on-accent: var(--shop-on-accent);
+    --focus: var(--shop-focus);
+    background: var(--shop-page);
+    color: var(--shop-text);
+    font: 1.0625rem/1.55 'Noto Sans Variable', system-ui, sans-serif;
+  }
+
+  .shop-width {
+    width: min(1120px, calc(100% - 2 * clamp(1rem, 4vw, 2.75rem)));
+    margin-inline: auto;
+  }
+
+  .shop-header {
+    color: var(--shop-header-text);
+    background: var(--shop-header);
+    border-bottom: 3px solid var(--shop-gold);
+  }
+
+  .masthead, .toolbar, .brand { display: flex; align-items: center; }
+  .masthead, .toolbar { justify-content: space-between; gap: .75rem; }
+  .masthead { min-height: 74px; }
+  .brand { gap: .65rem; }
+  .brand-name { font-size: 1.25rem; font-weight: 760; letter-spacing: -.02em; line-height: 1.2; }
+
+  /* Simple key-like emblem made of CSS, nothing official. */
+  .brand-mark {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px 50% 6px 50%;
+    background: var(--shop-gold);
+  }
+
+  .simulation {
+    margin: 0;
+    padding: .35rem .7rem;
+    border: 1px solid var(--shop-gold);
+    border-radius: 999px;
+    color: var(--shop-gold);
+    font-size: .79rem;
+    font-weight: 680;
+    white-space: nowrap;
+  }
+
+  .toolbar { min-height: 52px; border-top: 1px solid #2f6670; }
+  .address {
+    display: flex; align-items: center; gap: .4rem; min-width: 0; margin: 0; padding: .3rem .8rem;
+    border-radius: 999px; background: var(--shop-bar); color: var(--shop-bar-text);
+    font-family: ui-monospace, monospace; font-size: .9rem;
+  }
+  .address .scheme { color: var(--shop-muted); }
+  .address .host { font-weight: 700; overflow-wrap: anywhere; }
+  .lock { position: relative; flex: none; width: .8rem; height: .6rem; margin-top: .3rem; border-radius: 2px; background: var(--shop-lock); }
+  .lock::before {
+    content: ''; position: absolute; left: .13rem; bottom: .5rem; width: .54rem; height: .45rem;
+    border: 2px solid var(--shop-lock); border-bottom: 0; border-radius: .3rem .3rem 0 0; box-sizing: border-box;
+  }
+  .toolbar a { color: #fff; white-space: nowrap; font-size: .875rem; text-decoration: none; }
+  .toolbar a:hover { text-decoration: underline; }
+  .toolbar a:focus-visible { outline-color: var(--shop-gold); }
+
+  .workspace { padding-block: clamp(1.4rem, 4vw, 2.9rem) 2rem; }
+  .page-heading { margin-bottom: 1.55rem; }
+  .page-heading h1 { margin: 0 0 .4rem; font-size: clamp(1.75rem, 3.4vw, 2.55rem); font-weight: 760; letter-spacing: -.035em; }
+  .page-heading p { margin: 0; color: var(--shop-muted); }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 15.75rem) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 1.7rem);
+    align-items: start;
+  }
+  .shop-grid.no-card { grid-template-columns: minmax(0, 1fr); }
+
+  .pdf-card {
+    display: grid;
+    justify-items: start;
+    gap: .45rem;
+    border: 1px solid var(--shop-border);
+    border-radius: 12px;
+    padding: 1.15rem;
+    background: var(--shop-surface);
+  }
+  .pdf-card h2 { margin: 0 0 .15rem; font-size: .86rem; font-weight: 690; letter-spacing: 0; }
+  .pdf-card a { color: var(--shop-accent); padding-block: .2rem; }
+  .pdf-open { font-weight: 730; text-underline-offset: .15em; }
+  .pdf-download { font-size: .875rem; text-underline-offset: .15em; }
+  .shop-contact { margin: 1.2rem 0 0; padding: .75rem 1rem; border: 1px solid var(--shop-border); border-radius: 10px; background: var(--shop-surface); color: var(--shop-muted); font-size: .875rem; }
+  .shop-contact p { margin: 0; }
+  .shop-note { margin: 1.2rem 0 0; color: var(--shop-muted); font-size: .875rem; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 720px) {
+    .shop-grid { grid-template-columns: minmax(0, 1fr); }
+    .pdf-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; padding: .85rem; }
+    .pdf-card h2 { flex-basis: 100%; }
+  }
+
+  @media (max-width: 480px) {
+    .toolbar { flex-wrap: wrap; padding-block: .5rem; }
+    .address { font-size: .8rem; }
+  }
+
+  @media (max-width: 400px) {
+    .brand-name { font-size: 1.05rem; }
+    .brand-mark { display: none; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(body.shop-page) {
+      --shop-page: #14191b;
+      --shop-text: #ecefef;
+      --shop-muted: #b9c2c4;
+      --shop-surface: #1e2527;
+      --shop-subtle: #283033;
+      --shop-border: #44504f;
+      --shop-input-border: #929c9a;
+      --shop-accent: #ffb27a;
+      --shop-on-accent: #2a1204;
+      --shop-accent-soft: #4a3020;
+      --shop-focus: #8cc4ff;
+      --shop-error: #ffb0b8;
+      --shop-success: #8fe0b2;
+      --shop-warn-bg: #46360c;
+      --shop-warn-text: #ffe3a1;
+      --shop-header: #0b2a30;
+      --shop-bar: #1e2527;
+      --shop-bar-text: #ecefef;
+      --shop-lock: #8fe0b2;
+    }
+  }
+
+  @media print {
+    :global(.shop-header), :global(.page-heading), :global(.pdf-card), :global(.shop-note), :global(.shop-contact), :global(.skip) {
+      display: none !important;
+    }
+    :global(body.shop-page) { background: #fff; color: #000; }
+    :global(.shop-grid) { display: block !important; }
+    :global(.workspace) { width: 100% !important; padding: 0 !important; }
+  }
+</style>
