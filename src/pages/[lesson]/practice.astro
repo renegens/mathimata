@@ -1,19 +1,23 @@
 ---
-import '@fontsource-variable/noto-sans/wght.css';
+import BankShell from '../../components/BankShell.astro';
+import IbanTransferPractice from '../../components/IbanTransferPractice.astro';
 import RfPaymentPractice from '../../components/RfPaymentPractice.astro';
-import Base from '../../layouts/Base.astro';
-import { adultLessons } from '../../lib/content';
+import { adultLessons, SIM_EXERCISES } from '../../lib/content';
 import { url } from '../../lib/url';
+
+// Each simulation exercise gets a practice page at /<lesson>/practice/.
+// To add one: extend SIM_EXERCISES in src/lib/content.ts and add a branch below.
+// Bank simulations use BankShell; others can use their own shell component.
 
 export async function getStaticPaths() {
   const lessons = await adultLessons();
-  return lessons.filter(({ data }) => data.exercise === 'rf-payment').map(({ data }) => ({
+  return lessons.filter(({ data }) => SIM_EXERCISES.includes(data.exercise ?? '')).map(({ data }) => ({
     params: { lesson: data.slug },
-    props: { lesson: data.slug, downloads: data.downloads },
+    props: { lesson: data.slug, exercise: data.exercise, downloads: data.downloads },
   }));
 }
 
-const { lesson, downloads } = Astro.props;
+const { lesson, exercise, downloads } = Astro.props;
 const lessonHref = url(`/${lesson}/`);
 const pdf = downloads.find((path) => path.endsWith('.pdf'));
 if (!pdf) throw new Error(`Missing practice PDF for ${lesson}`);
@@ -23,185 +27,20 @@ const accounts = [
   { name: 'Ταμιευτηρίου', ending: '7036' },
 ];
 ---
-<Base title="Ακτή e-Banking · Πληρωμή με κωδικό RF" description="Εκπαιδευτική προσομοίωση πληρωμής με κωδικό RF." theme="adults" bodyClass="bank-page" footer={false} siteBar={false}>
-  <div class="bank-app">
-    <header class="bank-header">
-      <div class="bank-width masthead">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span class="brand-name">Ακτή</span>
-          <span class="brand-service">e-Banking</span>
-        </div>
-        <p class="simulation">Προσομοίωση</p>
-      </div>
-      <div class="bank-width toolbar">
-        <span class="current">Πληρωμές</span>
-        <a href={lessonHref}><span aria-hidden="true">←</span> Επιστροφή στο μάθημα</a>
-      </div>
-    </header>
-
-    <main id="main" class="bank-width workspace">
-      <header class="page-heading">
-        <h1>Πληρωμή με κωδικό RF</h1>
-        <p>Διάλεξε λογαριασμό χρέωσης και συμπλήρωσε τα στοιχεία της ειδοποίησης πληρωμής.</p>
-      </header>
-
-      <div class="bank-grid">
-        <aside class="pdf-card" aria-labelledby="pdf-title">
-          <h2 id="pdf-title">Ειδοποίηση πληρωμής</h2>
-          <a class="pdf-open" href={pdfHref} target="_blank" rel="noopener">
-            Άνοιγμα PDF <span aria-hidden="true">↗</span><span class="visually-hidden"> (νέα καρτέλα)</span>
-          </a>
-          <a class="pdf-download" href={pdfHref} download>Λήψη PDF</a>
-        </aside>
-
-        <RfPaymentPractice accounts={accounts} />
-      </div>
-
-      <p class="bank-note">Εκπαιδευτική προσομοίωση χωρίς πραγματική χρέωση.</p>
-    </main>
-  </div>
-</Base>
-
-<style>
-  :global(body.bank-page) {
-    --bank-page: #edf2f5;
-    --bank-text: #132d3b;
-    --bank-muted: #4a606b;
-    --bank-surface: #fff;
-    --bank-subtle: #f1f5f7;
-    --bank-border: #d3dfe4;
-    --bank-input-border: #768a94;
-    --bank-accent: #056b5e;
-    --bank-on-accent: #fff;
-    --bank-accent-soft: #dff3ed;
-    --bank-focus: #a9490b;
-    --bank-error: #ac332b;
-    --bank-success: #166b47;
-    --bank-navy: #102c3c;
-    --bank-mint: #a8e8d8;
-    --accent: var(--bank-accent);
-    --on-accent: var(--bank-on-accent);
-    --focus: var(--bank-focus);
-    background: var(--bank-page);
-    color: var(--bank-text);
-    font: 1.0625rem/1.55 'Noto Sans Variable', system-ui, sans-serif;
-  }
-
-  .bank-width {
-    width: min(1120px, calc(100% - 2 * clamp(1rem, 4vw, 2.75rem)));
-    margin-inline: auto;
-  }
-
-  .bank-header {
-    color: #fff;
-    background: var(--bank-navy);
-    border-bottom: 3px solid #68c7b1;
-  }
-
-  .masthead, .toolbar, .brand {
-    display: flex;
-    align-items: center;
-  }
-
-  .masthead, .toolbar { justify-content: space-between; gap: .75rem; }
-  .masthead { min-height: 74px; }
-  .brand { gap: .6rem; white-space: nowrap; }
-  .brand-name { font-size: 1.65rem; font-weight: 780; letter-spacing: -.04em; }
-  .brand-service { padding-left: .6rem; border-left: 1px solid #5b7581; color: #d4e5e9; font-size: .85rem; }
-
-  .brand-mark {
-    position: relative;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: var(--bank-mint);
-  }
-
-  .brand-mark::before, .brand-mark::after {
-    content: '';
-    position: absolute;
-    left: 7px;
-    width: 20px;
-    height: 7px;
-    border-top: 2px solid var(--bank-navy);
-    border-radius: 50%;
-    transform: rotate(-17deg);
-  }
-
-  .brand-mark::before { top: 12px; }
-  .brand-mark::after { top: 17px; }
-
-  .simulation {
-    margin: 0;
-    padding: .35rem .7rem;
-    border: 1px solid #598b86;
-    border-radius: 999px;
-    color: var(--bank-mint);
-    font-size: .79rem;
-    font-weight: 680;
-  }
-
-  .toolbar { min-height: 48px; border-top: 1px solid #355160; }
-  .current { align-self: stretch; display: grid; align-items: center; border-bottom: 3px solid var(--bank-mint); padding-inline: .5rem; font-weight: 720; }
-  .toolbar a { color: #dcebed; font-size: .875rem; text-decoration: none; }
-  .toolbar a:hover { text-decoration: underline; }
-  .toolbar a:focus-visible { outline-color: var(--bank-mint); }
-
-  .workspace { padding-block: clamp(1.4rem, 4vw, 2.9rem) 2rem; }
-  .page-heading { margin-bottom: 1.55rem; }
-  .page-heading h1 { margin: 0 0 .4rem; font-size: clamp(1.75rem, 3.4vw, 2.55rem); font-weight: 760; letter-spacing: -.035em; }
-  .page-heading p { margin: 0; color: var(--bank-muted); }
-
-  .bank-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 15.75rem) minmax(0, 1fr);
-    gap: clamp(1rem, 3vw, 1.7rem);
-    align-items: start;
-  }
-
-  .pdf-card {
-    display: grid;
-    justify-items: start;
-    gap: .45rem;
-    border: 1px solid var(--bank-border);
-    border-radius: 12px;
-    padding: 1.15rem;
-    background: var(--bank-surface);
-  }
-  .pdf-card h2 { margin: 0 0 .15rem; font-size: .86rem; font-weight: 690; letter-spacing: 0; }
-  .pdf-card a { color: var(--bank-accent); padding-block: .2rem; }
-  .pdf-open { font-weight: 730; text-underline-offset: .15em; }
-  .pdf-download { font-size: .875rem; text-underline-offset: .15em; }
-  .bank-note { margin: 1.2rem 0 0; color: var(--bank-muted); font-size: .875rem; }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-  @media (max-width: 720px) {
-    .bank-grid { grid-template-columns: minmax(0, 1fr); }
-    .pdf-card { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; padding: .85rem; }
-    .pdf-card h2 { flex-basis: 100%; }
-  }
-
-  @media (max-width: 350px) {
-    .brand-service { display: none; }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(body.bank-page) {
-      --bank-page: #111f27;
-      --bank-text: #e8f3f5;
-      --bank-muted: #bbccd3;
-      --bank-surface: #192b35;
-      --bank-subtle: #203741;
-      --bank-border: #445b65;
-      --bank-input-border: #829ba6;
-      --bank-accent: #91e1ce;
-      --bank-on-accent: #112d30;
-      --bank-accent-soft: #264b4d;
-      --bank-focus: #ffc07b;
-      --bank-error: #ffada6;
-      --bank-success: #91e1b5;
-      --bank-navy: #0c202a;
-    }
-  }
-</style>
+{exercise === 'rf-payment' && (
+  <BankShell title="Ακτή e-Banking · Πληρωμή με κωδικό RF" description="Εκπαιδευτική προσομοίωση πληρωμής με κωδικό RF."
+    heading="Πληρωμή με κωδικό RF" intro="Διάλεξε λογαριασμό χρέωσης και συμπλήρωσε τα στοιχεία της ειδοποίησης πληρωμής."
+    lessonHref={lessonHref} pdfHref={pdfHref}>
+    <RfPaymentPractice accounts={accounts} />
+  </BankShell>
+)}
+{exercise === 'iban-transfer' && (
+  <BankShell title="Ακτή e-Banking · Μεταφορά σε IBAN" description="Εκπαιδευτική προσομοίωση μεταφοράς χρημάτων σε IBAN με κωδικό SMS."
+    heading="Μεταφορά σε IBAN" intro="Διάλεξε λογαριασμό χρέωσης και συμπλήρωσε τα στοιχεία από το σημείωμα ενοικίου."
+    lessonHref={lessonHref} pdfHref={pdfHref} pdfTitle="Σημείωμα ενοικίου">
+    <IbanTransferPractice accounts={[
+      { name: 'Τρεχούμενος', ending: '4821', balanceCents: 8540 },
+      { name: 'Ταμιευτηρίου', ending: '7036', balanceCents: 124000 },
+    ]} />
+  </BankShell>
+)}

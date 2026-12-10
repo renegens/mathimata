@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import AdultLayout from '../../layouts/AdultLayout.astro';
-import { adultLessons } from '../../lib/content';
+import { adultLessons, SIM_EXERCISES } from '../../lib/content';
 import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -28,7 +28,7 @@ const lessonUrl = (s: string) => url(`/${s}/`);
     <p class="goal">Στόχος: {d.goal}</p>
     <div class="head-actions">
       <button class="btn secondary screen" type="button" data-print>Εκτύπωση</button>
-      {d.exercise !== 'rf-payment' && <p id="progress" class="status" role="status" aria-live="polite"></p>}
+      {!SIM_EXERCISES.includes(d.exercise ?? '') && <p id="progress" class="status" role="status" aria-live="polite"></p>}
     </div>
     <p class="muted" style="margin:0">{d.intro}</p>
   </header>

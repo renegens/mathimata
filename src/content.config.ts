@@ -14,7 +14,7 @@ const adults = defineCollection({
     goal: z.string().min(1),
     minutes: z.number().int().positive(),
     optional: z.boolean(),
-    exercise: z.enum(['note-app', 'practice-form', 'email-form', 'typing', 'copy-paste', 'quiz', 'draft', 'calendar', 'stock', 'rf-payment']).nullable(),
+    exercise: z.enum(['note-app', 'practice-form', 'email-form', 'typing', 'copy-paste', 'quiz', 'draft', 'calendar', 'stock', 'rf-payment', 'iban-transfer']).nullable(),
     downloads: z.array(sitePath),
     tag: z.string(),
     intro: z.string(),
