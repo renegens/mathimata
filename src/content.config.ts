@@ -14,7 +14,8 @@ const adults = defineCollection({
     goal: z.string().min(1),
     minutes: z.number().int().positive(),
     optional: z.boolean(),
-    exercise: z.enum(['note-app', 'practice-form', 'email-form', 'typing', 'copy-paste', 'quiz', 'draft', 'calendar', 'stock', 'rf-payment', 'iban-transfer', 'scam-check', 'gov-declaration', 'online-shop', 'doctor-booking', 'e-prescription', 'video-call', 'bus-ticket']).nullable(),
+    for_teens: z.boolean().default(false),
+    exercise: z.enum(['note-app', 'practice-form', 'email-form', 'typing', 'copy-paste', 'quiz', 'draft', 'calendar', 'stock', 'rf-payment', 'iban-transfer', 'scam-check', 'gov-declaration', 'online-shop', 'doctor-booking', 'e-prescription', 'video-call', 'bus-ticket', 'parcel-pickup', 'online-return', 'subscription', 'class-application']).nullable(),
     downloads: z.array(sitePath),
     tag: z.string(),
     intro: z.string(),
@@ -104,7 +105,7 @@ const scratchCourseStarters = defineCollection({
   loader: md('scratch-course-starters'),
   schema: z.object({
     order: z.number().int(), slug: z.string(), title: z.string(), description: z.string(),
-    file: sitePath, author: z.string(),
+    file: sitePath, author: z.string(), screenshot: sitePath,
   }).strict(),
 });
 
@@ -120,7 +121,13 @@ const microbit = defineCollection({
   }).strict(),
 });
 
+const teens = defineCollection({
+  loader: md('teens'),
+  schema: z.object({ title: z.string().min(1), description: z.string().min(1) }).strict(),
+});
+
 export const collections = {
+  teens,
   adults, 'adults-guide': adultsGuide, 'scratch-pages': scratchPages, 'scratch-games': scratchGames,
   'scratch-lessons': scratchLessons, 'scratch-lesson-teacher': scratchLessonTeacher,
   'scratch-course': scratchCourse, 'scratch-course-games': scratchCourseGames,

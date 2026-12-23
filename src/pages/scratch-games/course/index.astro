@@ -42,7 +42,7 @@ const section = (id: string) => d.sections!.find((s) => s.id === id)!;
   <h2 class="section-title">{section('starters').heading}</h2>
   <p>{section('starters').intro}</p>
   <div class="grid cards">
-    {starters.map((s) => <GameCard title={s.data.title} description={s.data.description} downloads={[{ label: 'Λήψη .sb3', href: s.data.file }]} />)}
+    {starters.map((s) => <GameCard title={s.data.title} description={s.data.description} image={s.data.screenshot} downloads={[{ label: 'Λήψη .sb3', href: s.data.file }]} />)}
   </div>
 
   <h2 class="section-title">{section('games').heading}</h2>
