@@ -3,6 +3,7 @@ number: 22
 slug: "adult-lesson-22-zip-files"
 title: "Αρχεία ZIP και αποσυμπίεση"
 goal: "Ανοίγω ένα πακέτο ZIP και βρίσκω τα αρχεία του."
+topic: "files"
 minutes: 60
 optional: true
 exercise: null
@@ -50,6 +51,8 @@ teacher: |
 2. Βρες το στις «Λήψεις».
 3. Κοίτα την κατάληξη .zip.
 
+<div class="exercise try" id="askisi"><p class="try-title">Πακέτο εξάσκησης</p><a class="button" href="../adult-materials/paketo-exaskisis.zip" download>Λήψη πακέτου ZIP</a></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 3. Κάνω εξαγωγή
@@ -75,8 +78,6 @@ teacher: |
 3. Για την άσκηση εργάσου μέσα στον νέο φάκελο.
 
 - [ ] Το ολοκλήρωσα.
-
-<section class="card exercise"><h2>Πακέτο εξάσκησης</h2><a class="button" href="../adult-materials/paketo-exaskisis.zip" download>Λήψη πακέτου ZIP</a></section>
 
 ## Τώρα μόνος / μόνη
 

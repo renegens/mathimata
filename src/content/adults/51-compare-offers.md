@@ -3,6 +3,7 @@ number: 51
 slug: "adult-lesson-51-compare-offers"
 title: "Ποια προσφορά συμφέρει;"
 goal: "Συγκρίνω μια προσφορά 2+1 με μια χαμηλότερη τιμή, ανάλογα με το πόσα χρειάζομαι."
+topic: "money"
 minutes: 10
 optional: true
 exercise: null

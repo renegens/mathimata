@@ -3,6 +3,7 @@ number: 39
 slug: "adult-lesson-39-cancel-subscription"
 title: "Ακυρώνω την ανανέωση μιας συνδρομής"
 goal: "Βρίσκω την πρώτη χρέωση μετά τη δοκιμή, σταματώ την ανανέωση και κρατώ την επιβεβαίωση."
+topic: "money"
 minutes: 25
 optional: true
 exercise: "subscription"

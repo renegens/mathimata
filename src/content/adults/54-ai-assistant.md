@@ -3,6 +3,7 @@ number: 54
 slug: "adult-lesson-54-ai-assistant"
 title: "Ρωτάω έναν ψηφιακό βοηθό"
 goal: "Ελέγχω μια απάντηση με την επίσημη πηγή και αφήνω έξω τα προσωπικά μου στοιχεία."
+topic: "internet"
 minutes: 15
 optional: true
 exercise: null

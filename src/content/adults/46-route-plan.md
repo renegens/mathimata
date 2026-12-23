@@ -3,6 +3,7 @@ number: 46
 slug: "adult-lesson-46-route-plan"
 title: "Βρίσκω πώς θα πάω"
 goal: "Διαλέγω λεωφορείο με βάση την ώρα που πρέπει να φτάσω και υπολογίζω πότε φεύγω."
+topic: "services"
 minutes: 20
 optional: true
 exercise: "route-plan"

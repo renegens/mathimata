@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { SIM_EXERCISES } from '../lib/content';
+import { url } from '../lib/url';
+interface Props { lessons: CollectionEntry<'adults'>[]; numbered?: boolean }
+const { lessons, numbered = false } = Astro.props;
+const List = numbered ? 'ol' : 'ul';
+---
+<List class:list={['lesson-rows', { numbered }]}>
+  {lessons.map(({ data }) => (
+    <li>
+      <a href={url(`/${data.slug}/`)}>{data.title}</a>
+      <p>{data.goal}</p>
+      <p class="facts">
+        {data.minutes} λεπτά{SIM_EXERCISES.includes(data.exercise ?? '') && ' · Με προσομοίωση'}{!numbered && !data.optional && ' · Για αρχάριους'}{data.for_teens && ' · Και για εφήβους'} · Κωδικός {data.number}
+      </p>
+    </li>
+  ))}
+</List>

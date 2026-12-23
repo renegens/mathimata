@@ -3,6 +3,7 @@ number: 33
 slug: "adult-lesson-33-bus-ticket"
 title: "Βγάζω εισιτήριο λεωφορείου online"
 goal: "Αναζητώ δρομολόγιο με βάση ένα σημείωμα ταξιδιού, προσέχω ημερομηνία, κατεύθυνση, κατηγορία εισιτηρίου και πρόσθετες χρεώσεις, διαλέγω θέσεις και πληρώνω με κάρτα."
+topic: "services"
 minutes: 30
 optional: true
 exercise: "bus-ticket"

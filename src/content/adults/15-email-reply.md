@@ -3,6 +3,7 @@ number: 15
 slug: "adult-lesson-15-email-reply"
 title: "Λαμβάνω και απαντώ σε μήνυμα"
 goal: "Διαβάζω ένα μήνυμα και επιλέγω σωστά την απάντηση."
+topic: "messages"
 minutes: 60
 optional: false
 exercise: "quiz"
@@ -66,6 +67,8 @@ teacher: |
 2. Η «Απάντηση σε όλους» περιλαμβάνει και άλλους παραλήπτες.
 3. Η «Προώθηση» ετοιμάζει το μήνυμα για νέο παραλήπτη.
 
+<div class="exercise try" id="askisi"><p class="try-title">Δοκίμασε την επιλογή σου</p><p>Έλαβες μήνυμα με πολλούς παραλήπτες. Θέλεις να απαντήσεις μόνο στον αποστολέα. Τι επιλέγεις;</p><div class="bar"><button type="button" class="secondary" data-quiz="false" data-answer="Σωστά. Πριν στείλεις, έλεγξε πάντα ποιος εμφανίζεται στον παραλήπτη.">Απάντηση σε όλους</button><button type="button" class="secondary" data-quiz="false" data-answer="Σωστά. Πριν στείλεις, έλεγξε πάντα ποιος εμφανίζεται στον παραλήπτη.">Προώθηση</button><button type="button" class="secondary" data-quiz="true" data-answer="Σωστά. Πριν στείλεις, έλεγξε πάντα ποιος εμφανίζεται στον παραλήπτη.">Απάντηση</button></div><p id="quiz-status" class="status" role="status" aria-live="polite"></p></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 5. Οργανώνω τα μηνύματα
@@ -75,8 +78,6 @@ teacher: |
 3. Βρες ξανά το μήνυμα του εκπαιδευτή.
 
 - [ ] Το ολοκλήρωσα.
-
-<section class="card exercise"><h2>Δοκίμασε την επιλογή σου</h2><p>Έλαβες μήνυμα με πολλούς παραλήπτες. Θέλεις να απαντήσεις μόνο στον αποστολέα. Τι επιλέγεις;</p><div class="bar"><button type="button" class="secondary" data-quiz="false" data-answer="Σωστά. Πριν στείλεις, έλεγξε πάντα ποιος εμφανίζεται στον παραλήπτη.">Απάντηση σε όλους</button><button type="button" class="secondary" data-quiz="false" data-answer="Σωστά. Πριν στείλεις, έλεγξε πάντα ποιος εμφανίζεται στον παραλήπτη.">Προώθηση</button><button type="button" class="secondary" data-quiz="true" data-answer="Σωστά. Πριν στείλεις, έλεγξε πάντα ποιος εμφανίζεται στον παραλήπτη.">Απάντηση</button></div><p id="quiz-status" class="status" role="status" aria-live="polite"></p></section>
 
 ## Τώρα μόνος / μόνη
 

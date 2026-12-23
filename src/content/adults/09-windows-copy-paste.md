@@ -3,6 +3,7 @@ number: 9
 slug: "adult-lesson-09-windows-copy-paste"
 title: "Παράθυρα, αντιγραφή και επικόλληση"
 goal: "Μεταφέρω κείμενο ανάμεσα σε δύο πλαίσια."
+topic: "device"
 minutes: 60
 optional: false
 exercise: "copy-paste"
@@ -58,6 +59,8 @@ teacher: |
 2. Πάτησε Ctrl + C.
 3. Κάνε κλικ στο δεύτερο πλαίσιο.
 
+<div class="exercise try" id="askisi"><p class="try-title">Αντιγραφή και επικόλληση</p><label for="copy-source">Πρώτο πλαίσιο</label><textarea id="copy-source">Η συνάντηση ξεκινά στις 10:00.</textarea></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 4. Επικολλώ
@@ -65,6 +68,8 @@ teacher: |
 1. Πάτησε Ctrl + V.
 2. Έλεγξε ότι το κείμενο εμφανίστηκε στο δεύτερο πλαίσιο.
 3. Το αρχικό κείμενο παραμένει στο πρώτο.
+
+<div class="exercise try"><label for="copy-target">Δεύτερο πλαίσιο</label><textarea id="copy-target"></textarea><button type="button" id="check-copy">Έλεγχος αντιγραφής</button><p id="copy-status" class="status" role="status" aria-live="polite"></p></div>
 
 - [ ] Το ολοκλήρωσα.
 
@@ -76,10 +81,10 @@ teacher: |
 
 - [ ] Το ολοκλήρωσα.
 
-<section class="card exercise"><h2>Αντιγραφή και επικόλληση</h2><label for="copy-source">Πρώτο πλαίσιο</label><textarea id="copy-source">Η συνάντηση ξεκινά στις 10:00.</textarea><label for="copy-target">Δεύτερο πλαίσιο</label><textarea id="copy-target"></textarea><button type="button" id="check-copy">Έλεγχος αντιγραφής</button><p id="copy-status" class="status" role="status" aria-live="polite"></p></section>
-
 ## Τώρα μόνος / μόνη
 
 Αντίγραψε το κείμενο και στον επεξεργαστή κειμένου του υπολογιστή.
+
+<p class="screen"><a href="#askisi">↑ Πίσω στη δοκιμή</a></p>
 
 > Στο σπίτι: Επανάλαβε την άσκηση για 5 λεπτά.

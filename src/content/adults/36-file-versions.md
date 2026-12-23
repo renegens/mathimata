@@ -3,6 +3,7 @@ number: 36
 slug: "adult-lesson-36-file-versions"
 title: "Παραδίδω τη σωστή έκδοση ενός αρχείου"
 goal: "Κρατώ το αρχικό αρχείο, ελέγχω τις διορθώσεις και δείχνω ποια έκδοση είναι έτοιμη."
+topic: "files"
 minutes: 60
 optional: true
 for_teens: true

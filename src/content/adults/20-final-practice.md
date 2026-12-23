@@ -3,6 +3,7 @@ number: 20
 slug: "adult-lesson-20-final-practice"
 title: "Ολοκληρωμένη άσκηση εργασίας"
 goal: "Συνδυάζω λήψη, οργάνωση, έγγραφο και συνημμένο."
+topic: "files"
 minutes: 60
 optional: false
 exercise: null
@@ -42,7 +43,10 @@ teacher: |
 2. Βρες το στις «Λήψεις».
 3. Άνοιξέ το.
 
-- [ ] Το ολοκλήρωσα.
+- Λήψη PDF
+- Άνοιγμα PDF (νέα καρτέλα)
+
+* [ ] Το ολοκλήρωσα.
 
 ## 2. Βρίσκω πληροφορία
 
@@ -74,16 +78,9 @@ teacher: |
 2. Γράψε θέμα και μήνυμα.
 3. Επίλεξε το PDF από τον σωστό φάκελο.
 
+<div class="exercise try" id="askisi"><p class="try-title">Τελικό βήμα</p><a class="button" href="../adult-lesson-07-email-attachment/">Άνοιγμα δοκιμής email</a></div>
+
 - [ ] Το ολοκλήρωσα.
-
-## Αρχείο εξάσκησης
-
-Δείγμα δύο σελίδων με φανταστικό πρόγραμμα εργασίας.
-
-- Λήψη PDF
-- Άνοιγμα PDF (νέα καρτέλα)
-
-<section class="card exercise"><h2>Τελικό βήμα</h2><a class="button" href="../adult-lesson-07-email-attachment/">Άνοιγμα δοκιμής email</a></section>
 
 ## Τώρα μόνος / μόνη
 

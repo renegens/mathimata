@@ -3,6 +3,7 @@ number: 11
 slug: "adult-lesson-11-online-safety"
 title: "Κωδικοί και ύποπτα μηνύματα"
 goal: "Αναγνωρίζω μια ύποπτη απαίτηση και ζητώ βοήθεια."
+topic: "safety"
 minutes: 60
 optional: false
 exercise: "quiz"
@@ -74,9 +75,9 @@ teacher: |
 2. Διάλεξε την ασφαλέστερη ενέργεια.
 3. Εξήγησε τι σε έκανε να υποψιαστείς το μήνυμα.
 
-- [ ] Το ολοκλήρωσα.
+<div class="exercise try" id="askisi"><p class="try-title">Δοκίμασε την επιλογή σου</p><p>Μήνυμα: «Ο λογαριασμός σου κλείνει σε 10 λεπτά. Στείλε μας τον κωδικό σου τώρα». Τι κάνεις;</p><div class="bar"><button type="button" class="secondary" data-quiz="false" data-answer="Σωστά. Μην δίνεις κωδικό. Έλεγξε από γνωστό σύνδεσμο ή ρώτησε τον υπεύθυνο.">Στέλνω τον κωδικό.</button><button type="button" class="secondary" data-quiz="true" data-answer="Σωστά. Μην δίνεις κωδικό. Έλεγξε από γνωστό σύνδεσμο ή ρώτησε τον υπεύθυνο.">Ελέγχω από τη γνωστή διεύθυνση της υπηρεσίας.</button><button type="button" class="secondary" data-quiz="false" data-answer="Σωστά. Μην δίνεις κωδικό. Έλεγξε από γνωστό σύνδεσμο ή ρώτησε τον υπεύθυνο.">Προωθώ το μήνυμα σε όλους.</button></div><p id="quiz-status" class="status" role="status" aria-live="polite"></p></div>
 
-<section class="card exercise"><h2>Δοκίμασε την επιλογή σου</h2><p>Μήνυμα: «Ο λογαριασμός σου κλείνει σε 10 λεπτά. Στείλε μας τον κωδικό σου τώρα». Τι κάνεις;</p><div class="bar"><button type="button" class="secondary" data-quiz="false" data-answer="Σωστά. Μην δίνεις κωδικό. Έλεγξε από γνωστό σύνδεσμο ή ρώτησε τον υπεύθυνο.">Στέλνω τον κωδικό.</button><button type="button" class="secondary" data-quiz="true" data-answer="Σωστά. Μην δίνεις κωδικό. Έλεγξε από γνωστό σύνδεσμο ή ρώτησε τον υπεύθυνο.">Ελέγχω από τη γνωστή διεύθυνση της υπηρεσίας.</button><button type="button" class="secondary" data-quiz="false" data-answer="Σωστά. Μην δίνεις κωδικό. Έλεγξε από γνωστό σύνδεσμο ή ρώτησε τον υπεύθυνο.">Προωθώ το μήνυμα σε όλους.</button></div><p id="quiz-status" class="status" role="status" aria-live="polite"></p></section>
+- [ ] Το ολοκλήρωσα.
 
 ## Τώρα μόνος / μόνη
 

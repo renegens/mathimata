@@ -3,6 +3,7 @@ number: 25
 slug: "adult-lesson-25-rf-payment"
 title: "Πληρώνω με κωδικό RF"
 goal: "Αντιγράφω κωδικό RF και ποσό από PDF και επιβεβαιώνω μια δοκιμαστική πληρωμή."
+topic: "money"
 minutes: 15
 optional: true
 exercise: "rf-payment"

@@ -3,6 +3,7 @@ number: 13
 slug: "adult-lesson-13-print-save-pdf"
 title: "Εκτυπώνω και αποθηκεύω ως PDF"
 goal: "Διαλέγω σωστά εκτύπωση ή αποθήκευση σε PDF."
+topic: "files"
 minutes: 60
 optional: false
 exercise: null

@@ -3,6 +3,7 @@ number: 30
 slug: "adult-lesson-30-doctor-appointment"
 title: "Κλείνω ραντεβού με γιατρό ηλεκτρονικά"
 goal: "Ταυτοποιούμαι σε μια υπηρεσία ραντεβού, διαλέγω γιατρό και ώρα με βάση ένα σημείωμα, κλείνω το ραντεβού και το αλλάζω όταν προκύψει εμπόδιο."
+topic: "services"
 minutes: 30
 optional: true
 exercise: "doctor-booking"

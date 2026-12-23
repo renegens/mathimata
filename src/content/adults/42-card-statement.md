@@ -3,6 +3,7 @@ number: 42
 slug: "adult-lesson-42-card-statement"
 title: "Ελέγχω τις κινήσεις της κάρτας μου"
 goal: "Συγκρίνω τις κινήσεις με τις αγορές μου, βρίσκω τη λάθος χρέωση και την αναφέρω."
+topic: "money"
 minutes: 25
 optional: true
 exercise: "card-statement"

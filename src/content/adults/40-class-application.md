@@ -3,6 +3,7 @@ number: 40
 slug: "adult-lesson-40-class-application"
 title: "Κάνω ηλεκτρονική αίτηση για δημοτικό μάθημα"
 goal: "Διαλέγω τμήμα, ελέγχω το δικαιολογητικό και κρατώ τον αριθμό της αίτησης."
+topic: "services"
 minutes: 25
 optional: true
 exercise: "class-application"

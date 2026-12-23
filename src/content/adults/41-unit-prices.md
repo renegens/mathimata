@@ -3,6 +3,7 @@ number: 41
 slug: "adult-lesson-41-unit-prices"
 title: "Συγκρίνω τιμές στο σούπερ μάρκετ"
 goal: "Συγκρίνω την τιμή ανά κιλό και διαλέγω συσκευασία που καλύπτει την ποσότητα και το ποσό που διαθέτω."
+topic: "money"
 minutes: 10
 optional: true
 exercise: null

@@ -3,6 +3,7 @@ number: 21
 slug: "adult-lesson-21-screenshots-images"
 title: "Εικόνες και στιγμιότυπα οθόνης"
 goal: "Κρατώ μια εικόνα του προβλήματος χωρίς προσωπικά στοιχεία."
+topic: "device"
 minutes: 60
 optional: true
 exercise: null

@@ -3,6 +3,7 @@ number: 7
 slug: "adult-lesson-07-email-attachment"
 title: "Ετοιμάζω μήνυμα με συνημμένο"
 goal: "Γράφω ένα σύντομο μήνυμα και προσθέτω PDF."
+topic: "messages"
 minutes: 60
 optional: false
 exercise: "email-form"
@@ -49,6 +50,8 @@ teacher: |
 2. Στη δοκιμή κράτησε την έτοιμη διεύθυνση.
 3. Γράψε θέμα: «Πρόγραμμα εβδομάδας».
 
+<div class="exercise try" id="askisi"><p class="try-title">Δοκιμαστικό μήνυμα</p><p>Δεν στέλνει email. Χρησιμοποίησε φανταστικά στοιχεία.</p><form id="email-form"></form><label for="recipient">Προς *</label><input form="email-form" id="recipient" type="email" value="teacher@example.com" required><label for="subject">Θέμα *</label><input form="email-form" id="subject" required></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 3. Γράφω το μήνυμα
@@ -56,6 +59,8 @@ teacher: |
 1. Γράψε έναν χαιρετισμό.
 2. Γράψε: «Σας στέλνω το πρόγραμμα σε PDF».
 3. Πρόσθεσε το όνομά σου.
+
+<div class="exercise try"><label for="message">Μήνυμα *</label><textarea form="email-form" id="message" required></textarea></div>
 
 - [ ] Το ολοκλήρωσα.
 
@@ -65,6 +70,11 @@ teacher: |
 2. Στη δοκιμή πάτησε «Επιλογή αρχείου».
 3. Διάλεξε το PDF και έλεγξε το όνομά του.
 
+- Λήψη PDF
+- Άνοιγμα PDF (νέα καρτέλα)
+
+<div class="exercise try"><label for="attachment">Επιλογή αρχείου PDF *</label><input form="email-form" id="attachment" type="file" accept=".pdf,application/pdf" required><p id="file-status" role="status" aria-live="polite">Δεν επιλέχθηκε αρχείο.</p></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 5. Ελέγχω το μήνυμα
@@ -73,19 +83,14 @@ teacher: |
 2. Πάτησε «Έλεγχος μηνύματος» στη δοκιμή.
 3. Σε πραγματικό μήνυμα περίμενε να ολοκληρωθεί η επισύναψη πριν την αποστολή.
 
+<div class="exercise try"><button form="email-form" type="submit">Έλεγχος μηνύματος</button><p id="result" class="status" role="status" aria-live="polite"></p></div>
+
 - [ ] Το ολοκλήρωσα.
-
-## Αρχείο εξάσκησης
-
-Δείγμα δύο σελίδων με φανταστικό πρόγραμμα εργασίας.
-
-- Λήψη PDF
-- Άνοιγμα PDF (νέα καρτέλα)
-
-<section class="card exercise"><h2>Δοκιμαστικό μήνυμα</h2><p>Δεν στέλνει email. Χρησιμοποίησε φανταστικά στοιχεία.</p><form id="email-form"><label for="recipient">Προς *</label><input id="recipient" type="email" value="teacher@example.com" required><label for="subject">Θέμα *</label><input id="subject" required><label for="message">Μήνυμα *</label><textarea id="message" required></textarea><label for="attachment">Επιλογή αρχείου PDF *</label><input id="attachment" type="file" accept=".pdf,application/pdf" required><p id="file-status" role="status" aria-live="polite">Δεν επιλέχθηκε αρχείο.</p><button type="submit">Έλεγχος μηνύματος</button></form><p id="result" class="status" role="status" aria-live="polite"></p></section>
 
 ## Τώρα μόνος / μόνη
 
 Ετοίμασε μήνυμα με θέμα, σύντομο κείμενο και το PDF.
+
+<p class="screen"><a href="#askisi">↑ Πίσω στη δοκιμή</a></p>
 
 > Στο σπίτι: Επανάλαβε την άσκηση για 5 λεπτά.

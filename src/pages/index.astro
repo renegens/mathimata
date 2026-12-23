@@ -2,13 +2,14 @@
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
 import { getCollection } from 'astro:content';
+import { firstSteps } from '../lib/topics';
 import { url } from '../lib/url';
 
 const adults = (await getCollection('adults')).sort((a, b) => a.data.number - b.data.number);
 const games = (await getCollection('scratch-games')).sort((a, b) => a.data.number - b.data.number);
 const scratchLessons = (await getCollection('scratch-lessons')).length;
 const course = (await getCollection('scratch-course')).filter((e) => e.data.kind === 'lesson').length;
-const firstLessons = adults.slice(0, 3);
+const firstLessons = firstSteps(adults).slice(0, 3);
 
 // 5x5 LED faces for the hero micro:bit (1 = lit)
 const faces = {
@@ -56,7 +57,7 @@ const heart = faces.heart;
           <h2>Μαθήματα ενηλίκων</h2>
           <p>{adults.length} μαθήματα για υπολογιστή, διαδίκτυο και εργασία.</p>
           <ol class="peek">
-            {firstLessons.map((l) => <li><b>{l.data.number}</b>{l.data.title}</li>)}
+            {firstLessons.map((l, i) => <li><b>{i + 1}</b>{l.data.title}</li>)}
           </ol>
           <span class="go">Ξεκινώ <span class="arrow">→</span></span>
         </div>

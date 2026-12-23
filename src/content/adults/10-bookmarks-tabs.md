@@ -3,6 +3,7 @@ number: 10
 slug: "adult-lesson-10-bookmarks-tabs"
 title: "Καρτέλες και σελιδοδείκτες"
 goal: "Κρατώ εύκολα προσβάσιμη μια χρήσιμη ιστοσελίδα."
+topic: "internet"
 minutes: 60
 optional: false
 exercise: null

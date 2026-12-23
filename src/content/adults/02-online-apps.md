@@ -3,6 +3,7 @@ number: 2
 slug: "adult-lesson-02-online-apps"
 title: "Χρησιμοποιώ μια εφαρμογή στο διαδίκτυο"
 goal: "Ανοίγω μια εφαρμογή, αλλάζω κάτι και το αποθηκεύω."
+topic: "internet"
 minutes: 60
 optional: false
 exercise: "note-app"
@@ -64,6 +65,8 @@ teacher: |
 2. Πάτησε «Αποθήκευση».
 3. Άλλαξε το κείμενο και αποθήκευσέ το ξανά.
 
+<div class="exercise try" id="askisi"><p class="try-title">Δοκιμαστική εφαρμογή</p><p>Γράψε μια φανταστική σημείωση. Η αποθήκευση διαρκεί μέχρι να κλείσεις την καρτέλα.</p><form id="note-form"><label for="note">Σημείωση *</label><textarea id="note" required></textarea><button type="submit">Αποθήκευση</button></form><p class="status" id="app-status" role="status" aria-live="polite">Δεν έχει αποθηκευτεί σημείωση.</p></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 5. Ελέγχω και αποσυνδέομαι
@@ -74,10 +77,10 @@ teacher: |
 
 - [ ] Το ολοκλήρωσα.
 
-<section class="card exercise"><h2>Δοκιμαστική εφαρμογή</h2><p>Γράψε μια φανταστική σημείωση. Η αποθήκευση διαρκεί μέχρι να κλείσεις την καρτέλα.</p><form id="note-form"><label for="note">Σημείωση *</label><textarea id="note" required></textarea><button type="submit">Αποθήκευση</button></form><p class="status" id="app-status" role="status" aria-live="polite">Δεν έχει αποθηκευτεί σημείωση.</p></section>
-
 ## Τώρα μόνος / μόνη
 
 Άλλαξε τη σημείωση και αποθήκευσέ τη δύο φορές.
+
+<p class="screen"><a href="#askisi">↑ Πίσω στη δοκιμή</a></p>
 
 > Στο σπίτι: Επανάλαβε την άσκηση για 5 λεπτά.

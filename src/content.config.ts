@@ -1,4 +1,5 @@
 import { SCENARIO_IDS } from './lib/scenarios';
+import { TOPIC_IDS } from './lib/topics';
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
@@ -15,6 +16,7 @@ const adults = defineCollection({
     goal: z.string().min(1),
     minutes: z.number().int().positive(),
     optional: z.boolean(),
+    topic: z.enum(TOPIC_IDS),
     for_teens: z.boolean().default(false),
     exercise: z.enum(['note-app', 'practice-form', 'email-form', 'typing', 'copy-paste', 'quiz', 'draft', 'calendar', 'stock', 'rf-payment', 'iban-transfer', 'scam-check', 'gov-declaration', 'online-shop', 'doctor-booking', 'e-prescription', 'video-call', 'bus-ticket', 'parcel-pickup', 'online-return', 'subscription', 'class-application', ...SCENARIO_IDS]).nullable(),
     downloads: z.array(sitePath),
@@ -24,7 +26,6 @@ const adults = defineCollection({
     teacher_title: z.string(),
     teacher_goal: z.string(),
     teacher: z.string().min(1),
-    next_label: z.string().optional(),
   }).strict(),
 });
 

@@ -3,6 +3,7 @@ number: 38
 slug: "adult-lesson-38-online-return"
 title: "Επιστρέφω προϊόν από ηλεκτρονική αγορά"
 goal: "Βρίσκω τη σωστή παραγγελία, επιλέγω το προϊόν που επιστρέφω και αποθηκεύω την ετικέτα."
+topic: "money"
 minutes: 25
 optional: true
 exercise: "online-return"

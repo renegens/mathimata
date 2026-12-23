@@ -3,6 +3,7 @@ number: 17
 slug: "adult-lesson-17-spreadsheets"
 title: "Απλός πίνακας και σύνολα"
 goal: "Συμπληρώνω ποσότητες και ελέγχω ένα σύνολο."
+topic: "files"
 minutes: 60
 optional: false
 exercise: "stock"
@@ -50,6 +51,8 @@ teacher: |
 2. Βάλε 3 φακέλους.
 3. Βάλε 1 στυλό.
 
+<div class="exercise try" id="askisi"><p class="try-title">Υλικά γραφείου</p><form id="stock-form"><table><caption>Κόστος αγοράς</caption><thead><tr><th scope="col">Είδος</th><th scope="col">Τιμή</th><th scope="col">Ποσότητα</th></tr></thead><tbody><tr><th scope="row"><label for="qty-0">Τετράδιο</label></th><td>2 €</td><td><input id="qty-0" data-price="2" type="number" min="0" max="1000" step="1" value="0" required aria-label="Ποσότητα: Τετράδιο"></td></tr><tr><th scope="row"><label for="qty-1">Φάκελος</label></th><td>1 €</td><td><input id="qty-1" data-price="1" type="number" min="0" max="1000" step="1" value="0" required aria-label="Ποσότητα: Φάκελος"></td></tr><tr><th scope="row"><label for="qty-2">Στυλό</label></th><td>1 €</td><td><input id="qty-2" data-price="1" type="number" min="0" max="1000" step="1" value="0" required aria-label="Ποσότητα: Στυλό"></td></tr></tbody></table><button type="submit">Υπολογισμός</button></form><p id="stock-status" class="status" role="status" aria-live="polite"></p></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 3. Υπολογίζω
@@ -76,10 +79,10 @@ teacher: |
 
 - [ ] Το ολοκλήρωσα.
 
-<section class="card exercise"><h2>Υλικά γραφείου</h2><form id="stock-form"><table><caption>Κόστος αγοράς</caption><thead><tr><th scope="col">Είδος</th><th scope="col">Τιμή</th><th scope="col">Ποσότητα</th></tr></thead><tbody><tr><th scope="row"><label for="qty-0">Τετράδιο</label></th><td>2 €</td><td><input id="qty-0" data-price="2" type="number" min="0" max="1000" step="1" value="0" required aria-label="Ποσότητα: Τετράδιο"></td></tr><tr><th scope="row"><label for="qty-1">Φάκελος</label></th><td>1 €</td><td><input id="qty-1" data-price="1" type="number" min="0" max="1000" step="1" value="0" required aria-label="Ποσότητα: Φάκελος"></td></tr><tr><th scope="row"><label for="qty-2">Στυλό</label></th><td>1 €</td><td><input id="qty-2" data-price="1" type="number" min="0" max="1000" step="1" value="0" required aria-label="Ποσότητα: Στυλό"></td></tr></tbody></table><button type="submit">Υπολογισμός</button></form><p id="stock-status" class="status" role="status" aria-live="polite"></p></section>
-
 ## Τώρα μόνος / μόνη
 
 Υπολόγισε το κόστος για 2 τετράδια, 3 φακέλους και 1 στυλό.
+
+<p class="screen"><a href="#askisi">↑ Πίσω στη δοκιμή</a></p>
 
 > Στο σπίτι: Επανάλαβε την άσκηση για 5 λεπτά.

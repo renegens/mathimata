@@ -3,6 +3,7 @@ number: 48
 slug: "adult-lesson-48-phone-storage"
 title: "Γέμισε το κινητό μου"
 goal: "Ελευθερώνω χώρο χωρίς να χάσω φωτογραφίες που δεν έχουν αντίγραφο."
+topic: "device"
 minutes: 20
 optional: true
 exercise: "phone-storage"

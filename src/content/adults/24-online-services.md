@@ -3,6 +3,7 @@ number: 24
 slug: "adult-lesson-24-online-services"
 title: "Χρησιμοποιώ μια διαδικτυακή υπηρεσία"
 goal: "Βρίσκω οδηγίες, απαιτούμενα αρχεία και επιβεβαίωση."
+topic: "services"
 minutes: 60
 optional: true
 exercise: null
@@ -66,6 +67,8 @@ teacher: |
 2. Συμπλήρωσε φανταστικά στοιχεία.
 3. Επίλεξε το δοκιμαστικό PDF.
 
+<div class="exercise try" id="askisi"><p class="try-title">Εξάσκηση χωρίς πραγματική υποβολή</p><a class="button" href="../adult-lesson-06-forms-upload/">Άνοιγμα δοκιμαστικής φόρμας</a></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 5. Ελέγχω την ολοκλήρωση
@@ -75,8 +78,6 @@ teacher: |
 3. Αποσυνδέσου από κοινόχρηστο υπολογιστή.
 
 - [ ] Το ολοκλήρωσα.
-
-<section class="card exercise"><h2>Εξάσκηση χωρίς πραγματική υποβολή</h2><a class="button" href="../adult-lesson-06-forms-upload/">Άνοιγμα δοκιμαστικής φόρμας</a></section>
 
 ## Τώρα μόνος / μόνη
 

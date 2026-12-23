@@ -3,6 +3,7 @@ number: 47
 slug: "adult-lesson-47-group-chat"
 title: "Γράφω σε ομαδική συνομιλία"
 goal: "Βρίσκω το μήνυμα που ισχύει και απαντώ μόνο στο σωστό άτομο."
+topic: "messages"
 minutes: 20
 optional: true
 exercise: "group-chat"

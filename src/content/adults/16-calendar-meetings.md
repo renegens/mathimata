@@ -3,6 +3,7 @@ number: 16
 slug: "adult-lesson-16-calendar-meetings"
 title: "Ημερολόγιο και διαδικτυακές συναντήσεις"
 goal: "Ορίζω ένα ραντεβού και προετοιμάζομαι για συνάντηση."
+topic: "messages"
 minutes: 60
 optional: false
 exercise: "calendar"
@@ -42,6 +43,8 @@ teacher: |
 2. Έλεγξε ημέρα και ώρα.
 3. Πάτησε «Έλεγχος ραντεβού».
 
+<div class="exercise try" id="askisi"><p class="try-title">Δοκιμαστικό ραντεβού</p><p>Δεν δημιουργεί συμβάν ή πρόσκληση.</p><form id="calendar-form"><label for="event-title">Τίτλος *</label><input id="event-title" required><label for="event-date">Ημερομηνία *</label><input type="date" id="event-date" required><label for="event-time">Ώρα *</label><input type="time" id="event-time" required><button type="submit">Έλεγχος ραντεβού</button></form><p id="calendar-status" class="status" role="status" aria-live="polite"></p></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 2. Χρησιμοποιώ το ημερολόγιο εργασίας
@@ -76,10 +79,10 @@ teacher: |
 
 - [ ] Το ολοκλήρωσα.
 
-<section class="card exercise"><h2>Δοκιμαστικό ραντεβού</h2><p>Δεν δημιουργεί συμβάν ή πρόσκληση.</p><form id="calendar-form"><label for="event-title">Τίτλος *</label><input id="event-title" required><label for="event-date">Ημερομηνία *</label><input type="date" id="event-date" required><label for="event-time">Ώρα *</label><input type="time" id="event-time" required><button type="submit">Έλεγχος ραντεβού</button></form><p id="calendar-status" class="status" role="status" aria-live="polite"></p></section>
-
 ## Τώρα μόνος / μόνη
 
 Όρισε ένα δοκιμαστικό ραντεβού και εξήγησε πώς κλείνεις το μικρόφωνο.
+
+<p class="screen"><a href="#askisi">↑ Πίσω στη δοκιμή</a></p>
 
 > Στο σπίτι: Επανάλαβε την άσκηση για 5 λεπτά.

@@ -1,5 +1,15 @@
 import { plain, type Scenario } from './types.ts';
 
+const STATEMENT = `<table><caption>Κάρτα εξάσκησης · όλες οι κινήσεις έχουν ολοκληρωθεί</caption>
+<thead><tr><th scope="col">Ημέρα και ώρα</th><th scope="col">Περιγραφή</th><th scope="col">Ποσό</th></tr></thead>
+<tbody>
+<tr><td>14/01 · 10:20</td><td>ΦΑΡΜΑΚΕΙΟ ΔΟΚΙΜΗΣ</td><td>5,24 €</td></tr>
+<tr><td>13/01 · 09:15</td><td>ΛΕΩΦΟΡΕΙΑ ΔΟΚΙΜΗΣ</td><td>38,50 €</td></tr>
+<tr><td>12/01 · 18:43</td><td>ΑΓΟΡΑ ΓΕΙΤΟΝΙΑΣ</td><td>32,40 €</td></tr>
+<tr><td>12/01 · 18:42</td><td>ΑΓΟΡΑ ΓΕΙΤΟΝΙΑΣ</td><td>32,40 €</td></tr>
+<tr><td>09/01 · 12:05</td><td>ΠΛΑΤΩ ΕΜΠΟΡΙΚΗ</td><td>26,91 €</td></tr>
+</tbody></table>`;
+
 export const cardStatement: Scenario = {
   brand: 'Ακτή e-Banking', address: 'akti.example',
   heading: 'Κινήσεις κάρτας', intro: 'Σύγκρινε τις κινήσεις με τις αγορές σου και βρες τη λάθος χρέωση.',
@@ -13,15 +23,7 @@ export const cardStatement: Scenario = {
   steps: [
     {
       heading: 'Κινήσεις Ιανουαρίου',
-      html: `<table><caption>Κάρτα εξάσκησης · όλες οι κινήσεις έχουν ολοκληρωθεί</caption>
-<thead><tr><th scope="col">Ημέρα και ώρα</th><th scope="col">Περιγραφή</th><th scope="col">Ποσό</th></tr></thead>
-<tbody>
-<tr><td>14/01 · 10:20</td><td>ΦΑΡΜΑΚΕΙΟ ΔΟΚΙΜΗΣ</td><td>5,24 €</td></tr>
-<tr><td>13/01 · 09:15</td><td>ΛΕΩΦΟΡΕΙΑ ΔΟΚΙΜΗΣ</td><td>38,50 €</td></tr>
-<tr><td>12/01 · 18:43</td><td>ΑΓΟΡΑ ΓΕΙΤΟΝΙΑΣ</td><td>32,40 €</td></tr>
-<tr><td>12/01 · 18:42</td><td>ΑΓΟΡΑ ΓΕΙΤΟΝΙΑΣ</td><td>32,40 €</td></tr>
-<tr><td>09/01 · 12:05</td><td>ΠΛΑΤΩ ΕΜΠΟΡΙΚΗ</td><td>26,91 €</td></tr>
-</tbody></table>`,
+      html: STATEMENT,
       fields: [{
         kind: 'radio', name: 'kettle', legend: 'Δεν βλέπεις το όνομα «Πλατεία». Τι ισχύει για τον βραστήρα;',
         options: [
@@ -35,6 +37,7 @@ export const cardStatement: Scenario = {
     },
     {
       heading: 'Η λάθος χρέωση',
+      html: STATEMENT,
       fields: [
         {
           kind: 'radio', name: 'wrong', legend: 'Ποια κίνηση δεν ταιριάζει με τις αγορές σου;',

@@ -3,6 +3,7 @@ number: 53
 slug: "adult-lesson-53-app-permissions"
 title: "Τι άδειες ζητά η εφαρμογή;"
 goal: "Αποφασίζω αν μια εφαρμογή χρειάζεται πραγματικά την άδεια που ζητά."
+topic: "safety"
 minutes: 10
 optional: true
 exercise: null

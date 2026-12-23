@@ -3,6 +3,7 @@ number: 28
 slug: "adult-lesson-28-declaration"
 title: "Βγάζω υπεύθυνη δήλωση ηλεκτρονικά"
 goal: "Συνδέομαι σε μια πύλη πολιτών, γράφω μια υπεύθυνη δήλωση, επιβεβαιώνω με κωδικό SMS και αποθηκεύω το έγγραφο ως PDF."
+topic: "services"
 minutes: 30
 optional: true
 exercise: "gov-declaration"

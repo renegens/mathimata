@@ -59,7 +59,8 @@ if (attachment) {
   for (const id of ['practice-form', 'email-form']) {
     const form = document.getElementById(id);
     if (!form) continue;
-    form.addEventListener('input', () => { result.textContent = ''; });
+    // Fields sit in the step that uses them, linked by their form attribute.
+    document.addEventListener('input', event => { if (event.target.form === form) result.textContent = ''; });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       await checkFile();

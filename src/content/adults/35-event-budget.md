@@ -3,6 +3,7 @@ number: 35
 slug: "adult-lesson-35-event-budget"
 title: "Ελέγχω έναν προϋπολογισμό με τύπους"
 goal: "Υπολογίζω κόστος ανά είδος και ελέγχω τι μένει όταν αλλάζουν οι ποσότητες."
+topic: "files"
 minutes: 60
 optional: true
 for_teens: true

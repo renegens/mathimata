@@ -3,6 +3,7 @@ number: 37
 slug: "adult-lesson-37-parcel-pickup"
 title: "Παραλαμβάνω δέμα από θυρίδα"
 goal: "Βρίσκω τη σωστή ειδοποίηση, ελέγχω τη θυρίδα και την προθεσμία και κρατώ την απόδειξη παραλαβής."
+topic: "money"
 minutes: 25
 optional: true
 exercise: "parcel-pickup"

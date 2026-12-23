@@ -3,6 +3,7 @@ number: 19
 slug: "adult-lesson-19-troubleshooting"
 title: "Λύνω συνηθισμένα προβλήματα"
 goal: "Ελέγχω τα βασικά και περιγράφω καθαρά το πρόβλημα."
+topic: "device"
 minutes: 60
 optional: false
 exercise: "draft"
@@ -74,12 +75,14 @@ teacher: |
 2. Γράψε τι έκανες και ποιο μήνυμα εμφανίστηκε.
 3. Μην στέλνεις κωδικούς στην υποστήριξη.
 
-- [ ] Το ολοκλήρωσα.
+<div class="exercise try" id="askisi"><p class="try-title">Κείμενο εξάσκησης</p><form id="draft-form"><label for="draft-title">Τίτλος *</label><input id="draft-title" value="Περιγραφή προβλήματος" required><label for="draft-text">Κείμενο *</label><textarea id="draft-text" required></textarea><button type="submit">Λήψη κειμένου</button></form><p>Λήψη απλού αρχείου .txt στον υπολογιστή σου.</p><p id="draft-status" class="status" role="status" aria-live="polite"></p></div>
 
-<section class="card exercise"><h2>Κείμενο εξάσκησης</h2><form id="draft-form"><label for="draft-title">Τίτλος *</label><input id="draft-title" value="Περιγραφή προβλήματος" required><label for="draft-text">Κείμενο *</label><textarea id="draft-text" required></textarea><button type="submit">Λήψη κειμένου</button></form><p>Λήψη απλού αρχείου .txt στον υπολογιστή σου.</p><p id="draft-status" class="status" role="status" aria-live="polite"></p></section>
+- [ ] Το ολοκλήρωσα.
 
 ## Τώρα μόνος / μόνη
 
 Περιέγραψε ένα πρόβλημα με εφαρμογή, ενέργεια και μήνυμα λάθους.
+
+<p class="screen"><a href="#askisi">↑ Πίσω στη δοκιμή</a></p>
 
 > Στο σπίτι: Επανάλαβε την άσκηση για 5 λεπτά.

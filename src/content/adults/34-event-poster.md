@@ -3,6 +3,7 @@ number: 34
 slug: "adult-lesson-34-event-poster"
 title: "Φτιάχνω μια ευανάγνωστη αφίσα"
 goal: "Σχεδιάζω μια αφίσα που δείχνει καθαρά πότε και πού γίνεται μια εκδήλωση."
+topic: "files"
 minutes: 60
 optional: true
 for_teens: true

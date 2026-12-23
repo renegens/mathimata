@@ -3,6 +3,7 @@ number: 44
 slug: "adult-lesson-44-scan-document"
 title: "Σκανάρω έγγραφο με το κινητό"
 goal: "Ελέγχω τις φωτογραφίες ενός εγγράφου και τις κάνω ένα PDF με τη σωστή σειρά."
+topic: "files"
 minutes: 25
 optional: true
 exercise: "scan-document"

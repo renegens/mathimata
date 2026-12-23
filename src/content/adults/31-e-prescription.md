@@ -3,6 +3,7 @@ number: 31
 slug: "adult-lesson-31-e-prescription"
 title: "Η ηλεκτρονική συνταγή στο κινητό"
 goal: "Βρίσκω το σωστό μήνυμα με την ηλεκτρονική συνταγή, διαβάζω πώς παίρνω τα φάρμακα, τη χρησιμοποιώ στο φαρμακείο και βάζω υπενθύμιση για το πρωινό φάρμακο."
+topic: "services"
 minutes: 30
 optional: true
 exercise: "e-prescription"

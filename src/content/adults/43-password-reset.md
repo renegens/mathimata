@@ -3,6 +3,7 @@ number: 43
 slug: "adult-lesson-43-password-reset"
 title: "Ξέχασα τον κωδικό μου"
 goal: "Φτιάχνω νέο κωδικό, χρησιμοποιώ το σωστό SMS και αποσυνδέω μια άγνωστη συσκευή."
+topic: "safety"
 minutes: 25
 optional: true
 exercise: "password-reset"

@@ -3,6 +3,7 @@ number: 6
 slug: "adult-lesson-06-forms-upload"
 title: "Συμπληρώνω φόρμα και επιλέγω αρχείο"
 goal: "Συμπληρώνω μια δοκιμαστική αίτηση και επισυνάπτω PDF."
+topic: "services"
 minutes: 60
 optional: false
 exercise: "practice-form"
@@ -50,6 +51,8 @@ teacher: |
 2. Διάλεξε ημερομηνία και τμήμα.
 3. Πάτησε Tab για το επόμενο πεδίο.
 
+<div class="exercise try" id="askisi"><p class="try-title">Δοκιμαστική αίτηση</p><p>Χωρίς αποστολή ή αποθήκευση στοιχείων.</p><form id="practice-form"></form><label for="person">Όνομα *</label><input form="practice-form" id="person" required autocomplete="off"><label for="date">Ημερομηνία *</label><input form="practice-form" id="date" type="date" required><label for="team">Τμήμα *</label><select form="practice-form" id="team" required><option value="">Διάλεξε τμήμα</option><option>Γραφείο</option><option>Αποθήκη</option><option>Εξυπηρέτηση</option></select></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 3. Επιλέγω το PDF
@@ -57,6 +60,11 @@ teacher: |
 1. Πάτησε «Επιλογή αρχείου».
 2. Βρες το PDF στις «Λήψεις» ή στα «Έγγραφα».
 3. Διάλεξέ το και πάτησε «Άνοιγμα».
+
+- Λήψη PDF
+- Άνοιγμα PDF (νέα καρτέλα)
+
+<div class="exercise try"><label for="attachment">Επιλογή αρχείου PDF *</label><input form="practice-form" id="attachment" type="file" accept=".pdf,application/pdf" required><p id="file-status" role="status" aria-live="polite">Δεν επιλέχθηκε αρχείο.</p></div>
 
 - [ ] Το ολοκλήρωσα.
 
@@ -74,19 +82,14 @@ teacher: |
 2. Διάβασε το μήνυμα επιβεβαίωσης.
 3. Σε πραγματική εφαρμογή, περίμενε επιβεβαίωση υποβολής.
 
+<div class="exercise try"><button form="practice-form" type="submit">Έλεγχος αίτησης</button><p id="result" class="status" role="status" aria-live="polite"></p></div>
+
 - [ ] Το ολοκλήρωσα.
-
-## Αρχείο εξάσκησης
-
-Δείγμα δύο σελίδων με φανταστικό πρόγραμμα εργασίας.
-
-- Λήψη PDF
-- Άνοιγμα PDF (νέα καρτέλα)
-
-<section class="card exercise"><h2>Δοκιμαστική αίτηση</h2><p>Χωρίς αποστολή ή αποθήκευση στοιχείων.</p><form id="practice-form"><label for="person">Όνομα *</label><input id="person" required autocomplete="off"><label for="date">Ημερομηνία *</label><input id="date" type="date" required><label for="team">Τμήμα *</label><select id="team" required><option value="">Διάλεξε τμήμα</option><option>Γραφείο</option><option>Αποθήκη</option><option>Εξυπηρέτηση</option></select><label for="attachment">Επιλογή αρχείου PDF *</label><input id="attachment" type="file" accept=".pdf,application/pdf" required><p id="file-status" role="status" aria-live="polite">Δεν επιλέχθηκε αρχείο.</p><button type="submit">Έλεγχος αίτησης</button></form><p id="result" class="status" role="status" aria-live="polite"></p></section>
 
 ## Τώρα μόνος / μόνη
 
 Συμπλήρωσε τη φόρμα και διάλεξε το σωστό PDF χωρίς βοήθεια.
+
+<p class="screen"><a href="#askisi">↑ Πίσω στη δοκιμή</a></p>
 
 > Στο σπίτι: Επανάλαβε την άσκηση για 5 λεπτά.

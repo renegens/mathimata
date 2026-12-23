@@ -1,22 +1,23 @@
 ---
 import { adultLessons } from '../lib/content';
+import { TOPICS, firstSteps, inOrder } from '../lib/topics';
 import { url } from '../lib/url';
 const { current, teacher = false } = Astro.props;
-const lessons = await adultLessons();
-const core = lessons.filter((l) => !l.data.optional);
-const extra = lessons.filter((l) => l.data.optional);
-const href = (l: (typeof lessons)[number]) => url(`/${l.data.slug}/`) + (teacher ? 'teacher-notes.html' : '');
+const all = await adultLessons();
+const lesson = all.find((l) => l.data.slug === current)!;
+const topic = lesson.data.topic;
+const lessons = inOrder(all.filter((l) => l.data.topic === topic));
+const course = firstSteps(all);
+const step = course.indexOf(lesson) + 1;
+const href = (l: (typeof all)[number]) => url(`/${l.data.slug}/`) + (teacher ? 'teacher-notes.html' : '');
 ---
 <details class="lesson-list no-print">
-  <summary>Όλα τα μαθήματα ενηλίκων</summary>
-  <nav aria-label="Λίστα μαθημάτων">
-    <h2>Βασικός κύκλος</h2>
-    <ol>
-      {core.map((l) => <li><a href={href(l)} aria-current={l.data.slug === current ? 'page' : undefined}><span class="n">{l.data.number}</span><span>{l.data.title}</span></a></li>)}
-    </ol>
-    <h2>Επιπλέον επιλογές</h2>
-    <ol>
-      {extra.map((l) => <li><a href={href(l)} aria-current={l.data.slug === current ? 'page' : undefined}><span class="n">{l.data.number}</span><span>{l.data.title}</span></a></li>)}
-    </ol>
+  <summary>{TOPICS[topic].title}</summary>
+  <nav aria-label={`Μαθήματα: ${TOPICS[topic].title}`}>
+    <ul>
+      {lessons.map((l) => <li><a href={href(l)} aria-current={l.data.slug === current ? 'page' : undefined}>{l.data.title}</a></li>)}
+    </ul>
+    <p class="more"><a href={url('/adults/')}>Όλα τα θέματα</a></p>
+    {step > 0 && <p class="more"><a href={url('/adults/first-steps/')}>Πρώτα βήματα: {step} από {course.length}</a></p>}
   </nav>
 </details>

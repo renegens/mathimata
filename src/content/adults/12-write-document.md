@@ -3,6 +3,7 @@ number: 12
 slug: "adult-lesson-12-write-document"
 title: "Γράφω ένα έγγραφο εργασίας"
 goal: "Γράφω έναν τίτλο και μια σύντομη ανακοίνωση."
+topic: "files"
 minutes: 60
 optional: false
 exercise: "draft"
@@ -50,6 +51,8 @@ teacher: |
 2. Πάτησε Enter.
 3. Γράψε «Η συνάντηση θα γίνει την Τρίτη στις 10:00».
 
+<div class="exercise try" id="askisi"><p class="try-title">Κείμενο εξάσκησης</p><form id="draft-form"></form><label for="draft-title">Τίτλος *</label><input form="draft-form" id="draft-title" value="Ενημέρωση ομάδας" required><label for="draft-text">Κείμενο *</label><textarea form="draft-form" id="draft-text" required></textarea></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 3. Διορθώνω το κείμενο
@@ -74,12 +77,14 @@ teacher: |
 2. Στην εφαρμογή έλεγξε πού αποθηκεύτηκε.
 3. Στην άσκηση πάτησε «Λήψη κειμένου».
 
-- [ ] Το ολοκλήρωσα.
+<div class="exercise try"><button form="draft-form" type="submit">Λήψη κειμένου</button><p>Λήψη απλού αρχείου .txt στον υπολογιστή σου.</p><p id="draft-status" class="status" role="status" aria-live="polite"></p></div>
 
-<section class="card exercise"><h2>Κείμενο εξάσκησης</h2><form id="draft-form"><label for="draft-title">Τίτλος *</label><input id="draft-title" value="Ενημέρωση ομάδας" required><label for="draft-text">Κείμενο *</label><textarea id="draft-text" required></textarea><button type="submit">Λήψη κειμένου</button></form><p>Λήψη απλού αρχείου .txt στον υπολογιστή σου.</p><p id="draft-status" class="status" role="status" aria-live="polite"></p></section>
+- [ ] Το ολοκλήρωσα.
 
 ## Τώρα μόνος / μόνη
 
 Γράψε τη δική σου ανακοίνωση τριών γραμμών και αποθήκευσέ τη.
+
+<p class="screen"><a href="#askisi">↑ Πίσω στη δοκιμή</a></p>
 
 > Στο σπίτι: Επανάλαβε την άσκηση για 5 λεπτά.

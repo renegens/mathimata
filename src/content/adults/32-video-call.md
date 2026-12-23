@@ -3,6 +3,7 @@ number: 32
 slug: "adult-lesson-32-video-call"
 title: "Συμμετέχω σε βιντεοκλήση"
 goal: "Μπαίνω σε μια βιντεοκλήση από μια πρόσκληση, ελέγχω το μικρόφωνο και την κάμερα και χρησιμοποιώ τη συνομιλία, το σήκωμα χεριού και την κοινή χρήση οθόνης."
+topic: "messages"
 minutes: 30
 optional: true
 exercise: "video-call"

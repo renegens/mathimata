@@ -3,6 +3,7 @@ number: 26
 slug: "adult-lesson-26-iban-transfer"
 title: "Μεταφέρω χρήματα σε IBAN"
 goal: "Μεταφέρω ένα ποσό σε IBAN, ελέγχω το όνομα του δικαιούχου και επιβεβαιώνω με κωδικό SMS."
+topic: "money"
 minutes: 25
 optional: true
 exercise: "iban-transfer"

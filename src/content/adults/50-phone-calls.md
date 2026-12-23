@@ -3,6 +3,7 @@ number: 50
 slug: "adult-lesson-50-phone-calls"
 title: "Ύποπτο τηλεφώνημα"
 goal: "Αναγνωρίζω πότε με πιέζουν στο τηλέφωνο, κλείνω και καλώ εγώ σε γνωστό αριθμό."
+topic: "safety"
 minutes: 20
 optional: true
 exercise: "phone-calls"

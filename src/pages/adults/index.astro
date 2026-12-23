@@ -1,39 +1,49 @@
 ---
 import AdultLayout from '../../layouts/AdultLayout.astro';
+import LessonRows from '../../components/LessonRows.astro';
 import { adultLessons } from '../../lib/content';
+import { byTopic, firstSteps } from '../../lib/topics';
 import { url } from '../../lib/url';
 const lessons = await adultLessons();
-const core = lessons.filter((l) => !l.data.optional);
-const extra = lessons.filter((l) => l.data.optional);
+const course = firstSteps(lessons);
+const topics = byTopic(lessons);
 ---
-<AdultLayout title="Μαθήματα ενηλίκων" description="Μαθήματα για υπολογιστή, διαδίκτυο και εργασία." aside={false}>
+<AdultLayout title="Μαθήματα ενηλίκων" description="Μαθήματα για υπολογιστή, κινητό και καθημερινές υπηρεσίες, ανά θέμα." aside={false}>
   <a class="back" href={url('/')}>← Βιβλιοθήκη</a>
-  <p class="eyebrow">ΜΑΘΑΙΝΟΥΜΕ ΒΗΜΑ ΒΗΜΑ</p>
   <h1>Μαθήματα ενηλίκων</h1>
-  <p class="lede">Διάλεξε θέμα από τα {core.length} βασικά μαθήματα και τις {extra.length} επιπλέον επιλογές.</p>
-  <div class="intro-actions">
-    <a class="button secondary" href={url('/adults/teacher-guide.html')}>Για εκπαιδευτές: πρόγραμμα 20 ωρών</a>
-    <a class="button secondary" href={url('/adult-materials/')}>Αρχεία εξάσκησης</a>
-  </div>
-  <div class="catalog">
-    {[{ title: 'Βασικός κύκλος', list: core }, { title: 'Επιπλέον επιλογές', list: extra }].map((g) => (
-      <section aria-labelledby={`g-${g.list[0].data.number}`}>
-        <h2 id={`g-${g.list[0].data.number}`}>{g.title}</h2>
-        <div class="grid">
-          {g.list.map((l) => (
-            <article class={`card lesson-card ${l.data.optional ? 'optional' : ''}`}>
-              <span class="type">{l.data.optional ? 'ΕΠΙΠΛΕΟΝ ΕΠΙΛΟΓΗ' : 'ΒΑΣΙΚΟΣ ΚΥΚΛΟΣ'} · {l.data.minutes} ΛΕΠΤΑ</span>
-              <h3><span>{l.data.number}.</span> {l.data.title}</h3>
-              <p>{l.data.goal}</p>
-              {l.data.for_teens && <p class="type">ΚΑΙ ΓΙΑ ΕΦΗΒΟΥΣ</p>}
-              <div class="links">
-                <a href={url(`/${l.data.slug}/`)}>Για μαθητές →</a>
-                <a href={url(`/${l.data.slug}/teacher-notes.html`)}>Για εκπαιδευτές →</a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    ))}
-  </div>
+  <p class="lede">{lessons.length} μαθήματα. Διάλεξε τι θέλεις να μάθεις.</p>
+
+  <section class="card start-here" aria-labelledby="start-here">
+    <h2 id="start-here">Ξεκινάς τώρα;</h2>
+    <p>Ακολούθησε {course.length} μαθήματα με τη σειρά, από το ποντίκι ως το email και τα έγγραφα.</p>
+    <div class="bar">
+      <a class="button" href={url(`/${course[0].data.slug}/`)}>Πρώτο μάθημα: {course[0].data.title}</a>
+      <a class="button secondary" href={url('/adults/first-steps/')}>Δες και τα {course.length} βήματα</a>
+    </div>
+  </section>
+
+  <nav id="topics" class="topics" aria-labelledby="topics-title">
+    <h2 id="topics-title">Θέματα</h2>
+    <ul>
+      {topics.map((t) => <li><a href={`#${t.id}`}><strong>{t.title}</strong><span>{t.lessons.length} μαθήματα</span></a></li>)}
+    </ul>
+  </nav>
+
+  {topics.map((t) => (
+    <section class="card topic" id={t.id} aria-labelledby={`${t.id}-title`}>
+      <h2 id={`${t.id}-title`}>{t.title}</h2>
+      <p class="muted">{t.blurb}</p>
+      <LessonRows lessons={t.lessons} />
+      <p class="no-print"><a href="#topics">↑ Πίσω στα θέματα</a></p>
+    </section>
+  ))}
+
+  <section class="card" aria-labelledby="for-teachers">
+    <h2 id="for-teachers">Για εκπαιδευτές</h2>
+    <p>Κάθε μάθημα έχει σημειώσεις στην καρτέλα «Για εκπαιδευτές».</p>
+    <div class="bar">
+      <a class="button secondary" href={url('/adults/teacher-guide.html')}>Πρόγραμμα 20 ωρών</a>
+      <a class="button secondary" href={url('/adult-materials/')}>Αρχεία εξάσκησης</a>
+    </div>
+  </section>
 </AdultLayout>

@@ -3,6 +3,7 @@ number: 45
 slug: "adult-lesson-45-electricity-bill"
 title: "Διαβάζω τον λογαριασμό ρεύματος"
 goal: "Ξεχωρίζω την εκτίμηση από την πραγματική ένδειξη και δηλώνω τον μετρητή."
+topic: "money"
 minutes: 25
 optional: true
 exercise: "electricity-bill"

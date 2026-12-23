@@ -3,6 +3,7 @@ number: 52
 slug: "adult-lesson-52-mobile-plans"
 title: "Συγκρίνω προγράμματα κινητής"
 goal: "Υπολογίζω το συνολικό κόστος ενός προγράμματος και ελέγχω αν καλύπτει τις ανάγκες μου."
+topic: "money"
 minutes: 15
 optional: true
 exercise: null

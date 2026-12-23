@@ -3,6 +3,7 @@ number: 8
 slug: "adult-lesson-08-keyboard-mouse"
 title: "Ποντίκι και πληκτρολόγιο"
 goal: "Γράφω και διορθώνω ένα σύντομο κείμενο."
+topic: "device"
 minutes: 60
 optional: false
 exercise: "typing"
@@ -50,6 +51,8 @@ teacher: |
 2. Γράψε: «Καλημέρα, ξεκινώ το μάθημα».
 3. Με το Enter άλλαξε γραμμή.
 
+<div class="exercise try" id="askisi"><p class="try-title">Γράφω και διορθώνω</p><label for="typing">Κείμενο εξάσκησης</label><textarea id="typing" placeholder="Γράψε δύο γραμμές εδώ."></textarea><p class="help">Το κείμενο δεν αποθηκεύεται. Χρησιμοποίησε φανταστικά στοιχεία.</p></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 3. Διορθώνω
@@ -57,6 +60,8 @@ teacher: |
 1. Με το Backspace σβήσε το γράμμα πριν τον δείκτη.
 2. Με τα βελάκια μετακίνησε τον δείκτη.
 3. Πρόσθεσε τη λέξη που λείπει.
+
+<div class="exercise try"><label for="typing-fix">Διόρθωσε: λείπει η λέξη «το»</label><textarea id="typing-fix">Καλημέρα, ξεκινώ μάθημα.</textarea></div>
 
 - [ ] Το ολοκλήρωσα.
 
@@ -66,6 +71,8 @@ teacher: |
 2. Διάλεξε ελληνικό πληκτρολόγιο.
 3. Για τόνο, πάτησε πρώτα το πλήκτρο τόνου και μετά το φωνήεν.
 
+<div class="exercise try"><label for="typing-greek">Γράψε μια λέξη με τόνο</label><textarea id="typing-greek"></textarea></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 5. Επιλέγω λέξεις
@@ -74,12 +81,14 @@ teacher: |
 2. Γράψε μια άλλη λέξη στη θέση της.
 3. Με το Shift γράψε ένα κεφαλαίο γράμμα.
 
-- [ ] Το ολοκλήρωσα.
+<div class="exercise try"><label for="typing-select">Άλλαξε μία λέξη</label><textarea id="typing-select">Η συνάντηση είναι αύριο.</textarea></div>
 
-<section class="card exercise"><h2>Γράφω και διορθώνω</h2><label for="typing">Κείμενο εξάσκησης</label><textarea id="typing" placeholder="Γράψε δύο γραμμές εδώ."></textarea><p class="help">Το κείμενο δεν αποθηκεύεται. Χρησιμοποίησε φανταστικά στοιχεία.</p></section>
+- [ ] Το ολοκλήρωσα.
 
 ## Τώρα μόνος / μόνη
 
 Γράψε δύο γραμμές, βάλε τόνους και διόρθωσε ένα λάθος.
+
+<p class="screen"><a href="#askisi">↑ Πίσω στη δοκιμή</a></p>
 
 > Στο σπίτι: Επανάλαβε την άσκηση για 5 λεπτά.

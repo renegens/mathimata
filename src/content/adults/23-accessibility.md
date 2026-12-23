@@ -3,6 +3,7 @@ number: 23
 slug: "adult-lesson-23-accessibility"
 title: "Κάνω την οθόνη πιο εύχρηστη"
 goal: "Προσαρμόζω την προβολή για να διαβάζω άνετα."
+topic: "device"
 minutes: 60
 optional: true
 exercise: null

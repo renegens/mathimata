@@ -3,6 +3,7 @@ number: 49
 slug: "adult-lesson-49-classified-sale"
 title: "Πουλάω κάτι από αγγελία"
 goal: "Γράφω ασφαλή αγγελία, αναγνωρίζω τον ψεύτικο αγοραστή και κανονίζω συνάντηση."
+topic: "money"
 minutes: 25
 optional: true
 exercise: "classified-sale"

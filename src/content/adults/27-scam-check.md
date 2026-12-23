@@ -3,6 +3,7 @@ number: 27
 slug: "adult-lesson-27-scam-check"
 title: "Αληθινό ή απάτη;"
 goal: "Διαβάζω ένα μήνυμα, βρίσκω τα σημάδια απάτης και ξέρω τι να κάνω."
+topic: "safety"
 minutes: 25
 optional: true
 exercise: "scam-check"

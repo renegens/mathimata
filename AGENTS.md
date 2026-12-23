@@ -46,7 +46,7 @@ astro.config.mjs        SITE_BASE handling + post-build step emitting x.html pag
 
 | Collection | URL | Notes |
 |---|---|---|
-| `adults/NN-topic.md` | `/<slug>/`, `/<slug>/teacher-notes.html`, and `/<slug>/practice/` for simulation lessons | `number, slug, title, goal, minutes, optional, exercise, downloads[], tag, intro, teacher_tag, teacher_title, teacher_goal, teacher` (Markdown) + optional `next_label` |
+| `adults/NN-topic.md` | `/<slug>/`, `/<slug>/teacher-notes.html`, and `/<slug>/practice/` for simulation lessons | `number, slug, title, goal, minutes, optional, exercise, downloads[], tag, intro, teacher_tag, teacher_title, teacher_goal, teacher` (Markdown) + `topic` (order and titles in `src/lib/topics.ts`) |
 | `adults-guide/teacher-guide.md` | `/adults/teacher-guide.html` | 20-hour sequence; `title, tag, intro` |
 | `scratch-pages/*.md` (3) | `/scratch-games/`, `/scratch-games/lessons/`, `/scratch-games/course/` | landing-page text, promos, buttons |
 | `scratch-games/*.md` (3) | cards on `/scratch-games/` | `number, slug, title, description, icon, sb3, assets_zip` |
@@ -70,7 +70,7 @@ astro.config.mjs        SITE_BASE handling + post-build step emitting x.html pag
 - Adult lessons: each `##` becomes a card, `> text` becomes a help note, and the «Λήψη PDF / Άνοιγμα PDF» list becomes buttons from `downloads`.
 - Wide tables scroll inside a wrapper.
 - **Interactive blocks are raw HTML; keep their ids and data attributes unchanged:**
-  - Adult exercises are `<section class="card exercise">` blocks driven by `public/adult-materials/lessons.js`. The exercise ids are `note-app` (2), `practice-form` (6), `email-form` (7), `typing` (8), `copy-paste` (9), `quiz` (11, 15), `draft` (12, 18, 19), `calendar` (16) and `stock` (17).
+  - Adult exercises are `<div class="exercise try">` blocks inside the step that uses them; a form spanning several steps keeps an empty `<form id>` and links its fields with the `form` attribute. They are driven by `public/adult-materials/lessons.js`. The exercise ids are `note-app` (2), `practice-form` (6), `email-form` (7), `typing` (8), `copy-paste` (9), `quiz` (11, 15), `draft` (12, 18, 19), `calendar` (16) and `stock` (17).
   - Simulation lessons (25 onward) have a full practice page at `/<slug>/practice/` instead of an in-page exercise. Their exercise ids are listed in `SIM_EXERCISES` (`src/lib/content.ts`); `src/pages/[lesson]/practice.astro` renders one branch per exercise (bank ones inside `BankShell`). Pure helpers live in `src/lib/practice.ts` (`node --test src/lib/practice.test.mjs`). Practice data is fictional and deliberately invalid (RF00…, GR00… check digits). PDF sources are in `scripts/practice-pdfs/`.
   - Step-by-step practices (42 onward) are data in `src/lib/scenarios/`, rendered by `src/components/ScenarioPractice.astro`. Add an id and its steps there; the schema and practice route pick it up. Tests: `node --test src/lib/scenarios.test.mjs`.
   - The micro:bit designer (`#led-grid`, `button[data-pattern]`, `#led-status`, `#pattern-output`) is driven by `public/microbit-emojis/lesson.js`. Don't put blank lines inside these blocks.

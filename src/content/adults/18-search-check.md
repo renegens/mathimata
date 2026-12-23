@@ -3,6 +3,7 @@ number: 18
 slug: "adult-lesson-18-search-check"
 title: "Βρίσκω σωστές πληροφορίες"
 goal: "Ελέγχω την πηγή και την ημερομηνία μιας πληροφορίας."
+topic: "internet"
 minutes: 60
 optional: false
 exercise: "draft"
@@ -66,6 +67,8 @@ teacher: |
 2. Πρόσθεσε τη διεύθυνση της πηγής.
 3. Γράψε πότε την έλεγξες.
 
+<div class="exercise try" id="askisi"><p class="try-title">Κείμενο εξάσκησης</p><form id="draft-form"><label for="draft-title">Τίτλος *</label><input id="draft-title" value="Πληροφορία και πηγή" required><label for="draft-text">Κείμενο *</label><textarea id="draft-text" required></textarea><button type="submit">Λήψη κειμένου</button></form><p>Λήψη απλού αρχείου .txt στον υπολογιστή σου.</p><p id="draft-status" class="status" role="status" aria-live="polite"></p></div>
+
 - [ ] Το ολοκλήρωσα.
 
 ## 5. Δεν μαντεύω
@@ -76,10 +79,10 @@ teacher: |
 
 - [ ] Το ολοκλήρωσα.
 
-<section class="card exercise"><h2>Κείμενο εξάσκησης</h2><form id="draft-form"><label for="draft-title">Τίτλος *</label><input id="draft-title" value="Πληροφορία και πηγή" required><label for="draft-text">Κείμενο *</label><textarea id="draft-text" required></textarea><button type="submit">Λήψη κειμένου</button></form><p>Λήψη απλού αρχείου .txt στον υπολογιστή σου.</p><p id="draft-status" class="status" role="status" aria-live="polite"></p></section>
-
 ## Τώρα μόνος / μόνη
 
 Βρες ωράριο μιας υπηρεσίας και κράτησε πληροφορία, πηγή και ημερομηνία.
+
+<p class="screen"><a href="#askisi">↑ Πίσω στη δοκιμή</a></p>
 
 > Στο σπίτι: Επανάλαβε την άσκηση για 5 λεπτά.

@@ -1,0 +1,14 @@
+---
+import AdultLayout from '../../layouts/AdultLayout.astro';
+import LessonRows from '../../components/LessonRows.astro';
+import { adultLessons } from '../../lib/content';
+import { firstSteps } from '../../lib/topics';
+import { url } from '../../lib/url';
+const course = firstSteps(await adultLessons());
+---
+<AdultLayout title="Πρώτα βήματα" description={`${course.length} μαθήματα με τη σειρά, για όσους ξεκινούν τώρα.`} aside={false}>
+  <a class="back" href={url('/adults/')}>← Μαθήματα ενηλίκων</a>
+  <h1>Πρώτα βήματα</h1>
+  <p class="lede">Κάνε ένα μάθημα τη φορά, με αυτή τη σειρά. Αν ξέρεις ήδη κάτι, πήγαινε στο επόμενο.</p>
+  <section class="card"><LessonRows lessons={course} numbered /></section>
+</AdultLayout>

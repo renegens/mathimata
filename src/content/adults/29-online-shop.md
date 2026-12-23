@@ -3,6 +3,7 @@ number: 29
 slug: "adult-lesson-29-online-shop"
 title: "Αγοράζω από ηλεκτρονικό κατάστημα"
 goal: "Διαλέγω το σωστό προϊόν από μια λίστα, προσέχω τις παγίδες στο καλάθι, πληρώνω με κάρτα και εγκρίνω την πληρωμή στην εφαρμογή της τράπεζας."
+topic: "money"
 minutes: 30
 optional: true
 exercise: "online-shop"
