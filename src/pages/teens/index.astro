@@ -1,0 +1,45 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { adultLessons } from '../../lib/content';
+import { url } from '../../lib/url';
+import '../../styles/adults.css';
+
+const entry = (await getEntry('teens', 'school-club'))!;
+const { title, description } = entry.data;
+const { Content, headings } = await render(entry);
+const practicalLessons = (await adultLessons()).filter(({ data }) => data.for_teens);
+---
+<Base title={title} description={description} theme="home">
+  <div class="adult-shell no-aside">
+    <main id="main">
+      <a class="back" href={url('/')}>← Βιβλιοθήκη</a>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      <nav class="card" aria-label="Μαθήματα">
+        <ul>
+          {headings.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+        </ul>
+      </nav>
+      <p><a href="#practical-lessons">Μαθήματα ψηφιακών δεξιοτήτων</a></p>
+      <div class="prose"><Content /></div>
+      <section aria-labelledby="practical-lessons">
+        <h2 id="practical-lessons">Μαθήματα ψηφιακών δεξιοτήτων</h2>
+        <p>Διάλεξε ένα μάθημα για ατομική εξάσκηση ή δουλειά σε ομάδα.</p>
+        <div class="grid">
+          {practicalLessons.map(({ data }) => (
+            <article class="card lesson-card">
+              <p class="type">{data.minutes} ΛΕΠΤΑ</p>
+              <h3>{data.title}</h3>
+              <p>{data.goal}</p>
+              <div class="links">
+                <a href={url(`/${data.slug}/`)}>Για μαθητές →</a>
+                <a href={url(`/${data.slug}/teacher-notes.html`)}>Για εκπαιδευτές →</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+  </div>
+</Base>

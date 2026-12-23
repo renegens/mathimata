@@ -16,4 +16,9 @@ export { getEntry, getCollection };
 
 // Exercises that are interactive simulations on their own practice page
 // (/<lesson>/practice/) instead of the checkbox-driven exercises of lessons.js.
-export const SIM_EXERCISES = ['rf-payment', 'iban-transfer', 'scam-check', 'gov-declaration', 'online-shop', 'doctor-booking', 'e-prescription', 'video-call', 'bus-ticket'];
+export const INLINE_BRIEF_EXERCISES = ['scam-check', 'parcel-pickup', 'online-return', 'subscription', 'class-application'];
+
+export const SIM_EXERCISES = [
+  'rf-payment', 'iban-transfer', 'gov-declaration', 'online-shop', 'doctor-booking',
+  'e-prescription', 'video-call', 'bus-ticket', ...INLINE_BRIEF_EXERCISES,
+];

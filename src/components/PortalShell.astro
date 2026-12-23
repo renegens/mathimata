@@ -12,8 +12,10 @@ interface Props {
   lessonHref: string;
   pdfHref?: string;
   pdfTitle?: string;
+  brand?: string;
+  address?: string;
 }
-const { title, description, heading, intro, lessonHref, pdfHref, pdfTitle = 'Κάρτα εξάσκησης' } = Astro.props;
+const { title, description, heading, intro, lessonHref, pdfHref, pdfTitle = 'Κάρτα εξάσκησης', brand = 'Ψηφιακή Πύλη Πολιτών', address = 'pyli.example' } = Astro.props;
 ---
 <Base title={title} description={description} theme="adults" bodyClass="portal-page" footer={false} siteBar={false}>
   <div class="portal-app">
@@ -21,12 +23,12 @@ const { title, description, heading, intro, lessonHref, pdfHref, pdfTitle = 'Κ�
       <div class="portal-width masthead">
         <div class="brand">
           <span class="brand-mark" aria-hidden="true"></span>
-          <span class="brand-name">Ψηφιακή Πύλη Πολιτών</span>
+          <span class="brand-name">{brand}</span>
         </div>
         <p class="simulation">Προσομοίωση</p>
       </div>
       <div class="portal-width toolbar">
-        <span class="address">pyli.example</span>
+        <span class="address">{address}</span>
         <a href={lessonHref}><span aria-hidden="true">←</span> Επιστροφή στο μάθημα</a>
       </div>
     </header>
@@ -193,5 +195,48 @@ const { title, description, heading, intro, lessonHref, pdfHref, pdfTitle = 'Κ�
     :global(body.portal-page) { background: #fff; color: #000; }
     :global(.portal-grid) { display: block !important; }
     :global(.workspace) { width: 100% !important; padding: 0 !important; }
+  }
+</style>
+
+<style is:global>
+  .portal-page .scenario-practice {
+    max-width: 52rem;
+    background: var(--portal-surface);
+    border: 1px solid var(--portal-border);
+    border-radius: 12px;
+    padding: clamp(1rem, 3vw, 2rem);
+    min-width: 0;
+  }
+  .scenario-practice .scenario { border-bottom: 1px solid var(--portal-border); margin-bottom: 1.25rem; }
+  .scenario-practice h2 { margin: 0 0 .65rem; font-size: 1.4rem; }
+  .scenario-practice .check { display: flex; align-items: baseline; gap: .55rem; padding-block: .4rem; }
+  .scenario-practice .check input { flex: none; width: 1.15rem; height: 1.15rem; accent-color: var(--portal-accent); }
+  .scenario-practice fieldset { min-inline-size: 0; border: 1px solid var(--portal-input-border); border-radius: 8px; }
+  .scenario-practice legend { font-weight: 650; }
+  .scenario-practice .field { display: grid; gap: .3rem; margin-block: .8rem; }
+  .scenario-practice input:not([type="radio"], [type="checkbox"]), .scenario-practice select {
+    max-width: 100%; padding: .5rem; border: 1px solid var(--portal-input-border); border-radius: 6px;
+    background: var(--portal-subtle); color: var(--portal-text); font: inherit;
+  }
+  .scenario-practice .field-error { color: var(--portal-error); }
+  .scenario-practice [role="status"]:empty { margin: 0; }
+  .scenario-practice .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+  .scenario-practice .paper, .scenario-practice .street-map {
+    margin: 1rem 0; padding: 1rem; border: 1px solid var(--portal-border);
+    border-radius: 8px; background: var(--portal-subtle);
+  }
+  .scenario-practice .street-map figcaption { font-weight: 650; }
+  .scenario-practice .street-map ol {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: .75rem; margin: .65rem 0 0; padding: 0; list-style: none;
+  }
+  .scenario-practice .street-map li {
+    padding: .5rem; border-inline-start: .22rem solid var(--portal-accent); background: var(--portal-surface);
+  }
+  @media print {
+    .scenario-practice { border: 0 !important; color: black; background: white !important; }
+    .scenario-practice .scenario, .scenario-practice form, .scenario-practice [data-panel] > h2,
+    .scenario-practice .actions { display: none !important; }
+    .scenario-practice .paper { background: white; color: black; border: 1px solid #444; break-inside: avoid; }
   }
 </style>

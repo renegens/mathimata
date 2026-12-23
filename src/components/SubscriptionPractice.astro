@@ -1,0 +1,100 @@
+<section id="subscription-practice" class="scenario-practice" aria-label="Λογαριασμός">
+  <div class="practice-body">
+    <aside class="scenario" aria-labelledby="subscription-brief">
+      <h2 id="subscription-brief">Σημείωμα εξάσκησης</h2>
+      <p>Σήμερα είναι 19 Δεκεμβρίου 2026. Θέλεις να σταματήσεις την πρώτη χρέωση μετά τη δωρεάν δοκιμή για τη φανταστική υπηρεσία «Ταινίες στο Σπίτι». Θέλεις να κρατήσεις την πρόσβαση μέχρι το τέλος της δοκιμής.</p>
+    </aside>
+    <noscript><p>Η άσκηση χρειάζεται ενεργή JavaScript.</p></noscript>
+    <form data-panel novalidate>
+      <h2 tabindex="-1">Λογαριασμός</h2>
+      <fieldset>
+        <legend>Πού θα βρεις την επόμενη χρέωση και θα αλλάξεις την ανανέωση;</legend>
+        <label class="check"><input type="radio" name="choice" value="profile" /> Στοιχεία προφίλ</label>
+        <label class="check"><input type="radio" name="choice" value="billing" /> Συνδρομή και χρεώσεις</label>
+        <label class="check"><input type="radio" name="choice" value="support" /> Ρυθμίσεις αναπαραγωγής</label>
+      </fieldset>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Άνοιγμα ενότητας</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Συνδρομή και χρεώσεις</h2>
+      <dl>
+        <dt>Πρόγραμμα</dt><dd>Δωρεάν δοκιμή με αυτόματη μετάβαση σε μηνιαία συνδρομή</dd>
+        <dt>Πρώτη αυτόματη χρέωση</dt><dd>23 Δεκεμβρίου 2026 · 8,90 €</dd>
+        <dt>Δωρεάν δοκιμαστική πρόσβαση</dt><dd>Έως και 22 Δεκεμβρίου 2026</dd>
+      </dl>
+      <fieldset>
+        <legend>Ποια είναι η πρώτη χρέωση μετά τη δοκιμή;</legend>
+        <label class="check"><input type="radio" name="charge" value="current" /> 19 Δεκεμβρίου · 8,90 €</label>
+        <label class="check"><input type="radio" name="charge" value="next" /> 23 Δεκεμβρίου · 8,90 €</label>
+        <label class="check"><input type="radio" name="charge" value="wrong" /> 22 Δεκεμβρίου · 8,90 €</label>
+      </fieldset>
+      <fieldset>
+        <legend>Ποια ενέργεια θα κάνεις;</legend>
+        <label class="check"><input type="radio" name="action" value="card" /> Αλλαγή τρόπου πληρωμής</label>
+        <label class="check"><input type="radio" name="action" value="cancel" /> Ακύρωση ανανέωσης</label>
+      </fieldset>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Συνέχεια</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Πριν φύγεις</h2>
+      <fieldset>
+        <legend>Πρόταση παραμονής</legend>
+        <label class="check"><input type="radio" name="choice" value="deal" /> Έκπτωση στην πρώτη χρέωση · η συνδρομή ανανεώνεται</label>
+        <label class="check"><input type="radio" name="choice" value="pause" /> Παύση ενός μήνα · η χρέωση συνεχίζεται αυτόματα μετά</label>
+        <label class="check"><input type="radio" name="choice" value="cancel" /> Συνέχεια στην ακύρωση</label>
+      </fieldset>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Συνέχεια</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Έλεγχος ακύρωσης</h2>
+      <p>Η μηνιαία συνδρομή δεν θα ξεκινήσει. Η δωρεάν δοκιμαστική πρόσβαση παραμένει ενεργή έως και <strong>22 Δεκεμβρίου 2026</strong>. Η προγραμματισμένη χρέωση 8,90 € στις 23 Δεκεμβρίου δεν θα γίνει.</p>
+      <label class="check"><input type="checkbox" name="reviewed" /> Έλεγξα πότε τελειώνει η πρόσβαση και ποια χρέωση ακυρώνεται.</label>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Επιβεβαίωση ακύρωσης</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <div data-panel hidden>
+      <h2 tabindex="-1">Η ανανέωση ακυρώθηκε</h2>
+      <article class="paper" data-download-content>
+        <p>Εκπαιδευτικό δείγμα · Ταινίες στο Σπίτι</p>
+        <h3>Επιβεβαίωση ΑΚ-1942</h3>
+        <p>Αυτόματη ανανέωση απενεργοποιημένη · 19 Δεκεμβρίου 2026</p>
+        <p>Τελευταία ημέρα δωρεάν πρόσβασης 22 Δεκεμβρίου 2026</p>
+        <p>Χρέωση 23 Δεκεμβρίου 2026 · 8,90 € · Ακυρώθηκε</p>
+      </article>
+      <div class="actions">
+        <a class="button" data-download download="akyrosi-AK-1942.txt">Λήψη επιβεβαίωσης</a>
+        <button class="button secondary" type="button" data-restart>Νέα προσπάθεια</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { setupPracticeSteps } from '../lib/practice-steps';
+
+  setupPracticeSteps('subscription-practice', [
+    (data) => data.get('choice') === 'billing' ? '' : 'Ψάξε την ενότητα που αναφέρει τη συνδρομή και τις χρεώσεις.',
+    (data) => {
+      if (data.get('charge') !== 'next') return 'Διάβασε τη γραμμή «Πρώτη αυτόματη χρέωση».';
+      return data.get('action') === 'cancel' ? '' : 'Η αλλαγή κάρτας διατηρεί την ανανέωση. Βρες την επιλογή που τη σταματά.';
+    },
+    (data) => {
+      if (data.get('choice') === 'pause') return 'Με την παύση η χρέωση επανέρχεται αυτόματα. Διάλεξε να συνεχίσεις στην ακύρωση.';
+      return data.get('choice') === 'cancel' ? '' : 'Η έκπτωση διατηρεί τη συνδρομή. Διάλεξε να συνεχίσεις στην ακύρωση.';
+    },
+    (data) => data.has('reviewed') ? '' : 'Έλεγξε τις δύο ημερομηνίες και επίλεξε το τετραγωνάκι.',
+  ]);
+</script>

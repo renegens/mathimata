@@ -1,0 +1,91 @@
+---
+import { url } from '../lib/url';
+---
+
+<section id="class-application-practice" class="scenario-practice" aria-label="Δημοτικά μαθήματα">
+  <div class="practice-body">
+    <aside class="scenario" aria-labelledby="class-application-brief">
+      <h2 id="class-application-brief">Σημείωμα εξάσκησης</h2>
+      <p>Κάνε αίτηση στο φανταστικό Πολιτιστικό Κέντρο «Ανοιχτή Αυλή» για μάθημα φωτογραφίας αρχαρίων, <strong>Πέμπτη μετά τις 18:00</strong>. Χρησιμοποίησε μόνο τα δοκιμαστικά PDF της άσκησης. Η άσκηση ελέγχει το όνομα, το μέγεθος και τον τύπο του αρχείου στον περιηγητή.</p>
+    </aside>
+    <noscript><p>Η άσκηση χρειάζεται ενεργή JavaScript.</p></noscript>
+    <form data-panel novalidate>
+      <h2 tabindex="-1">Δημοτικά μαθήματα</h2>
+      <fieldset>
+        <legend>Διάλεξε τμήμα</legend>
+        <label class="check"><input type="radio" name="choice" value="morning" /> Φωτογραφία αρχαρίων · Πέμπτη 11:00</label>
+        <label class="check"><input type="radio" name="choice" value="advanced" /> Φωτογραφία προχωρημένων · Πέμπτη 18:30</label>
+        <label class="check"><input type="radio" name="choice" value="target" /> Φωτογραφία αρχαρίων · Πέμπτη 18:30</label>
+      </fieldset>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Έναρξη αίτησης</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Δικαιολογητικό</h2>
+      <p id="class-file-help">Χρειάζεται ένα δοκιμαστικό αποδεικτικό σε PDF έως 256 KB. Κατέβασε και δοκίμασε πρώτα τη μεγάλη εκδοχή. Αν εμφανιστεί μήνυμα, διάβασέ το και χρησιμοποίησε άλλο δείγμα.</p>
+      <ul>
+        <li><a href={url('/adult-materials/deigma-aitisis-megalo.pdf')} download>Λήψη μεγάλου δείγματος PDF</a></li>
+        <li><a href={url('/adult-materials/deigma-aitisis-mikro.pdf')} download>Λήψη μικρού δείγματος PDF</a></li>
+      </ul>
+      <div class="field">
+        <label for="class-document">Δοκιμαστικό αποδεικτικό</label>
+        <input id="class-document" name="document" type="file" accept=".pdf,application/pdf" aria-describedby="class-file-help class-file-status" />
+      </div>
+      <p id="class-file-status" class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Έλεγχος αρχείου</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Έλεγχος αίτησης</h2>
+      <ul>
+        <li>Πολιτιστικό Κέντρο «Ανοιχτή Αυλή»</li>
+        <li>Φωτογραφία αρχαρίων · Πέμπτη 18:30</li>
+        <li>Δικαιολογητικό: deigma-aitisis-mikro.pdf</li>
+      </ul>
+      <p>Η αίτηση καταγράφεται μόνο μέσα στην άσκηση. Το αρχείο δεν αποστέλλεται ούτε αποθηκεύεται από την άσκηση.</p>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Υποβολή δοκιμαστικής αίτησης</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <div data-panel hidden>
+      <h2 tabindex="-1">Η αίτηση καταχωρίστηκε</h2>
+      <article class="paper" data-download-content>
+        <p>Εκπαιδευτικό δείγμα · Πολιτιστικό Κέντρο «Ανοιχτή Αυλή»</p>
+        <h3>Αριθμός αίτησης ΑΥ-4018</h3>
+        <p>Φωτογραφία αρχαρίων · Πέμπτη 18:30</p>
+        <p>Κατάσταση: Σε αναμονή εξέτασης</p>
+      </article>
+      <div class="actions">
+        <a class="button" data-download download="aitisi-AY-4018.txt">Λήψη επιβεβαίωσης</a>
+        <button class="button secondary" type="button" data-restart>Νέα προσπάθεια</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { setupPracticeSteps } from '../lib/practice-steps';
+
+  setupPracticeSteps('class-application-practice', [
+    (data) => {
+      if (data.get('choice') === 'advanced') return 'Η ώρα ταιριάζει. Έλεγξε το επίπεδο του τμήματος.';
+      return data.get('choice') === 'target' ? '' : 'Βρες το τμήμα αρχαρίων που ξεκινά μετά τις 18:00.';
+    },
+    (data) => {
+      const file = data.get('document');
+      if (!(file instanceof File) || !file.name) return 'Επίλεξε ένα δοκιμαστικό PDF από τις λήψεις σου.';
+      if (!file.name.endsWith('.pdf') || (file.type && file.type !== 'application/pdf')) return 'Χρειάζεται δοκιμαστικό αρχείο PDF.';
+      if (file.size > 256000) return 'Το αρχείο ξεπερνά τα 256 KB. Κατέβασε και επίλεξε το μικρό δείγμα.';
+      if (file.name !== 'deigma-aitisis-mikro.pdf' && !/^deigma-aitisis-mikro \(\d+\)\.pdf$/.test(file.name)) {
+        return 'Επίλεξε το μικρό δείγμα PDF που κατέβασες από την άσκηση.';
+      }
+      return file.size ? '' : 'Το αρχείο είναι κενό. Κατέβασε ξανά το μικρό δείγμα.';
+    },
+    () => '',
+  ]);
+</script>

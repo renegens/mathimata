@@ -25,6 +25,7 @@ const extra = lessons.filter((l) => l.data.optional);
               <span class="type">{l.data.optional ? 'ΕΠΙΠΛΕΟΝ ΕΠΙΛΟΓΗ' : 'ΒΑΣΙΚΟΣ ΚΥΚΛΟΣ'} · {l.data.minutes} ΛΕΠΤΑ</span>
               <h3><span>{l.data.number}.</span> {l.data.title}</h3>
               <p>{l.data.goal}</p>
+              {l.data.for_teens && <p class="type">ΚΑΙ ΓΙΑ ΕΦΗΒΟΥΣ</p>}
               <div class="links">
                 <a href={url(`/${l.data.slug}/`)}>Για μαθητές →</a>
                 <a href={url(`/${l.data.slug}/teacher-notes.html`)}>Για εκπαιδευτές →</a>

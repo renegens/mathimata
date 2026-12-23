@@ -1,0 +1,111 @@
+<section id="online-return-practice" class="scenario-practice" aria-label="Οι παραγγελίες μου">
+  <div class="practice-body">
+    <aside class="scenario" aria-labelledby="online-return-brief">
+      <h2 id="online-return-brief">Σημείωμα εξάσκησης</h2>
+      <p>Στις 19 Δεκεμβρίου 2026, άνοιξε την παραγγελία <strong>RF-2741</strong> στο φανταστικό κατάστημα «Ράφι». Επιστρέφεις μόνο το <strong>μπλε θερμός</strong> επειδή άλλαξες γνώμη. Θα παραδώσεις το δέμα χωρίς χρέωση και θέλεις τα χρήματα πίσω στην κάρτα της αγοράς.</p>
+    </aside>
+    <noscript><p>Η άσκηση χρειάζεται ενεργή JavaScript.</p></noscript>
+    <form data-panel novalidate>
+      <h2 tabindex="-1">Οι παραγγελίες μου</h2>
+      <fieldset>
+        <legend>Άνοιξε τη σωστή παραγγελία</legend>
+        <label class="check"><input type="radio" name="choice" value="other" /> RF-2714 · Παραλήφθηκε στις 12 Δεκεμβρίου 2026</label>
+        <label class="check"><input type="radio" name="choice" value="order" /> RF-2741 · Παραλήφθηκε στις 18 Δεκεμβρίου 2026</label>
+      </fieldset>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Προβολή παραγγελίας</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Προϊόντα της RF-2741</h2>
+      <fieldset>
+        <legend>Ποια προϊόντα επιστρέφεις;</legend>
+        <label class="check"><input type="checkbox" name="thermos" /> Μπλε θερμός · 1 τεμάχιο · 18,90 €</label>
+        <label class="check"><input type="checkbox" name="notebook" /> Τετράδιο · 1 τεμάχιο · 6,50 €</label>
+      </fieldset>
+      <div class="field">
+        <label for="return-reason">Λόγος επιστροφής</label>
+        <select id="return-reason" name="reason">
+          <option value="">Διάλεξε λόγο</option>
+          <option value="mind">Άλλαξα γνώμη</option>
+          <option value="damage">Το προϊόν είχε ζημιά</option>
+        </select>
+      </div>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Συνέχεια στους τρόπους επιστροφής</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Παράδοση και επιστροφή χρημάτων</h2>
+      <details open><summary>Όροι του καταστήματος «Ράφι»</summary>
+      <p>Η προθεσμία παράδοσης του δέματος είναι 2 Ιανουαρίου 2027. Στο σημείο δεμάτων η παράδοση είναι δωρεάν. Παραλαβή από το σπίτι κοστίζει 3,50 €, που αφαιρούνται από την επιστροφή. Μετά τον έλεγχο του προϊόντος, τα χρήματα επιστρέφονται στην κάρτα της αγοράς ή ως πίστωση για μελλοντική αγορά στο «Ράφι».</p>
+      </details>
+      <fieldset>
+        <legend>Τρόπος παράδοσης</legend>
+        <label class="check"><input type="radio" name="choice" value="point" /> Παράδοση στο σημείο δεμάτων · Πλατείας 24</label>
+        <label class="check"><input type="radio" name="choice" value="home" /> Παραλαβή από το σπίτι</label>
+      </fieldset>
+      <div class="field">
+        <label for="return-refund">Τρόπος επιστροφής χρημάτων</label>
+        <select id="return-refund" name="refund">
+          <option value="">Διάλεξε τρόπο</option>
+          <option value="credit">Πίστωση στο κατάστημα</option>
+          <option value="card">Αρχική κάρτα αγοράς</option>
+        </select>
+      </div>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Έλεγχος αιτήματος</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Έλεγχος αιτήματος</h2>
+      <ul>
+        <li>Παραγγελία RF-2741 · 1 μπλε θερμός · Αλλαγή γνώμης</li>
+        <li>Παράδοση στο σημείο δεμάτων, Πλατείας 24, έως 2 Ιανουαρίου 2027</li>
+        <li>Χρέωση παράδοσης 0,00 € · Επιστροφή 18,90 € στην αρχική κάρτα, μετά τον έλεγχο</li>
+      </ul>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Υποβολή δοκιμαστικού αιτήματος</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <div data-panel hidden>
+      <h2 tabindex="-1">Το αίτημα καταχωρίστηκε</h2>
+      <article class="paper" data-download-content>
+        <p>Εκπαιδευτικό δείγμα · Ράφι</p>
+        <h3>Ετικέτα επιστροφής RF-2741</h3>
+        <p>Κωδικός επιστροφής ΕΠ-2741 · 1 μπλε θερμός</p>
+        <p>Σημείο δεμάτων · Πλατείας 24</p>
+        <p>Παράδοση έως 2 Ιανουαρίου 2027. Βάλε την ετικέτα στο δέμα.</p>
+      </article>
+      <div class="actions">
+        <a class="button" data-download download="epistrofi-RF-2741.txt">Λήψη ετικέτας</a>
+        <button class="button secondary" type="button" data-print>Εκτύπωση / Αποθήκευση ως PDF</button>
+        <button class="button secondary" type="button" data-restart>Νέα προσπάθεια</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { setupPracticeSteps } from "../lib/practice-steps";
+
+  setupPracticeSteps("online-return-practice", [
+    (data) => data.get('choice') === 'order' ? '' : 'Έλεγξε τον αριθμό παραγγελίας στο σημείωμα.',
+    (data) => {
+      if (data.has('notebook')) return 'Το τετράδιο το κρατάς. Αφαίρεσέ το από την επιστροφή.';
+      if (!data.has('thermos')) return 'Επίλεξε το μπλε θερμός.';
+      return data.get('reason') === 'mind' ? '' : 'Διάλεξε τον λόγο που αναφέρει το σημείωμα.';
+    },
+    (data) => {
+      if (data.get('choice') !== 'point') return 'Διάβασε στους όρους ποιος τρόπος παράδοσης δεν έχει χρέωση.';
+      return data.get('refund') === 'card' ? '' : 'Η πίστωση μένει στο κατάστημα. Το σημείωμα ζητά επιστροφή στην κάρτα της αγοράς.';
+    },
+    () => '',
+  ]);
+</script>

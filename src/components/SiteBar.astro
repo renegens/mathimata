@@ -3,6 +3,7 @@ import { url } from '../lib/url';
 const { theme } = Astro.props;
 const items = [
   { id: 'adults', label: 'Μαθήματα ενηλίκων', href: '/adults/' },
+  { id: 'teens', label: 'Μαθήματα εφήβων', href: '/teens/' },
   { id: 'scratch', label: 'Παιχνίδια Scratch', href: '/scratch-games/' },
   { id: 'microbit', label: 'micro:bit', href: '/microbit-emojis/' },
 ];
@@ -12,7 +13,7 @@ const items = [
     <a class="brand" href={url('/')}>Βιβλιοθήκη μαθημάτων</a>
     <nav aria-label="Ενότητες">
       <ul>
-        {items.map((i) => <li><a href={url(i.href)} aria-current={i.id === theme ? 'true' : undefined}>{i.label}</a></li>)}
+        {items.map((i) => <li><a href={url(i.href)} aria-current={i.id === theme || (i.id === 'teens' && Astro.url.pathname === url(i.href)) ? 'true' : undefined}>{i.label}</a></li>)}
       </ul>
     </nav>
   </div>

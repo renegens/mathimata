@@ -1,0 +1,102 @@
+<section id="parcel-pickup-practice" class="scenario-practice" aria-label="Ειδοποιήσεις παραλαβής">
+  <div class="practice-body">
+    <aside class="scenario" aria-labelledby="parcel-pickup-brief">
+      <h2 id="parcel-pickup-brief">Σημείωμα εξάσκησης</h2>
+      <p>Παράλαβε την παραγγελία <strong>RF-2741</strong> από το φανταστικό κατάστημα «Ράφι». Στην άσκηση έχεις δύο διαθέσιμες ώρες επίσκεψης στις 18 Δεκεμβρίου 2026.</p>
+    </aside>
+    <noscript><p>Η άσκηση χρειάζεται ενεργή JavaScript.</p></noscript>
+    <form data-panel novalidate>
+      <h2 tabindex="-1">Ειδοποιήσεις παραλαβής</h2>
+      <fieldset>
+        <legend>Ποια ειδοποίηση αφορά το δέμα σου;</legend>
+        <label class="check"><input type="radio" name="choice" value="other" /> RF-2714 · Έτοιμο για παραλαβή στη «Στάση Πλατείας Δυτικά», Πλατείας 81. Έως 19 Δεκεμβρίου 2026, 20:00. Κωδικός 104726.</label>
+        <label class="check"><input type="radio" name="choice" value="order" /> RF-2741 · Έτοιμο για παραλαβή στη «Στάση Πλατείας», Πλατείας 18. Έως 18 Δεκεμβρίου 2026, 20:00. Κωδικός 274106.</label>
+      </fieldset>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Άνοιγμα ειδοποίησης</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Σημείο και ώρα επίσκεψης</h2>
+      <p><strong>RF-2741</strong> · «Στάση Πλατείας», Πλατείας 18. Έως 18 Δεκεμβρίου 2026, 20:00. Κωδικός 274106.</p>
+      <figure class="street-map">
+        <figcaption>Χάρτης της οδού Πλατείας</figcaption>
+        <ol>
+          <li><strong>18</strong> Στάση Πλατείας</li>
+          <li><strong>24</strong> Σημείο δεμάτων</li>
+          <li><strong>81</strong> Στάση Πλατείας Δυτικά</li>
+        </ol>
+      </figure>
+      <div class="field">
+        <label for="pickup-locker">Σημείο παραλαβής</label>
+        <select id="pickup-locker" name="locker">
+          <option value="">Διάλεξε σημείο</option>
+          <option value="west">Στάση Πλατείας Δυτικά · Πλατείας 81</option>
+          <option value="square">Στάση Πλατείας · Πλατείας 18</option>
+        </select>
+      </div>
+      <fieldset>
+        <legend>Πότε μπορείς να παραλάβεις στις 18 Δεκεμβρίου;</legend>
+        <label class="check"><input type="radio" name="choice" value="late" /> Στις 20:30</label>
+        <label class="check"><input type="radio" name="choice" value="early" /> Στις 19:00</label>
+      </fieldset>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Μετάβαση στη θυρίδα</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Πληκτρολόγιο θυρίδας</h2>
+      <p>Στάση Πλατείας · Πλατείας 18, ώρα 19:00.</p>
+      <details><summary>Ειδοποίηση για την RF-2741</summary><p>Κωδικός παραλαβής 274106. Ισχύει έως 18 Δεκεμβρίου 2026, 20:00.</p></details>
+      <div class="field">
+        <label for="pickup-code">Εξαψήφιος δοκιμαστικός κωδικός</label>
+        <input id="pickup-code" name="code" inputmode="numeric" autocomplete="off" />
+      </div>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Άνοιγμα θυρίδας</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <form data-panel hidden novalidate>
+      <h2 tabindex="-1">Η θυρίδα άνοιξε</h2>
+      <p>Βγάλε το δέμα. Στην ετικέτα γράφει <strong>RF-2741 · Ράφι</strong>.</p>
+      <label class="check"><input type="checkbox" name="checked" /> Έλεγξα τον αριθμό πάνω στο δέμα.</label>
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">Κλείσιμο θυρίδας</button>
+        <button class="button secondary" type="button" data-back>Πίσω</button>
+      </div>
+    </form>
+    <div data-panel hidden>
+      <h2 tabindex="-1">Απόδειξη παραλαβής</h2>
+      <article class="paper" data-download-content>
+        <p>Εκπαιδευτικό δείγμα · Ράφι</p>
+        <h3>Παραλήφθηκε η RF-2741</h3>
+        <p>Στάση Πλατείας · Πλατείας 18</p>
+        <p>18 Δεκεμβρίου 2026, 19:00 · Η θυρίδα έκλεισε.</p>
+      </article>
+      <div class="actions">
+        <a class="button" data-download download="paralavi-RF-2741.txt">Λήψη απόδειξης</a>
+        <button class="button secondary" type="button" data-restart>Νέα προσπάθεια</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { setupPracticeSteps } from "../lib/practice-steps";
+
+  setupPracticeSteps("parcel-pickup-practice", [
+    (data) => data.get('choice') === 'order' ? '' : 'Σύγκρινε τον αριθμό στην ειδοποίηση με την RF-2741 στο σημείωμα.',
+    (data) => {
+      if (data.get('locker') !== 'square') return 'Έλεγξε τον αριθμό της οδού. Οι δύο θυρίδες έχουν παρόμοιο όνομα.';
+      if (data.get('choice') === 'late') return 'Στις 20:30 η προθεσμία έχει λήξει. Διάλεξε την ώρα που προηγείται της λήξης.';
+      return data.get('choice') === 'early' ? '' : 'Διάλεξε ώρα και σύγκρινέ την με την προθεσμία.';
+    },
+    (data) => String(data.get('code')).replace(/\s/g, '') === '274106' ? '' : 'Ο κωδικός δεν ταιριάζει. Άνοιξε την ειδοποίηση και έλεγξε και τα έξι ψηφία.',
+    (data) => data.has('checked') ? '' : 'Σύγκρινε τον αριθμό πάνω στο δέμα με το σημείωμα και δήλωσε ότι τον έλεγξες.',
+  ]);
+</script>
