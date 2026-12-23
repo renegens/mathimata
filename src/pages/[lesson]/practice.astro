@@ -19,11 +19,14 @@ import ParcelPickupPractice from '../../components/ParcelPickupPractice.astro';
 import OnlineReturnPractice from '../../components/OnlineReturnPractice.astro';
 import SubscriptionPractice from '../../components/SubscriptionPractice.astro';
 import ClassApplicationPractice from '../../components/ClassApplicationPractice.astro';
+import ScenarioPractice from '../../components/ScenarioPractice.astro';
+import { SCENARIO_IDS, SCENARIOS } from '../../lib/scenarios';
 import { adultLessons, INLINE_BRIEF_EXERCISES, SIM_EXERCISES } from '../../lib/content';
 import { url } from '../../lib/url';
 
 // Each simulation exercise gets a practice page at /<lesson>/practice/.
 // To add one: extend SIM_EXERCISES in src/lib/content.ts and add a branch below.
+// Step-by-step practices only need an entry in src/lib/scenarios.
 // Bank simulations use BankShell; others can use their own shell component.
 
 export async function getStaticPaths() {
@@ -36,6 +39,8 @@ export async function getStaticPaths() {
 
 const { lesson, exercise, downloads } = Astro.props;
 const lessonHref = url(`/${lesson}/`);
+const scenarioId = SCENARIO_IDS.find((id) => id === exercise);
+const scenario = scenarioId && SCENARIOS[scenarioId];
 const pdf = downloads.find((path) => path.endsWith('.pdf'));
 if (!pdf && !INLINE_BRIEF_EXERCISES.includes(exercise ?? '')) throw new Error(`Missing practice PDF for ${lesson}`);
 const pdfHref = pdf ? url(pdf) : '';
@@ -131,5 +136,11 @@ const accounts = [
   <PortalShell title="Ανοιχτή Αυλή · Αίτηση συμμετοχής" description="Διάλεξε τμήμα, πρόσθεσε το δικαιολογητικό και κράτησε το αποδεικτικό."
     brand="Ανοιχτή Αυλή" address="avli.example" heading="Αίτηση συμμετοχής" intro="Διάλεξε τμήμα, πρόσθεσε το δικαιολογητικό και κράτησε το αποδεικτικό." lessonHref={lessonHref}>
     <ClassApplicationPractice />
+  </PortalShell>
+)}
+{scenarioId && scenario && (
+  <PortalShell title={`${scenario.brand} · ${scenario.heading}`} description={scenario.intro}
+    brand={scenario.brand} address={scenario.address} heading={scenario.heading} intro={scenario.intro} lessonHref={lessonHref}>
+    <ScenarioPractice id={scenarioId} />
   </PortalShell>
 )}

@@ -72,6 +72,7 @@ astro.config.mjs        SITE_BASE handling + post-build step emitting x.html pag
 - **Interactive blocks are raw HTML; keep their ids and data attributes unchanged:**
   - Adult exercises are `<section class="card exercise">` blocks driven by `public/adult-materials/lessons.js`. The exercise ids are `note-app` (2), `practice-form` (6), `email-form` (7), `typing` (8), `copy-paste` (9), `quiz` (11, 15), `draft` (12, 18, 19), `calendar` (16) and `stock` (17).
   - Simulation lessons (25 onward) have a full practice page at `/<slug>/practice/` instead of an in-page exercise. Their exercise ids are listed in `SIM_EXERCISES` (`src/lib/content.ts`); `src/pages/[lesson]/practice.astro` renders one branch per exercise (bank ones inside `BankShell`). Pure helpers live in `src/lib/practice.ts` (`node --test src/lib/practice.test.mjs`). Practice data is fictional and deliberately invalid (RF00…, GR00… check digits). PDF sources are in `scripts/practice-pdfs/`.
+  - Step-by-step practices (42 onward) are data in `src/lib/scenarios/`, rendered by `src/components/ScenarioPractice.astro`. Add an id and its steps there; the schema and practice route pick it up. Tests: `node --test src/lib/scenarios.test.mjs`.
   - The micro:bit designer (`#led-grid`, `button[data-pattern]`, `#led-status`, `#pattern-output`) is driven by `public/microbit-emojis/lesson.js`. Don't put blank lines inside these blocks.
 
 ## Themes

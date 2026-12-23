@@ -1,0 +1,98 @@
+---
+import { SCENARIOS, type ScenarioId } from '../lib/scenarios';
+
+interface Props { id: ScenarioId }
+const { id } = Astro.props;
+const { brief, heading, steps, receipt } = SCENARIOS[id];
+---
+<section id={`${id}-practice`} class="scenario-practice" data-scenario={id} aria-label={heading}>
+  <aside class="scenario" aria-labelledby={`${id}-brief`}>
+    <h2 id={`${id}-brief`}>Σημείωμα εξάσκησης</h2>
+    <Fragment set:html={brief} />
+  </aside>
+  <noscript><p>Η άσκηση χρειάζεται ενεργή JavaScript.</p></noscript>
+  {steps.map((step, index) => (
+    <form data-panel hidden={index > 0} novalidate>
+      <h2 tabindex="-1">{step.heading}</h2>
+      {step.html && <div class="step-content" set:html={step.html} />}
+      {step.fields.map((field) => {
+        if (field.kind === 'text') return (
+          <div class="field">
+            <label for={`${id}-${field.name}`}>{field.label}</label>
+            <input id={`${id}-${field.name}`} name={field.name} type="text" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode={field.numeric ? 'decimal' : undefined} />
+          </div>
+        );
+        if (field.kind === 'select') return (
+          <div class="field">
+            <label for={`${id}-${field.name}`}>{field.label}</label>
+            <select id={`${id}-${field.name}`} name={field.name}>
+              <option value="">Διάλεξε</option>
+              {field.options.map(([value, label]) => <option value={value}>{label}</option>)}
+            </select>
+          </div>
+        );
+        return (
+          <fieldset>
+            <legend>{field.legend}</legend>
+            {field.options.map(([value, label]) => (
+              <label class="check">
+                {field.kind === 'radio'
+                  ? <input type="radio" name={field.name} value={value} />
+                  : <input type="checkbox" name={value} />}
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
+        );
+      })}
+      <p class="field-error" role="status"></p>
+      <div class="actions">
+        <button class="button" type="submit">{step.submit}</button>
+        {index > 0 && <button class="button secondary" type="button" data-back>Πίσω</button>}
+      </div>
+    </form>
+  ))}
+  <div data-panel hidden>
+    <h2 tabindex="-1">{receipt.heading}</h2>
+    <article class="paper" data-download-content>
+      <h3>{receipt.title}</h3>
+      {receipt.lines.map((line) => <p>{line}</p>)}
+    </article>
+    <div class="actions">
+      <a class="button" data-download download={receipt.file}>{receipt.download}</a>
+      <button class="button secondary" type="button" data-restart>Νέα προσπάθεια</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupPracticeSteps } from '../lib/practice-steps';
+  import { SCENARIOS, type ScenarioId } from '../lib/scenarios';
+
+  const practice = document.querySelector<HTMLElement>('[data-scenario]');
+  if (practice) {
+    setupPracticeSteps(practice.id, SCENARIOS[practice.dataset.scenario as ScenarioId].steps.map((step) => step.check));
+  }
+</script>
+
+<style is:global>
+  .scenario-practice fieldset { margin-block: 1rem; }
+  .scenario-practice .step-content { overflow-x: auto; }
+  .scenario-practice table { width: 100%; border-collapse: collapse; margin-block: .5rem 1rem; }
+  .scenario-practice caption { text-align: start; color: var(--portal-muted); padding-bottom: .4rem; }
+  .scenario-practice :is(th, td) { padding: .5rem .4rem; border-bottom: 1px solid var(--portal-border); text-align: start; vertical-align: top; }
+  .scenario-practice .message { margin: .75rem 0; padding: .8rem 1rem; border: 0; border-radius: 12px; background: var(--portal-accent-soft); color: var(--portal-text); }
+  .scenario-practice .message p { margin: .25rem 0 0; }
+  .scenario-practice .meter { margin: 1rem 0; }
+  .scenario-practice .meter div { display: inline-flex; gap: .25rem; padding: .6rem; border-radius: 8px; background: #d5d9dd; }
+  .scenario-practice .meter span { padding: .2rem .5rem; border-radius: 4px; background: #111; color: #fff; font: 700 1.5rem ui-monospace, monospace; }
+  .scenario-practice .meter .decimal { background: #a81522; }
+  .scenario-practice figcaption { font-size: .9rem; }
+  .scenario-practice .sheets { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+  .scenario-practice .sheets figure { margin: 0; width: 9.5rem; text-align: center; }
+  .scenario-practice .sheet { box-sizing: border-box; display: flex; flex-direction: column; gap: .5rem; width: 6.75rem; height: 9.5rem; margin: 0 auto .4rem; padding: .7rem; border: 1px solid #777; background: #fff; color: #111; text-align: start; }
+  .scenario-practice .sheet i { height: 4px; background: #aaa; }
+  .scenario-practice .sheet span { margin-top: auto; font-size: .85rem; white-space: nowrap; }
+  .scenario-practice .sheet.sideways { transform: rotate(90deg); }
+  .scenario-practice .sheet.blurred { filter: blur(3px); }
+</style>
