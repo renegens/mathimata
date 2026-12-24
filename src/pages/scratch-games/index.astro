@@ -26,7 +26,7 @@ const nn = (n: number) => String(n).padStart(2, '0');
       </section>
     ))}
   </div>
-  <h2 class="section-title">Τρία παιχνίδια</h2>
+  <h2 class="section-title">Έξι παιχνίδια</h2>
   <div class="grid cards">
     {games.map((g) => (
       <GameCard number={`ΠΑΙΧΝΙΔΙ ${nn(g.data.number)}`} title={g.data.title} description={g.data.description} image={g.data.icon} imageClass="icon"
