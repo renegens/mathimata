@@ -1,0 +1,37 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import '../../styles/adults.css';
+
+export async function getStaticPaths() {
+  const lessons = (await getCollection('programming')).sort((a, b) => a.data.number - b.data.number);
+  return lessons.map((lesson, i) => ({
+    params: { lesson: lesson.id },
+    props: { lesson, previous: lessons[i - 1], next: lessons[i + 1] },
+  }));
+}
+const { lesson, previous, next } = Astro.props;
+const { title, goal, number } = lesson.data;
+const { Content } = await render(lesson);
+---
+<Base title={title} description={goal} theme="home">
+  <div class="adult-shell no-aside">
+    <main id="main">
+      <a class="back" href={url('/programming/')}>← Προγραμματισμός</a>
+      <p class="type">Kotlin · Μάθημα {number} · 60 λεπτά · Από 10 ετών</p>
+      <h1>{title}</h1>
+      <p class="lede">{goal}</p>
+      <p>Άνοιξε το <a href="https://play.kotlinlang.org/" target="_blank" rel="noopener">Kotlin Playground</a>, διάλεξε JVM και πάτησε ▶ Run αφού βάλεις τον κώδικα.</p>
+      <div class="prose"><Content /></div>
+      <nav class="pager" aria-label="Σειρά μαθημάτων">
+        {previous && <a href={url('/programming/' + previous.id + '/')}>← {previous.data.title}</a>}
+        {next && <a href={url('/programming/' + next.id + '/')}>{next.data.title} →</a>}
+      </nav>
+    </main>
+  </div>
+</Base>
+<style>
+  .prose :global(pre) { overflow-x: auto; padding: 1rem; border-radius: .75rem; font-size: .9rem; }
+  .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+</style>

@@ -79,7 +79,7 @@
 /* ---------- worlds ---------- */
 .worlds {
   max-width: 1180px; margin: 0 auto; padding: 0 1rem 1rem;
-  display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
 }
 .world {
   --c: var(--accent); --soft: var(--surface-2);
@@ -93,6 +93,11 @@
 .world:active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--c); }
 .w-adults { --c: var(--adults); --soft: var(--adults-soft); }
 .w-scratch { --c: var(--scratch); --soft: var(--scratch-soft); }
+.w-programming { --c: #106450; --soft: #d3f6e8; }
+@media (prefers-color-scheme: dark) {
+  .w-programming { --c: #83e9c3; --soft: #123b37; }
+}
+.w-programming code { background: var(--ink); color: var(--surface); padding: 1rem 1.5rem; border-radius: 1rem; transform: rotate(-3deg); }
 .w-microbit { --c: var(--microbit); --soft: var(--microbit-soft); }
 .art { position: relative; height: 11rem; background: var(--soft); border-bottom: 3px solid var(--ink); display: grid; place-items: center; overflow: hidden; }
 .world-text { display: flex; flex-direction: column; gap: .45rem; padding: 1.4rem 1.5rem 1.5rem; flex: 1; }

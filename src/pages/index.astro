@@ -5,6 +5,7 @@ import { getCollection } from 'astro:content';
 import { firstSteps } from '../lib/topics';
 import { url } from '../lib/url';
 
+const programming = await getCollection('programming');
 const adults = (await getCollection('adults')).sort((a, b) => a.data.number - b.data.number);
 const games = (await getCollection('scratch-games')).sort((a, b) => a.data.number - b.data.number);
 const scratchLessons = (await getCollection('scratch-lessons')).length;
@@ -20,14 +21,14 @@ const faces = {
 };
 const heart = faces.heart;
 ---
-<Base title="Βιβλιοθήκη μαθημάτων" description="Μαθήματα ενηλίκων και εφήβων, παιχνίδια Scratch και κατασκευές με micro:bit." theme="home">
+<Base title="Βιβλιοθήκη μαθημάτων" description="Μαθήματα ενηλίκων και εφήβων, προγραμματισμός με Kotlin, παιχνίδια Scratch και κατασκευές με micro:bit." theme="home">
   <main id="main" class="home">
     <section class="hero" aria-labelledby="hero-title">
       <div class="blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       <div class="hero-text">
         <p class="hello">Γεια σου! 👋</p>
         <h1 id="hero-title">Τι θα <span class="squiggle">μάθουμε<svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 30 2, 50 2, 70 10 S 110 18, 130 9 S 175 2, 197 8" /></svg></span> σήμερα;</h1>
-        <p class="lede">Μαθήματα για υπολογιστή και διαδίκτυο, παιχνίδια Scratch και φωτάκια micro:bit. Διάλεξε από πού θα ξεκινήσεις.</p>
+        <p class="lede">Μαθήματα για υπολογιστή και διαδίκτυο, Kotlin, παιχνίδια Scratch και φωτάκια micro:bit. Διάλεξε από πού θα ξεκινήσεις.</p>
         <p class="chips"><span>Βήμα βήμα</span><span>Στα ελληνικά</span><span>Δωρεάν αρχεία</span></p>
       </div>
       <div class="bot">
@@ -82,6 +83,23 @@ const heart = faces.heart;
             <li><b>{course}</b>μαθήματα για παιδιά 7–9 ετών</li>
           </ul>
           <span class="go">Παίζω και φτιάχνω <span class="arrow">→</span></span>
+        </div>
+      </a>
+
+      <a class="world w-programming" href={url('/programming/')}>
+        <div class="art" aria-hidden="true">
+          <code>fun main() {'{'}<br />&nbsp; println("Γεια σου!")<br />{'}'}</code>
+        </div>
+        <div class="world-text">
+          <span class="kind">Kotlin · από 10 ετών</span>
+          <h2>Προγραμματισμός</h2>
+          <p>Γράψε τον πρώτο σου κώδικα και φτιάξε παιχνίδια με ζάρια.</p>
+          <ul class="peek">
+            <li><b>{programming.length}</b>μαθήματα των 60 λεπτών</li>
+            <li><b>🎲</b>παιχνίδι για δύο παίκτες</li>
+            <li><b>⛵</b>αγώνας ως το νησί του θησαυρού</li>
+          </ul>
+          <span class="go">Γράφω κώδικα <span class="arrow">→</span></span>
         </div>
       </a>
 

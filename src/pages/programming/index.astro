@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import '../../styles/adults.css';
+
+const lessons = (await getCollection('programming')).sort((a, b) => a.data.number - b.data.number);
+---
+<Base title="Προγραμματισμός" theme="home">
+  <div class="adult-shell no-aside">
+    <main id="main">
+      <a class="back" href={url('/')}>← Βιβλιοθήκη</a>
+      <h1>Προγραμματισμός</h1>
+      <h2>Τα πρώτα μου παιχνίδια με Kotlin</h2>
+      <p class="lede">Από 10 ετών · 60 λεπτά ανά μάθημα</p>
+      <p>Άνοιξε το <a href="https://play.kotlinlang.org/" target="_blank" rel="noopener">Kotlin Playground</a> σε άλλη καρτέλα. Διάλεξε JVM, βάλε τον κώδικα του μαθήματος και πάτησε ▶ Run.</p>
+      <div class="grid">
+        {lessons.map(({ data, id }) => (
+          <article class="card lesson-card">
+            <p class="type">Μάθημα {data.number}</p>
+            <h3><a href={url('/programming/' + id + '/')}>{data.title}</a></h3>
+            <p>{data.goal}</p>
+          </article>
+        ))}
+      </div>
+    </main>
+  </div>
+</Base>

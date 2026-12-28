@@ -128,7 +128,17 @@ const teens = defineCollection({
   schema: z.object({ title: z.string().min(1), description: z.string().min(1) }).strict(),
 });
 
+const programming = defineCollection({
+  loader: md('programming'),
+  schema: z.object({
+    number: z.number().int().positive(),
+    title: z.string().min(1),
+    goal: z.string().min(1),
+  }).strict(),
+});
+
 export const collections = {
+  programming,
   teens,
   adults, 'adults-guide': adultsGuide, 'scratch-pages': scratchPages, 'scratch-games': scratchGames,
   'scratch-lessons': scratchLessons, 'scratch-lesson-teacher': scratchLessonTeacher,
